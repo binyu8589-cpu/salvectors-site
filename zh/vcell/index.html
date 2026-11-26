@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虚拟细胞 | 缮维特生物</title>
+<meta name="description" content="多尺度虚拟细胞计算模型：基因组尺度代谢模型、蛋白语言模型探针与结构/定位/互作模块的交互式本地预览。">
+<!-- 本地预览期：两张入口卡用根绝对路径（/lab、/sal/lab，与本地 Flask 服务同源）；
+     导出期（P4 脚本）改写为相对路径并更新本注释。 -->
+<link rel="icon" type="image/png" href="../../assets/mark.png">
+<link rel="apple-touch-icon" href="../../assets/mark.png">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+/* 本页专用小样式：只复用 style.css 的令牌（--blue/--line/--muted 等），不改全站样式。 */
+.vcell-cards { grid-template-columns: repeat(2, 1fr); }
+a.vcell-card { display: block; color: inherit; text-decoration: none; }
+a.vcell-card:hover { border-color: var(--blue); }
+a.vcell-card .go { color: var(--blue); font-size: 14px; font-weight: 600; }
+.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 14px; font-size: 13px; color: var(--muted); vertical-align: middle; }
+.pill:empty { display: none; }
+</style>
+</head>
+<body>
+<header class=top><div class=wrap>
+  <a class=brand href="../"><img src="../../assets/logo.png" alt="绍兴缮维特生物技术有限公司"></a>
+  <nav><a href="../#about">关于我们</a><a href="../#platform">技术平台</a><a href="../#pipeline">研发管线</a><a href="../#ai">AI 研究</a><a href="../#news">新闻动态</a><a href="../#contact">联系我们</a></nav>
+  <a class=lang href="../../en/">English</a>
+</div></header>
+
+<section class=hero><div class=wrap>
+  <div class=eyebrow>Virtual Cell</div>
+  <h1>虚拟细胞<br>多尺度计算模型</h1>
+  <p>多尺度计算模型：基因组尺度代谢模型 × 蛋白语言模型探针 × 结构 / 定位 / 互作模块。结果按证据等级分层标注；计算产物仅供研究参考，非实验结论。</p>
+  <a class="btn primary" href="#labs">进入虚拟细胞实验室</a>
+</div></section>
+
+<section id=labs class=soft><div class=wrap>
+  <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>选择物种</h2></div>
+  <p>两个物种的计算模型均已在本地服务就绪，选择进入对应的交互式细胞实验室。</p>
+  <p><span class=pill id=vcell-mode></span></p>
+  <div class="cards vcell-cards" style="margin-top:28px">
+    <a class="card vcell-card" href="/lab">
+      <div class=dot></div>
+      <h3>E. coli 虚拟细胞</h3>
+      <p>基因组尺度代谢模型与蛋白语言模型探针联合驱动：细胞代谢图、基因敲除与培养基 / 氧条件切换，结果按证据等级分层标注。</p>
+      <span class=go>进入实验室 →</span>
+    </a>
+    <a class="card vcell-card" href="/sal/lab">
+      <div class=dot></div>
+      <h3>沙门氏菌虚拟细胞</h3>
+      <p>同一框架下的沙门氏菌物种包：感染状态与宿主场景、条件必需性与药物靶点扫描，计算产物仅供研究参考。</p>
+      <span class=go>进入实验室 →</span>
+    </a>
+  </div>
+</div></section>
+
+<footer><div class=wrap>
+  <a href="../">← 返回首页</a>
+  <div>© 2026 绍兴缮维特生物技术有限公司　版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
+</div></footer>
+</body>
+</html>
