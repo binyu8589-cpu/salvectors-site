@@ -3,10 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 演示期屏蔽搜索引擎收录;正式开放后移除下面这行 robots 与 sitemap 一并补充。 -->
+<meta name="robots" content="noindex, nofollow">
 <title>虚拟细胞 | 缮维特生物</title>
-<meta name="description" content="多尺度虚拟细胞计算模型：基因组尺度代谢模型、蛋白语言模型探针与结构/定位/互作模块的交互式本地预览。">
-<!-- 本地预览期：两张入口卡用根绝对路径（/lab、/sal/lab，与本地 Flask 服务同源）；
-     导出期（P4 脚本）改写为相对路径并更新本注释。 -->
+<meta name="description" content="多尺度虚拟细胞计算模型：基因组尺度代谢模型、蛋白语言模型探针与结构/定位/互作模块的交互式预览入口。">
+<link rel="canonical" href="https://salvectors.com/zh/vcell/">
+<link rel="alternate" hreflang="zh-CN" href="https://salvectors.com/zh/vcell/">
+<link rel="alternate" hreflang="en" href="https://salvectors.com/en/vcell/">
+<link rel="alternate" hreflang="x-default" href="https://salvectors.com/zh/vcell/">
 <link rel="icon" type="image/png" href="../../assets/mark.png">
 <link rel="apple-touch-icon" href="../../assets/mark.png">
 <link rel="stylesheet" href="../../assets/style.css">
@@ -15,17 +19,31 @@
 .vcell-cards { grid-template-columns: repeat(2, 1fr); }
 a.vcell-card { display: block; color: inherit; text-decoration: none; }
 a.vcell-card:hover { border-color: var(--blue); }
+a.vcell-card.is-disabled { opacity: .55; }
 a.vcell-card .go { color: var(--blue); font-size: 14px; font-weight: 600; }
-.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+.vc-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.vc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.vc-dot.is-ok { background: var(--green); }
+.vc-dot.is-down { background: #8a5a00; }
+.vc-dot.is-mixed { background: var(--blue); }
+.vc-state { font-weight: 600; color: var(--navy); }
+.vc-latency { color: var(--muted); font-size: 14px; }
+.vc-btn { font: inherit; font-size: 14px; line-height: 1.6; color: var(--navy); background: #fff;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 16px; cursor: pointer; }
+.vc-btn:hover { border-color: var(--blue); }
+.vc-btn[disabled] { opacity: .55; cursor: default; }
+.vc-hint { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 40em; }
+.vc-frame { width: 100%; height: 720px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; margin-top: 16px; }
+.vc-pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
   padding: 2px 14px; font-size: 13px; color: var(--muted); vertical-align: middle; }
-.pill:empty { display: none; }
 </style>
 </head>
 <body>
 <header class=top><div class=wrap>
   <a class=brand href="../"><img src="../../assets/logo.png" alt="绍兴缮维特生物技术有限公司"></a>
-  <nav><a href="../#about">关于我们</a><a href="../#platform">技术平台</a><a href="../#pipeline">研发管线</a><a href="../#ai">AI 研究</a><a href="../#news">新闻动态</a><a href="../#contact">联系我们</a></nav>
-  <a class=lang href="../../en/">English</a>
+  <nav><a href="../#about">关于我们</a><a href="../#platform">技术平台</a><a href="../#pipeline">研发管线</a><a href="../#ai">AI 研究</a><a href="./">虚拟细胞</a><a href="../#news">新闻动态</a><a href="../#contact">联系我们</a></nav>
+  <a class=lang href="../../en/vcell/">English</a>
 </div></header>
 
 <section class=hero><div class=wrap>
@@ -37,27 +55,44 @@ a.vcell-card .go { color: var(--blue); font-size: 14px; font-weight: 600; }
 
 <section id=labs class=soft><div class=wrap>
   <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>选择物种</h2></div>
-  <p>两个物种的计算模型均已在本地服务就绪，选择进入对应的交互式细胞实验室。</p>
-  <p><span class=pill id=vcell-mode></span></p>
+  <p>两个物种的计算模型运行在同一服务上。页面会自动检测服务状态（加载时检测一次，之后每 30 秒复测，也可手动重测）；点击卡片将在新窗口打开对应的交互式细胞实验室。</p>
+  <div class=vc-status>
+    <span class="vc-dot" id=vc-dot aria-hidden=true></span>
+    <span class=vc-state id=vc-state>检测中…</span>
+    <span class=vc-latency id=vc-latency></span>
+    <span class=vc-pill id=vc-note hidden></span>
+    <button class=vc-btn id=vc-retry type=button>重新检测</button>
+  </div>
+  <p class=vc-hint id=vc-unset hidden></p>
+  <p class=note>检测说明：服务状态由当前浏览器直接访问服务地址测得，反映的是你所在网络到服务的连通性与往返延迟，与服务器负载无关。</p>
   <div class="cards vcell-cards" style="margin-top:28px">
-    <a class="card vcell-card" href="/lab">
+    <a class="card vcell-card" id=vc-ecoli target=_blank rel="noopener">
       <div class=dot></div>
       <h3>E. coli 虚拟细胞</h3>
       <p>基因组尺度代谢模型与蛋白语言模型探针联合驱动：细胞代谢图、基因敲除与培养基 / 氧条件切换，结果按证据等级分层标注。</p>
       <span class=go>进入实验室 →</span>
     </a>
-    <a class="card vcell-card" href="/sal/lab">
+    <a class="card vcell-card" id=vc-sal target=_blank rel="noopener">
       <div class=dot></div>
       <h3>沙门氏菌虚拟细胞</h3>
       <p>同一框架下的沙门氏菌物种包：感染状态与宿主场景、条件必需性与药物靶点扫描，计算产物仅供研究参考。</p>
       <span class=go>进入实验室 →</span>
     </a>
   </div>
+  <div style="margin-top:28px">
+    <button class=vc-btn id=vc-preview-btn type=button>在本页嵌入预览</button>
+    <p class="note vc-hint" id=vc-preview-note hidden></p>
+    <div id=vc-preview-host hidden></div>
+  </div>
+  <p class=note style="margin-top:24px">交互式问答（对话）功能不包含在网站版本中。</p>
+  <p class=note>服务地址更新于 <span id=vc-updated></span>。</p>
 </div></section>
 
 <footer><div class=wrap>
   <a href="../">← 返回首页</a>
   <div>© 2026 绍兴缮维特生物技术有限公司　版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
 </div></footer>
+<script src="../../vcell-config.js"></script>
+<script src="../../vcell-page.js"></script>
 </body>
 </html>
