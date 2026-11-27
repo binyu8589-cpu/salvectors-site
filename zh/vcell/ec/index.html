@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://salvectors.com/zh/vcell/ec/">
+<link rel="alternate" hreflang="zh-CN" href="https://salvectors.com/zh/vcell/ec/">
+<link rel="alternate" hreflang="en" href="https://salvectors.com/en/vcell/ec/">
+<link rel="alternate" hreflang="x-default" href="https://salvectors.com/zh/vcell/ec/">
+<title>Virtual E. coli — 虚拟大肠杆菌细胞</title>
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --text: #2c2c2c;
+    --text-secondary: #6b6b6b;
+    --border: #e0e0d8;
+    --accent: #2a7f62;
+    --accent-dim: #3ca082;
+    --accent-light: #e8f5e9;
+    --user-bubble: #e8f5e9;
+    --assistant-bubble: #ffffff;
+    --warning: #8a6d1a;
+    --error: #c0392b;
+    --sidebar-width: 260px;
+    --tier-gem: #2a7f62;
+    --tier-plm: #3a7ca5;
+    --tier-ppu: #8e6ab3;
+    --tier-stub: #999;
+    --tier-ood: #c0392b;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+  }
+
+
+  /* ================================================================
+     Main area
+     ================================================================ */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  header .sess-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 400px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header .meta { font-size: 0.8rem; color: var(--text-secondary); flex-shrink: 0; }
+
+
+  /* ---- toast ---- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 10px 22px; border-radius: 20px;
+    font-size: 0.85rem; z-index: 200; opacity: 0; transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+
+  /* ---- mode tabs: 计算视图切换（本地模式另有 chat 视图，公开模式剥离） ---- */
+  .mode-tabs {
+    display: flex; gap: 4px; padding: 7px 12px; flex-wrap: wrap;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mode-tabs .tabs-hint { margin-left: auto; font-size: .72rem; color: var(--text-secondary); align-self: center; }
+  /* 键盘可达（批5c）::focus-visible 只在键盘导航时出环,鼠标点击不打环 */
+  .cp-chip:focus-visible, .cp-btn:focus-visible, .cp-condpill:focus-visible, .mode-tab:focus-visible,
+  #cp-cellmap [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .mode-tab {
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 6px 12px; font-size: .82rem; color: var(--text-secondary);
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .mode-tab:hover { background: #f0f4f2; color: var(--text); }
+  .mode-tab.on { background: var(--accent-light); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  /* ---- 交互计算面板（原生，独立于 webapp.py） ---- */
+  .compute-root { flex: 1; overflow-y: auto; background: var(--bg); scroll-behavior: smooth; }
+  .cpanel { max-width: 940px; margin: 0 auto; padding: 20px 22px 60px; display: flex; flex-direction: column; gap: 10px; }
+  /* 细胞图面板加宽：竖版 ic 总图 9px 字号在 940px 里被缩到 ~8.1px，低于可读下限 */
+  #cp-map.cpanel { max-width: 1140px; }
+  .cp-title { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+  .cp-subtitle { display: flex; align-items: center; gap: 10px; font-size: .92rem; font-weight: 600; color: var(--text); }
+  .cp-subtitle .cp-btn { margin-left: auto; }
+  .cp-hint { font-size: .84rem; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+  .cp-muted { font-size: .85rem; color: var(--text-secondary); line-height: 1.55; }
+  .cp-divider { height: 1px; background: var(--border); margin: 12px 0 2px; }
+  .cp-input { display: flex; gap: 8px; align-items: center; }
+  .cp-input input { flex: 1; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; font-size: .95rem; font-family: inherit; outline: none; background: #fff; }
+  .cp-input input:focus { border-color: var(--accent); }
+  .cp-btn { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 10px 18px; font-size: .9rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .cp-btn:hover { background: var(--accent-dim); }
+  .cp-btn.ghost { background: #eef2ef; color: var(--text); border: 1px solid var(--border); }
+  .cp-btn.ghost:hover { background: #e2eae5; }
+  /* 可展开/收回的动作按钮：▶ 折叠 / ▼ 展开；展开态背景高亮，提示"再点可收回" */
+  .cp-btn.toggle::after { content: " ▶"; font-size: .8em; font-weight: 700; opacity: .75; }
+  .cp-btn.toggle.open::after { content: " ▼"; }
+  .cp-btn.toggle.open { background: var(--accent-dim); }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-chip { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 4px 12px; font-size: .82rem; color: var(--text-secondary); cursor: pointer; font-family: inherit; }
+  .cp-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .cp-viewrow { margin: 8px 0 4px; }
+  .cp-viewchip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .cp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cp-toolbar .cp-growth { margin-right: auto; }   /* 生长徽标左锚，动作按钮右侧成组 */
+  .cp-growth { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; }
+  .cp-toolbar select, .cp-regrow select, .cpanel select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .88rem; font-family: inherit; background: #fff; color: var(--text); outline: none; cursor: pointer;
+  }
+  /* 调控/抗生素两组并排等宽卡片（原一行挤 6 个控件，窄屏换行后错乱） */
+  .cp-regrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .84rem; color: var(--text-secondary); }
+  .toolgroup { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+  .toolgroup .tg-label { white-space: nowrap; font-weight: 600; }
+  .toolgroup select { flex: 1; min-width: 0; }
+  @media (max-width: 760px) { .cp-regrow { grid-template-columns: 1fr; } }
+  .cp-slider { display: flex; align-items: center; gap: 10px; margin: 2px 0; font-size: .85rem; color: var(--text-secondary); }
+  .cp-slider .cp-slabel { min-width: 168px; flex: 0 0 auto; }
+  .cp-slider .cp-slabel i { color: var(--accent); font-style: normal; font-weight: 600; }
+  .cp-slider input[type=range] { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .cp-minfo { padding: 11px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: .9rem; line-height: 1.55; min-height: 20px; }
+
+  /* cell map SVG (light theme) — 2026-08-18 字体改细笔画+缩小：细字重 sans（数字/基因名仍等宽数字对齐），
+     密集细胞图里 UI 字体比 monospace 笔画细 ~40%，字号全面下调 */
+  #cp-mapwrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  #cp-cellmap { width: 100%; height: auto; display: block; aspect-ratio: 700 / 500;
+    font-family: "Helvetica Neue", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Segoe UI", sans-serif; }
+  #cp-cellmap text { font-variant-numeric: tabular-nums; }
+  #cp-cellmap .cellwall { fill: none; }
+  #cp-cellmap .edge { fill: none; stroke-linecap: round; transition: stroke-width .4s, stroke .3s; }
+  #cp-cellmap .edge.off { stroke: #d3d8d2; stroke-width: 1.4px; }
+  #cp-cellmap .edge.ko { stroke: var(--error); stroke-width: 2.4px; stroke-dasharray: 4 4; }
+  #cp-cellmap .glabel { fill: #2c5fa8; font: 400 9.5px "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; letter-spacing: .1px; cursor: pointer; }
+  #cp-cellmap .glabel:hover { fill: var(--accent); }
+  #cp-cellmap .glabel.ess { fill: #d97706; font-weight: 500; }   /* 必需酶（GEM 敲除致死）· 琥珀（紫 #7b1fa2 与标签蓝在红绿色盲下不可分，CVD 门 scripts/check_cvd_colors.py 定值）；KO 时 .ko 在后覆盖 */
+  #cp-cellmap .glabel.ko { fill: var(--error); text-decoration: line-through; }
+  #cp-cellmap .cp-ic-g { font-size: 9px; }
+  #cp-cellmap .cp-ic-nlab { font-size: 8.5px; fill: #4a5550; font-weight: 500; }
+  #cp-cellmap .nlabel { fill: #4a5550; font-size: 8.5px; font-weight: 400; pointer-events: none; }
+  #cp-cellmap .node { fill: #c9d2cc; stroke: #9aa6a0; }
+  #cp-cellmap .hit { stroke: transparent; stroke-width: 16; cursor: pointer; }
+  .cp-flow { stroke-dasharray: 5 8; animation: cpflow 1.1s linear infinite; }
+  @keyframes cpflow { to { stroke-dashoffset: -26; } }
+
+  /* 🔌 集成电路图（IC 视图）— 芯片框 / 模块芯片 / 总线 / 电源轨 */
+  #cp-cellmap .cp-ic-frame { animation: none; }
+  #cp-cellmap .cp-ic-chip { filter: drop-shadow(0 1px 1px rgba(0,0,0,.04)); }
+  #cp-cellmap .cp-ic-bus { fill: none; stroke-linejoin: round; stroke-linecap: round; transition: stroke-width .4s, stroke .3s; }
+  #cp-cellmap .cp-ic-bus.off { stroke: #d3d8d2 !important; stroke-width: 1.3px !important; }
+  #cp-cellmap .cp-ic-bus.ko { stroke: var(--error) !important; stroke-width: 2.4px; stroke-dasharray: 4 4; }
+  #cp-cellmap .cp-ic-blab { font: 400 8.5px "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; cursor: pointer; }
+  #cp-cellmap .cp-ic-blab:hover { fill: var(--accent); }
+  #cp-cellmap .cp-ic-rail { stroke-linecap: round; }
+  #cp-cellmap .cp-ic-rail.off { opacity: .15 !important; }
+  #cp-cellmap .cp-ic-comp { fill: #fff; font-family: "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; cursor: pointer; }
+  #cp-cellmap .cp-ic-comp:hover { fill: #ffe9a8; }
+  #cp-cellmap .cp-ic-comp.ko { text-decoration: line-through; opacity: .65; }
+  /* IM 嵌入呼吸复合体（ic 视图）— fill 由内联色给出（不用 .cp-ic-comp 以免被 fill:#fff 覆盖） */
+  #cp-cellmap .cp-ic-railbox { cursor: pointer; transition: stroke .3s, opacity .3s; }
+  #cp-cellmap .cp-ic-railbox.off { opacity: .35; }
+  #cp-cellmap .cp-ic-railbox.ko { stroke: var(--error); stroke-width: 2.6px; }
+  /* O₂ 节点脉冲（ic 视图）·可点切换有氧/无氧 */
+  #cp-cellmap .cp-ic-o2ring { animation: cp-o2pulse 2.4s ease-in-out infinite; transform-origin: 985px 105px; transform-box: view-box; }
+  @keyframes cp-o2pulse { 0%,100% { opacity: .35; } 50% { opacity: .95; } }
+  /* 减少动态偏好：通量虚线流动与 O₂ 脉冲环（class .cp-ic-o2ring，动画名 cp-o2pulse）降级为静态
+     （虚线样式保留只是不流动、脉冲环停在常显）——本块必须在上面两条动画规则之后，同特异性下源序后者胜。 */
+  @media (prefers-reduced-motion: reduce) {
+    #cp-cellmap .cp-flow, #cp-cellmap .cp-ic-o2ring { animation: none; }
+  }
+  /* 离子泵内流路径（ic 视图）·不透明度/宽度 ∝ |EX 通量| */
+  #cp-cellmap .cp-ic-ion { fill: none; stroke-linecap: round; transition: stroke .3s, stroke-width .3s, opacity .3s; }
+  #cp-cellmap .cp-ic-ion.off { opacity: .22 !important; }
+
+  /* KPI strip (cell map) — 实时 µ/糖酵解/TCA/ATP/乙酸溢流/PPP，相对 WT 涨跌上色 */
+  #cp-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; min-width: 76px; flex: 1 1 76px; }
+  .cp-kpi-v { font-size: 1.12rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .cp-kpi-u { font-size: .8rem; font-weight: 700; margin-left: 2px; }
+  .cp-kpi-l { font-size: .72rem; color: var(--text-secondary); margin-top: 2px; }
+  .cp-kpi-csrc { flex: 1.4 1 104px; background: #eff6ff; border-color: #bcd5f5; }
+  .cp-kpi-note { flex: 1 1 100%; font-size: .82rem; color: var(--text-secondary); text-align: center; padding: 9px; }
+  /* Δflux 双条（灰=WT ｜ 色=敲除后） */
+  .cp-fbar { display: flex; gap: 3px; height: 5px; margin: 3px 0 5px; }
+  .cp-fbar > i { display: block; height: 100%; border-radius: 2px; opacity: .82; min-width: 2px; }
+  /* 细胞图图例（节点语义 + 通量配色）——两组间竖线分隔 */
+  /* 批1：全局条件 pill 条 + 分层图（tiles 框架） */
+  .cp-condrow { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; flex-wrap: wrap; }
+  .cp-condlab { font-size: .72rem; color: var(--text-secondary); font-weight: 600; }
+  .cp-condpill { border: 1.4px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: .76rem; font-weight: 600; color: var(--text); cursor: pointer; }
+  .cp-condpill:hover { border-color: var(--accent); }
+  .cp-condpill.anoxic { background: #3b2f5a; color: #e8e2f7; border-color: #8b5e9e; }
+  .cp-condpill.ea { color: #5a8f3a; }
+  .cp-condpill.ea.on { background: #eaf4e4; border-color: #5a8f3a; }
+  .cp-condpill.num.on { background: #eef4fb; border-color: #2c5fa8; color: #2c5fa8; }
+  .cp-condhint { font-size: .68rem; color: var(--text-secondary); }
+  .cp-tile-g { font-size: 8.6px; font-weight: 600; fill: #2f4f46; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1.1px; cursor: pointer; }
+  .cp-tile-g.ess { fill: #d97706; }
+  .cp-tile-g.ko { text-decoration: line-through; fill: var(--error); }
+  .cp-tile-nlab { font-size: 8px; fill: #3a4a46; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1px; }
+  .cp-tile-flab { font-size: 7.6px; font-weight: 700; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1.1px; }
+  .cp-badge { paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 1px; letter-spacing: .2px; }
+  .cp-tile-pool { filter: drop-shadow(0 1px 1px rgba(30,50,40,.08)); }
+  .cp-tile-chip:hover { opacity: .8; }
+  @keyframes cpzoneflash { 0%,100% { opacity: 0; } 12%,60% { opacity: 1; } }
+  .cp-zoneflash { animation: cpzoneflash 1.3s ease-in-out 2; pointer-events: none; }
+  .cp-maplegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .73rem; color: var(--text-secondary); padding: 7px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; }
+  .cp-maplegend .lgsep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+  .cp-maplegend .lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .cp-maplegend .sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .cp-maplegend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+
+  /* result cards / tables */
+  .cp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .cp-card .gh { font-size: 1.05rem; font-weight: 700; }
+  .cp-card .gh small { color: var(--text-secondary); font-weight: 400; font-size: .82rem; margin-left: 6px; }
+  .cp-card .k { color: var(--text-secondary); font-size: .8rem; margin: 12px 0 3px; text-transform: uppercase; letter-spacing: .03em; }
+  .cp-card .v { font-size: .94rem; line-height: 1.6; }
+  .cp-pill { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: .8rem; font-weight: 600; margin: 2px 4px 2px 0; }
+  .cp-pill.ess { background: #fde2e2; color: #8b1a1a; }
+  .cp-pill.non { background: #eceee9; color: #6b6b6b; }
+  .cp-pill.dis { background: #fdf0cf; color: #8a6a10; }
+  .cp-pill.drug { background: #d4ede4; color: #1a5c42; }
+  .cp-pill.oe { background: #d4ede4; color: #1a5c42; }
+  .cp-pill.ko { background: #fde2e2; color: #8b1a1a; }
+  .cp-tag { display: inline-block; padding: 2px 9px; border: 1px solid var(--border); border-radius: 14px; font-size: .8rem; margin: 3px 4px 0 0; color: var(--text-secondary); }
+  .cp-target { margin-top: 12px; padding: 11px 14px; background: var(--accent-light); border: 1px solid var(--accent); border-radius: 10px; font-weight: 600; font-size: .92rem; }
+  .cp-bar { background: #eef2ef; border: 1px solid var(--border); border-radius: 8px; height: 26px; position: relative; margin: 8px 0; }
+  .cp-bar > i { display: block; height: 100%; border-radius: 7px; opacity: .55; }
+  .cp-bar > span { position: absolute; left: 11px; top: 4px; font-size: .84rem; font-weight: 600; }
+  .cp-ptab { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .86rem; }
+  .cp-ptab th { text-align: left; color: var(--text-secondary); font-weight: 600; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  .cp-ptab td { padding: 5px 8px; border-bottom: 1px solid #eee; }
+  .cp-ptab tr:hover td { background: #f6f9f7; }
+  .cp-spin { color: var(--text-secondary); padding: 12px; font-size: .9rem; }
+  .cp-err { color: var(--error); padding: 12px; font-size: .9rem; }
+  #cp-tip { position: fixed; z-index: 90; max-width: 280px; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; font-size: .9rem; line-height: 1.55; box-shadow: 0 8px 24px rgba(0,0,0,.12); pointer-events: none; display: none; }
+  #cp-tip b { color: var(--accent); }
+  #cp-tip .rx { color: var(--text-secondary); font-family: ui-monospace, monospace; font-size: .8rem; }
+
+  /* ---- collapsible sidebar (toggled via body.sb-collapsed) ---- */
+  .sidebar { transition: width .2s ease; }
+  body.sb-collapsed .sidebar { width: 0 !important; border-right: none; overflow: hidden; }
+  .sb-toggle {
+    width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text-secondary); cursor: pointer;
+    font-size: .95rem; line-height: 1; flex-shrink: 0;
+  }
+  .sb-toggle:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent-dim); }
+
+  /* ================================================================
+     批D:两正交状态类 —— body.mode-chat(chat 页) / body.sb-hidden(计算页藏侧栏);
+     浮动栏 collapsed(用户收起 → 只剩 FAB,localStorage 持久化)
+     ================================================================ */
+  body.sb-hidden .sidebar { width: 0 !important; border-right: none; overflow: hidden; }
+  body.sb-hidden #sbToggle { visibility: hidden; pointer-events: none; }
+
+  /* ---- responsive ---- */
+  @media (max-width: 700px) {
+    .sidebar { width: 200px; }
+    main { padding: 10px; }
+    .input-row { flex-direction: column; }
+    .input-row button { width: 100%; }
+    .session-item .sess-name { font-size: 0.78rem; }
+  }
+</style>
+<!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
+     必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
+<link rel="stylesheet" href="site_skin.css">
+</head>
+<body>
+
+
+<!-- ================================================================ -->
+<!-- Main area -->
+<!-- ================================================================ -->
+<div class="main-area">
+  <div id="vcSiteHeader">
+<header class=top><div class=wrap>
+  <a class=brand href="../../"><img src="../../../assets/logo.png" alt="绍兴缮维特生物技术有限公司"></a>
+  <nav><a href="../../#about">关于我们</a><a href="../../#platform">技术平台</a><a href="../../#pipeline">研发管线</a><a href="../../#ai">AI 研究</a><a class="on" aria-current="page" href="../">虚拟细胞</a><a href="../../#news">新闻动态</a><a href="../../#contact">联系我们</a></nav>
+  <a class=lang href="../../../en/">English</a>
+</div></header>
+</div>
+  <header class="vc-appbar">
+    <div class="vc-appbar-row">
+      <span class="vc-brand" data-i18n="ec.brand">虚拟细胞 · 大肠杆菌</span>
+      <a class="vc-home" href="../" data-i18n="ec.backHome">← 返回首页</a>
+    </div>
+  </header>
+
+  <!-- 顶部模式标签：计算视图切换；本地模式另有 chat 视图（公开模式剥离） -->
+  <div class="mode-tabs">
+    <button class="mode-tab"     data-mode="map"   onclick="switchMode('map')" data-i18n="ec.tab.map">细胞图</button>
+    <button class="mode-tab"     data-mode="sim"   onclick="switchMode('sim')" data-i18n="ec.tab.sim">扰动·文字</button>
+    <button class="mode-tab"     data-mode="drug"  onclick="switchMode('drug')" data-i18n="ec.tab.drug">药物靶点</button>
+    <button class="mode-tab"     data-mode="design" onclick="switchMode('design')" data-i18n="ec.tab.design">产物设计</button>
+    <button class="mode-tab"     data-mode="gene"  onclick="switchMode('gene')" data-i18n="ec.tab.gene">档案</button>
+    <span class="tabs-hint">链接携带当前视图/条件/已敲反应，可直接分享</span>
+    <!-- S1/WP5(D2 折叠): 物种交叉链接 + 语言镜像 pills 移到标签行右端——站点头在场时
+         整条 app bar 隐藏(#vcSiteHeader ~ header.vc-appbar),这两件必须活在标签行里。
+         本地态同样在此渲染;id/href/data-i18n 载体原样保留。 -->
+    <span class="vc-tabs-right">
+      <a class="vc-species" href="../sal/" data-i18n="ec.toSal">沙门氏菌细胞图 →</a>
+      <span id="vc-lang-switch"><a href="../../../en/vcell/ec/" data-vc-mirror="../../../en/vcell/ec/">English</a></span>
+    </span>
+  </div>
+
+  <!-- P4a 快照模式横幅(§3.3 L3): 默认 hidden,快照模式由 cellmap_core.snapshotUI 显示;
+       zh 为源内默认,en 经 data-i18n;i18n 表键 ec.snap* 与本块逐字对账(tests/test_api_funnel.py)。
+       S1/D2: 单行帽(首句自带「静态快照模式」前缀,capsule 与仪表轨/详情的第三枚重复,polish 批摘除)
+       +详情折叠;完整句在 details 内恒可达。样式归 site_skin.css。 -->
+  <div id="vc-snap-banner" hidden role="note">
+    <span class="vc-snaplead" data-i18n="ec.snapLead">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果</span>
+    <details class="vc-snapmore">
+      <summary data-i18n="ec.snapMore">详情</summary>
+      <span data-i18n="ec.snapBanner">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；组合敲除、合成致死、设计与自由问答需连接实时服务。</span>
+    </details>
+    <!-- komulti/unavail 两个 hidden span 仅作 i18n 表载体(zh 原文对账用):实际注记由 ic_map.js/tiles.js
+         取 CMCORE.t("ec.snapKoMulti"/"ec.snapUnavail") 渲进 #cp-minfo,JS 从不解开这里的 hidden。 -->
+    <span id="vc-snap-komulti" data-i18n="ec.snapKoMulti" hidden>静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。</span>
+    <span id="vc-snap-unavail" data-i18n="ec.snapUnavail" hidden>快照未含该条件或敲除的预计算结果——切换上方条件可回到已预计算的状态。</span>
+  </div>
+
+
+  <!-- 交互计算台：原生面板（独立于 webapp.py，直接调 /api/* 计算端点） -->
+  <div id="computeRoot" class="compute-root" style="display:none">
+    <!-- 🧫 细胞图 -->
+    <section class="cpanel" id="cp-map" style="display:none">
+      <!-- S1/WP4 仪表轨: 工具条+条件+KPI 吸顶(样式归 site_skin.css §6);三 id 不变,
+           消费端全走 el("id")(compute/ic_map/tiles/flag_view 已核无 DOM 序依赖)。 -->
+      <div class="vc-rail">
+        <div class="cp-toolbar">
+          <div class="cp-growth">
+            <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
+            <span id="cp-glab">生长 —</span>
+            <span class="vc-evchip" data-i18n="ec.chip.ref">计算产物 · 研究参考</span>
+            <span class="vc-evchip" data-vc-snap-only hidden data-i18n="ec.chip.snap">静态快照</span>
+          </div>
+          <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">碳源</label>
+          <select id="cp-medium" title="切换培养基碳源 → 实时重解 pFBA，通量/必需性随之重排">
+            <option value="M9_glucose">葡萄糖</option>
+            <option value="M9_acetate">乙酸</option>
+            <option value="M9_glycerol">甘油</option>
+            <option value="M9_succinate">琥珀酸</option>
+          </select>
+          <button id="cp-dfba-btn" class="cp-btn" onclick="CP.dfba()" data-i18n="ec.act.dfba">时程</button>
+          <button id="cp-evolve-btn" class="cp-btn" onclick="CP.evolve()" data-i18n="ec.act.evolve">进化</button>
+          <button class="cp-btn ghost" onclick="CP.reset()" data-i18n="ec.reset">复原</button>
+          <span class="vc-metaline" data-i18n="ec.metaLine">K-12 MG1655 · iML1515 · 1516 基因 / 2712 反应</span>
+        </div>
+        <div class="cp-condrow" id="cp-condrow">
+          <span class="cp-condlab" data-i18n="ec.cond">条件</span>
+          <button id="cp-o2pill" class="cp-condpill" onclick="CP.toggleO2()" title="有氧↔无氧（驱动 EX_o2_e 重解；ic 图内 O₂ 节点同效）"><span class="cp-pill-v">有氧</span></button>
+          <button id="cp-ea-no3" class="cp-condpill ea" onclick="CP.toggleEA('no3')" title="无氧下供硝酸盐 → Nar 呼吸">NO₃⁻</button>
+          <button id="cp-ea-tmao" class="cp-condpill ea" onclick="CP.toggleEA('tmao')" title="无氧下供 TMAO → Tor 呼吸">TMAO</button>
+          <span class="cp-condhint" data-i18n="ec.condHint">无氧下可开交替电子受体</span>
+          <span style="flex:1"></span>
+          <button id="cp-fluxtoggle" class="cp-condpill num on" onclick="CP.toggleFluxNums()" title="边上显示实时通量数值（top 通量边）" data-i18n="ec.fluxNums">数值</button>
+        </div>
+        <div id="cp-kpis"></div>
+      </div>
+      <div class="cp-hint">
+        <span class="cp-hint-lead">点线上的<b>酶名</b> = 敲掉这步反应 → 看通量重排、生长变化。</span>
+        <details class="vc-guide">
+          <summary data-i18n="ec.guide">读图指南</summary>
+          <div class="cp-hint-body">线越粗通量越大；<span style="color:var(--error)">红=已敲</span>、灰=没通量。<b>全细胞代谢总图</b>把细胞分层（胞外/外膜/周质/内膜/胞质/拟核），通路=彩条模块，模块间走曲线、TCA 画成环，内膜嵌呼吸链/ATP合酶，右侧离子泵。</div>
+        </details>
+      </div>
+      <div class="cp-regrow">
+        <div class="toolgroup">
+          <span class="tg-label" data-i18n="ec.reglab">调控级联</span>
+          <select id="cp-tf">
+            <option value="crp">crp · 分解代谢</option><option value="cra">cra · 糖酵解/糖异生</option>
+            <option value="fur">fur · 铁调控</option><option value="fadR">fadR · 脂肪酸</option>
+            <option value="purR">purR · 嘌呤</option><option value="soxS">soxS · 氧化应激</option>
+            <option value="oxyR">oxyR · 过氧化</option><option value="phoB">phoB · 磷饥饿</option>
+            <option value="nac">nac · 氮</option><option value="gadE">gadE · 酸抗性</option>
+          </select>
+          <button id="cp-reg-btn" class="cp-btn" onclick="CP.regulator()" data-i18n="ec.act.reg">调控</button>
+        </div>
+        <div class="toolgroup">
+          <span class="tg-label" data-i18n="ec.abxlab">抗生素扰动</span>
+          <select id="cp-abx">
+            <option value="磷霉素 Fosfomycin">磷霉素 · 壁合成</option>
+            <option value="青霉素/氨苄 Ampicillin">青霉素/氨苄 · PBP转肽</option>
+            <option value="磺胺 Sulfamethoxazole">磺胺 · 叶酸(folP)</option>
+            <option value="三氯生 Triclosan">三氯生 · 脂肪酸(fabI)</option>
+            <option value="甲氧苄啶 Trimethoprim">甲氧苄啶 · DHFR(folA)</option>
+            <option value="环丙沙星 Ciprofloxacin">环丙沙星 · DNA旋转酶</option>
+            <option value="利福平 Rifampicin">利福平 · RNA聚合酶</option>
+            <option value="磷霉素+氨苄 联用">磷霉素+氨苄 · 联用</option>
+          </select>
+          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">下药</button>
+        </div>
+      </div>
+      <div class="cp-chips cp-viewrow" id="cp-viewchips">
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">全细胞代谢总图</button>
+        <button class="cp-chip cp-viewchip" data-v="flag" onclick="CP.setview('flag')" data-i18n="ec.view.flag">鞭毛装置</button>
+        <button class="cp-chip cp-viewchip" data-v="carb" onclick="CP.setview('carb')" data-i18n="ec.view.carb">糖代谢</button>
+        <button class="cp-chip cp-viewchip" data-v="energy" onclick="CP.setview('energy')" data-i18n="ec.view.energy">能量·TCA</button>
+        <button class="cp-chip cp-viewchip" data-v="env" onclick="CP.setview('env')" data-i18n="ec.view.env">膜·壁·LPS</button>
+        <button class="cp-chip cp-viewchip" data-v="nuc" onclick="CP.setview('nuc')" data-i18n="ec.view.nuc">核酸</button>
+        <button class="cp-chip cp-viewchip" data-v="aa" onclick="CP.setview('aa')" data-i18n="ec.view.aa">氨基酸合成</button>
+        <button class="cp-chip cp-viewchip" data-v="vit" onclick="CP.setview('vit')" data-i18n="ec.view.vit">维生素·辅酶</button>
+      </div>
+      <!-- S1/WP8 手机 1:1 平移提示: ≤700px 由皮肤显示(display 切换,勿用 hidden——
+           全局 [hidden] 守卫会压过媒体查询 display);zh 为源内默认,en 经 data-i18n。 -->
+      <div class="vc-panhint" data-i18n="ec.panHint">左右滑动查看完整细胞图</div>
+      <div id="cp-mapwrap"><svg id="cp-cellmap" viewBox="0 0 1040 1420"></svg></div>
+      <div class="cp-maplegend" id="cp-maplegend">
+        <span class="lg"><span class="dot" style="background:#dbeafe;border:1.4px solid #2c5fa8"></span>碳源</span>
+        <span class="lg"><span class="dot" style="border:1.6px solid #c9a028;background:transparent"></span>生物量前体</span>
+        <span class="lg"><span class="dot" style="border:1.4px dashed #b8860b;background:transparent"></span>分泌产物</span>
+        <span class="lg"><span style="color:#d97706;font-weight:700">●</span> 必需酶(当前条件下敲除致死;悬停看 必需性/蛋白组预算/PPI/结构)</span>
+        <span class="lgsep"></span>
+        <span class="lg"><span class="sw" style="background:#2a7f62"></span>稳态通量</span>
+        <span class="lg"><span class="sw" style="background:#0d7a5f"></span>上调</span>
+        <span class="lg"><span class="sw" style="background:#8a6d1a"></span>下调</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>已敲/断</span>
+        <span class="lg"><span class="dot" style="background:#c0392b"></span>逆流粒子/反向箭头 = 通量为负（红点沿边反向走）</span>
+        <span class="lg" data-i18n="ec.legend.dash">虚线 = 反向流动（糖异生等）或已敲除</span>
+        <span class="lgsep"></span>
+        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>零通量（当前条件不走的备用路线·敲除可活）</span>
+        <span class="lg">离子泵带灰线 = 通量低于显示阈值（Zn²⁺ 泵 10⁻⁵ 级），≠ 敲除可活——Zn²⁺ 泵灰线敲除仍致死</span>
+        <span class="lg"><span class="sw" style="background:#9aa6a0"></span>结构连接（辅酶服务线/穿膜·不载碳流）</span>
+        <span class="lg">呼吸化学粒子：<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>醌池 MQ（空心圈=醌池承运）</span>
+        <span class="lg">线越粗=通量越大 · 细到几乎看不见的线=辅酶/维生素级微量通量(10⁻⁶·仍必需) · 悬停节点/酶看详情 · 点酶名 = 敲掉它催化的那一步反应（同工酶/复合体一起失活）</span>
+      </div>
+      <div id="cp-minfo" class="cp-minfo">悬停酶名看它是干什么的；点酶名 = 敲掉它催化的那步反应（可连点多个 = 批量敲）；扰动面板 = 敲单个基因（同工酶可补偿）。</div>
+      <div id="cp-mapstats"></div>
+    </section>
+
+    <!-- 扰动·文字 -->
+    <section class="cpanel" id="cp-sim" style="display:none">
+      <div class="cp-title">扰动模拟 — 敲单个基因（同工酶可补偿；细胞图点击=敲反应步），看细胞怎么重排代谢、生长怎么变（iML1515 实时重解）</div>
+      <div class="cp-input"><input id="cp-ko" placeholder="敲除基因（逗号分隔），如 pfkA 或 acnA,acnB" onkeydown="if(event.key=='Enter')CP.sim()"><button id="cp-sim-btn" class="cp-btn" onclick="CP.sim()">模拟</button></div>
+      <div class="cp-chips" id="cp-simchips"></div>
+      <div id="cp-simout"></div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">合成致死检测 — 两基因单敲都能活、双敲是否致死（涌现，字典查不到）</div>
+      <div class="cp-input"><input id="cp-sla" placeholder="基因 A，如 acnA" onkeydown="if(event.key=='Enter')CP.sl()"><input id="cp-slb" placeholder="基因 B，如 acnB" onkeydown="if(event.key=='Enter')CP.sl()"><button id="cp-sl-btn" class="cp-btn" onclick="CP.sl()">检测</button></div>
+      <div id="cp-slout"></div>
+    </section>
+
+    <!-- 🎯 药物靶点 -->
+    <section class="cpanel" id="cp-drug" style="display:none">
+      <div class="cp-title">抗菌药物靶点发现 — 必需 × 序列佐证 × 已知药（第一性原理，非查表）</div>
+      <div class="cp-subtitle">抗菌靶点发现 · 必需 × 序列佐证 × 已知药<button class="cp-btn toggle" onclick="CP.toggle('cp-tgtout',CP.targets,this)">找靶点</button></div>
+      <div id="cp-tgtout" class="cp-muted">虚拟细胞自动找出「离了就活不了」的基因 = 候选抗菌靶点。</div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">✓ 验证 · 对标真实敲除实验（DEG Keio）<button class="cp-btn toggle" onclick="CP.toggle('cp-valout',CP.validate,this)">看准确率</button></div>
+      <div id="cp-valout" class="cp-muted"></div>
+    </section>
+
+
+    <!-- 产物设计 -->
+    <section class="cpanel" id="cp-design" style="display:none">
+      <div class="cp-title">产物过产设计 — FSEOF 过表达靶点 + OptKnock 生长偶联 KO（iML1515 化学计量）</div>
+      <div class="cp-input"><input id="cp-prod" placeholder="产物交换反应 id，如 EX_succ_e / EX_lac__D_e" onkeydown="if(event.key=='Enter')CP.design()"><button id="cp-design-btn" class="cp-btn" onclick="CP.design()">设计</button></div>
+      <div class="cp-chips" id="cp-prodchips"></div>
+      <div id="cp-designout"></div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">主动学习 · 哪些湿实验最该先做<button class="cp-btn toggle" onclick="CP.toggle('cp-prioout',CP.prioritize,this)">实验优先级</button></div>
+      <div id="cp-prioout" class="cp-muted">跨模块分歧最大（GEM vs 序列）的先测，信息量最高。</div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">E. coli → Salmonella 迁移（真实 DEG 数据）<button class="cp-btn toggle" onclick="CP.toggle('cp-xferout',CP.transfer,this)">迁移分析</button></div>
+      <div id="cp-xferout" class="cp-muted">E. coli 虚拟细胞的预测能不能迁移到 Salmonella？分歧的基因 = 迁移风险。</div>
+    </section>
+
+    <!-- 档案 -->
+    <section class="cpanel" id="cp-gene" style="display:none">
+      <div class="cp-title">基因档案 — 编排全模块：必需性 / 可成药口袋 / 定位 / 互作 / 靶点判读</div>
+      <div class="cp-input"><input id="cp-gene" placeholder="基因名或 b-number，如 lpxC / gapA / ompA" onkeydown="if(event.key=='Enter')CP.gene()"><button id="cp-gene-btn" class="cp-btn" onclick="CP.gene()">查询</button></div>
+      <div class="cp-chips" id="cp-genechips"></div>
+      <div id="cp-geneout"></div>
+    </section>
+    <div id="vcSiteFooter">
+<footer><div class=wrap>
+  <img src="../../../assets/logo-white.png" alt="" style="height:40px">
+  <div>© 2026 绍兴缮维特生物技术有限公司　版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
+</div></footer>
+<div class=disclaimer><div class=wrap>本网站内容仅用于介绍公司及研发进展，不构成任何药品推荐或医疗建议。YB1-X7 注射液为在研药品，尚未获准上市，其安全性和有效性正在临床研究中评估。</div></div>
+</div>
+  </div>
+</div>
+
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 交互计算 tooltip（细胞图悬停酶名用） -->
+<div id="cp-tip"></div>
+
+<!-- ================================================================ -->
+<script>
+// ====================================================================
+// 页面壳:模式切换 / 计算视图接线。会话与聊天启动链在下方标记块与独立脚本里,
+// --public 服务时整块剥离(web/public_mode.py),默认进细胞图(initPublic)。
+// ====================================================================
+let AUTH_TOKEN = "";
+let ACTIVE_SESSION = "";  // current session id
+let SESSIONS = [];        // cached session list
+let RENAME_SID = "";      // which session is being renamed
+let CURRENT_MODE = "map";
+let COPILOT_CTX_OFF = false;   // copilot"不附带上下文"开关
+let _COPILOT_CTX_STR = "";     // 当前将附带的上下文字符串
+let MAIN_MOUNT = null, COPILOT_MOUNT = null;
+
+
+// 深链恢复(chat 页壳与只读页壳共用)：#mode?query（批5c）或旧式 #map —— mode 白名单直进；
+// query 段按 view→medium→COND→KO 顺序回放(视图先定,防跨视图竞写)（CPX.applyHashState），
+// 无效 ko token 已在 hashParse 阶段丢弃+console.warn。返回 true = 已按深链切视图。
+function restoreHashMode() {
+  const _raw = location.hash.slice(1);
+  if (window.CPX && CPX.hashParse) {
+    const _allow = [...(CPX.IC_RIDS || []), ...Object.keys(CPX.RID_OWNER || {})];   // ic rid ∪ 分层图 rid（探针 rid 不入白名单）
+    const _st = CPX.hashParse(_raw, _allow);
+    if (_st.mode && ["map","sim","drug","design","gene"].includes(_st.mode)) {
+      const _restore = _st.mode === "map" && CPX.applyHashState && (_st.v || _st.med || _st.o2 || _st.ea || _st.ko.length);
+      if (_restore) CPX._bootPending = true;   // initMap 首渲染让位给恢复路径（跨视图竞写防护）
+      switchMode(_st.mode);
+      if (_restore) CPX.applyHashState(_st);
+      return true;
+    }
+  } else if (["map","sim","drug","design","gene"].includes(_raw)) {
+    switchMode(_raw);
+    return true;
+  }
+  return false;
+}
+
+// 只读页壳(--public)启动：无 chat/无会话/无口令 —— 默认进细胞图,深链照常回放。
+// 非公开模式此函数空转(chat main 元素存在即返回),不影响原启动链。
+function initPublic() {
+  if (document.getElementById("chat")) return;
+  try {
+    window.CMCORE.probeBackend("/api/health");   // 只读页壳也探一次 → window.VC_BACKEND 供快照模式读取;不阻塞 boot
+    if (!restoreHashMode()) switchMode("map");
+  } catch(e) {
+    console.error("initPublic:", e);
+  }
+}
+
+
+// ====================================================================
+// Mode switching: 计算视图切换 + 侧栏显隐(chat 视图仅本地模式)
+// ====================================================================
+function toggleSidebar() {
+  if (CURRENT_MODE !== "chat") return;   // 计算页侧栏本来隐藏,切换无意义
+  document.body.classList.toggle("sb-collapsed");
+  const collapsed = document.body.classList.contains("sb-collapsed");
+  const btn = document.getElementById("sbToggle");
+  if (btn) btn.textContent = collapsed ? "▶" : "☰";
+  try { localStorage.setItem("vcell_sb_collapsed", collapsed ? "1" : "0"); } catch (e) {}
+}
+(function () {  // restore sidebar preference
+  try { if (localStorage.getItem("vcell_sb_collapsed") === "1") { document.body.classList.add("sb-collapsed"); const b = document.getElementById("sbToggle"); if (b) b.textContent = "▶"; } } catch (e) {}
+})();
+
+function switchMode(mode) {
+  CURRENT_MODE = mode;
+  document.querySelectorAll('.mode-tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.mode === mode));
+  const isChat = (mode === 'chat');
+  const chatEl = document.getElementById('chat');
+  const foot = document.getElementById('chatFooter');
+  const root = document.getElementById('computeRoot');
+  if (chatEl) chatEl.style.display = isChat ? '' : 'none';
+  if (foot) foot.style.display = isChat ? '' : 'none';
+  if (root) root.style.display = isChat ? 'none' : '';
+  // 批D:两正交类 —— mode-chat 控制 copilot 显隐;sb-hidden 计算页藏侧栏
+  document.body.classList.toggle("mode-chat", isChat);
+  document.body.classList.toggle("sb-hidden", !isChat);
+  document.querySelectorAll('.cpanel').forEach(p => p.style.display = 'none');
+  if (!isChat) {
+    const panel = document.getElementById('cp-' + mode);
+    if (panel) panel.style.display = '';
+    if (window.CP && typeof window.CP.activate === 'function') window.CP.activate(mode);
+  }
+  // 细胞图动画生命周期：mode 切走 → 暂停（display:none 面板里 rAF 不停摆、60fps 空转）；回到 map → 续走
+  if (window.CP && typeof window.CP.animStop === 'function') { mode === 'map' ? CP.animResume() : CP.animStop(); }
+  if (window.CPX && CPX.hideTip) CPX.hideTip();   // 悬浮框不随 mouseleave 消失（图被切走时同款残留）
+  if (window.CPX && CPX.syncHash) CPX.syncHash(mode);   // mode 进深链（replaceState,不污染历史栈）
+}
+
+// 页面隐藏（切 tab/最小化）兜底暂停；恢复可见且正停在细胞图 → 续走（不补帧，相位冻结后原地续画）
+document.addEventListener('visibilitychange', function () {
+  if (!window.CP || typeof window.CP.animStop !== 'function') return;
+  if (document.hidden) CP.animStop();
+  else if (CURRENT_MODE === 'map') CP.animResume();
+});
+
+// D2: 一键执行「答案→计算」动作卡(chat 页壳引用;公开模式剥离后不可达)。
+// switchMode 把面板切出来 + CP.activate 建好 chips，
+// 再按 fn 填输入框并触发对应的 CP 函数。延迟一拍等面板挂载。
+function runComputeAction(a) {
+  if (!a || !a.fn) return;
+  switchMode(a.tab);
+  setTimeout(() => {
+    const $ = (id) => document.getElementById(id);
+    const p = a.params || {};
+    try {
+      if (a.fn === "sim")         { $("cp-ko").value = p.kos || ""; CP.sim(); }
+      else if (a.fn === "sl")     { $("cp-sla").value = p.a || ""; $("cp-slb").value = p.b || ""; CP.sl(); }
+      else if (a.fn === "gene")   { $("cp-gene").value = p.gene || ""; CP.gene(); }
+      else if (a.fn === "abx")    { CP.abx(p.name); }
+      else if (a.fn === "design") { $("cp-prod").value = p.product || ""; CP.design(); }
+      else if (a.fn === "targets"){ CP.targets(); }
+      else if (a.fn === "map")    { CP.showOnMap(p.gene || p.kos || ""); }   // 答案→细胞图：可视化该基因敲除
+    } catch (e) { toast("动作执行失败: " + e.message); }
+  }, 90);
+}
+
+
+
+
+// 只读页壳(--public)启动入口:标记块剥离后上面那个 DOMContentLoaded 没了,由这里接管。
+// 非公开模式 init() 已先跑,initPublic 见 chat main 元素即返回(见上方定义)。
+// i18nBoot(P-E0):zh 默认零 DOM 改动;非 zh 替换 data-i18n 文案 + 显示语言切换 stub。
+document.addEventListener("DOMContentLoaded", () => {
+  initPublic();
+  if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
+  // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
+  // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。
+  if (window.CMCORE && CMCORE.onBackendMode) {
+    CMCORE.onBackendMode((m) => {
+      if (window.CMCORE.snapshotUI) CMCORE.snapshotUI(m,
+        ["#cp-sim-btn", "#cp-sl-btn", "#cp-dfba-btn", "#cp-evolve-btn", "#cp-reg-btn",
+         "#cp-abx-btn", "#cp-design-btn", "#cp-gene-btn"], "ec.snapBanner");
+    });
+  }
+});
+
+
+// ====================================================================
+// Toast
+// ====================================================================
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+
+</script>
+<!-- 页面配置单点(基址/语言),必须最先加载;随后字符串表;均两树同文 —— tests/test_api_funnel.py 锁序 -->
+<script src="vcell_config.js"></script>
+<script src="i18n.js"></script>
+<script src="ec_gen_lethal.js"></script>
+<!-- 公共工具单源(两树逐字节复制),必须先于 compute.js 求值(compute.js 顶部解构 window.CMCORE) -->
+<script src="cellmap_core.js"></script>
+<script src="compute.js"></script>
+<script src="ic_map.js"></script>
+<script src="flag_view.js"></script>
+<script src="tiles_data.js"></script>
+<script src="tiles.js"></script>
+</body>
+</html>

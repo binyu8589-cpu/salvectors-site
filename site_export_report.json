@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-11-27T16:02:32+00:00",
+  "git_rev": "cc78c4bf972c02c3fd49ecce3ad610e62146a1cc",
+  "dest": "prod",
+  "flavor": "prod",
+  "langs": [
+    "zh",
+    "en"
+  ],
+  "snapshot": "/home/lzm/mypro/v_salmonellaorecoli/build/public_snapshot",
+  "snapshot_manifest": {
+    "generated_at": "2026-11-27T16:00:19+00:00",
+    "git_rev": "cc78c4bf972c02c3fd49ecce3ad610e62146a1cc",
+    "files": 342
+  },
+  "gates": {
+    "freshness": {
+      "ok": true,
+      "detail": "manifest generated_at=2026-11-27T16:00:19+00:00 git_rev=cc78c4bf"
+    },
+    "dumps_en": {
+      "ok": true,
+      "detail": "双语 dump 变体齐全且零残余中文;死清单排除 3 个 dump"
+    },
+    "chat_zero": {
+      "ok": true,
+      "detail": "chat.js/ChatKit/data-mode=chat/对话/copilotRoot 零命中"
+    },
+    "endpoints_unreachable": {
+      "ok": true,
+      "detail": "sessions/auth/query/status 零引用"
+    },
+    "yb1_zero": {
+      "ok": true,
+      "detail": "管线代号/内部代号三模式全导出面零命中(公司自有公开文本两类豁免:官网镜像页+注入站点 chrome;报告自身不带门禁词)"
+    },
+    "tumor_flag": {
+      "ok": true,
+      "detail": "两壳模式枚举/深链白名单零 tumor 残留"
+    },
+    "cjk_en": {
+      "ok": true,
+      "detail": "en 树 CJK 全部映射或白名单"
+    },
+    "links": {
+      "ok": true,
+      "detail": "内部 href/src 全部可达"
+    },
+    "no_root_absolute": {
+      "ok": true,
+      "detail": "无根绝对 href/src"
+    },
+    "tiles_order": {
+      "ok": true,
+      "detail": "tiles_data.js 先于 tiles.js"
+    },
+    "js_syntax": {
+      "ok": true,
+      "detail": "node --check 全部 .js 产物通过"
+    }
+  },
+  "ok": true,
+  "totals": {
+    "files": 418,
+    "bytes": 34527490,
+    "gzip_bytes": 5386624
+  },
+  "dirs": {
+    "zh": {
+      "files": 26,
+      "bytes": 1071186,
+      "gzip_bytes": 379047
+    },
+    "en": {
+      "files": 26,
+      "bytes": 1117053,
+      "gzip_bytes": 393281
+    },
+    "(root)": {
+      "files": 2,
+      "bytes": 4350,
+      "gzip_bytes": 1300
+    },
+    "snap": {
+      "files": 353,
+      "bytes": 28974333,
+      "gzip_bytes": 1282088
+    },
+    "assets": {
+      "files": 11,
+      "bytes": 3360568,
+      "gzip_bytes": 3330908
+    }
+  },
+  "previews": {
+    "ec": true,
+    "sal": true
+  },
+  "dumps_en": {
+    "rendered": {
+      "ec": [
+        "drugtargets",
+        "prioritize",
+        "transfer"
+      ],
+      "sal": [
+        "drugtargets",
+        "esm_stats",
+        "infection",
+        "prioritize",
+        "regulator_tfs",
+        "salcom",
+        "tnseq"
+      ]
+    },
+    "dead_excluded": [
+      "ec/api/wholecell_layout.json",
+      "sal/api/salfit.json",
+      "sal/api/validate.json"
+    ],
+    "variants": [
+      "snap/ec/api/drugtargets_en.json",
+      "snap/ec/api/prioritize_en.json",
+      "snap/ec/api/transfer_en.json",
+      "snap/sal/api/drugtargets_en.json",
+      "snap/sal/api/esm_stats_en.json",
+      "snap/sal/api/infection_en.json",
+      "snap/sal/api/prioritize_en.json",
+      "snap/sal/api/regulator_tfs_en.json",
+      "snap/sal/api/salcom_en.json",
+      "snap/sal/api/tnseq_en.json"
+    ],
+    "stats": {
+      "snap/ec/api/prioritize_en.json": {
+        "han_occurrences": 21,
+        "unique_values": 2,
+        "translated_occurrences": 21,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/ec/api/transfer_en.json": {
+        "han_occurrences": 1,
+        "unique_values": 1,
+        "translated_occurrences": 1,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/ec/api/drugtargets_en.json": {
+        "han_occurrences": 5,
+        "unique_values": 4,
+        "translated_occurrences": 5,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/esm_stats_en.json": {
+        "han_occurrences": 26,
+        "unique_values": 20,
+        "translated_occurrences": 26,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/regulator_tfs_en.json": {
+        "han_occurrences": 31,
+        "unique_values": 24,
+        "translated_occurrences": 31,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/drugtargets_en.json": {
+        "han_occurrences": 93,
+        "unique_values": 31,
+        "translated_occurrences": 93,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/prioritize_en.json": {
+        "han_occurrences": 37,
+        "unique_values": 13,
+        "translated_occurrences": 37,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/tnseq_en.json": {
+        "han_occurrences": 43,
+        "unique_values": 23,
+        "translated_occurrences": 43,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/infection_en.json": {
+        "han_occurrences": 40,
+        "unique_values": 35,
+        "translated_occurrences": 40,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/salcom_en.json": {
+        "han_occurrences": 24,
+        "unique_values": 24,
+        "translated_occurrences": 24,
+        "residual_occurrences": 0,
+        "residual_values": []
+      }
+    }
+  },
+  "en_note": {
+    "visible": false,
+    "residual_cjk": 0,
+    "residual_dumps": 0
+  }
+}

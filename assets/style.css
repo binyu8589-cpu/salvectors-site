@@ -149,3 +149,10 @@ footer .todo, footer a { white-space: nowrap; }
 .photos img { border-radius: 12px; border: 1px solid var(--line);
   width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
 @media (max-width: 860px) { .photos { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+/* Virtual Cell — current-page marker (miniature of the card .dot signature) */
+header.top nav a.on { position: relative; color: var(--navy); font-weight: 600; }
+header.top nav a.on::after { content: ""; position: absolute; left: 50%; bottom: -4px;
+  transform: translateX(-50%); width: 20px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--green)); }
+header.top nav a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }

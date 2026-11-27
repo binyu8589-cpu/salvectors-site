@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 演示期屏蔽搜索引擎收录;正式开放后移除下面这行 robots 与 sitemap 一并补充。 -->
-<meta name="robots" content="noindex, nofollow">
 <title>虚拟细胞 | 缮维特生物</title>
-<meta name="description" content="多尺度虚拟细胞计算模型：基因组尺度代谢模型、蛋白语言模型探针与结构/定位/互作模块的交互式预览入口。">
+<meta name="description" content="把细胞画成一张可计算的地图:为大肠杆菌与沙门氏菌建立的多尺度计算模型,切换培养条件或敲除基因,看代谢如何重排。结果按证据等级分层标注,计算产物仅供研究参考。">
 <link rel="canonical" href="https://salvectors.com/zh/vcell/">
 <link rel="alternate" hreflang="zh-CN" href="https://salvectors.com/zh/vcell/">
 <link rel="alternate" hreflang="en" href="https://salvectors.com/en/vcell/">
@@ -15,84 +13,120 @@
 <link rel="apple-touch-icon" href="../../assets/mark.png">
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
-/* 本页专用小样式：只复用 style.css 的令牌（--blue/--line/--muted 等），不改全站样式。 */
-.vcell-cards { grid-template-columns: repeat(2, 1fr); }
-a.vcell-card { display: block; color: inherit; text-decoration: none; }
-a.vcell-card:hover { border-color: var(--blue); }
-a.vcell-card.is-disabled { opacity: .55; }
-a.vcell-card .go { color: var(--blue); font-size: 14px; font-weight: 600; }
-.vc-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-.vc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
-.vc-dot.is-ok { background: var(--green); }
+/* 本页专用小样式:只复用 style.css 的令牌,不改全站样式。 */
+[hidden] { display: none !important; }
+.vc-two { grid-template-columns: repeat(2, 1fr); }
+a.vc-lab { display: block; color: inherit; text-decoration: none; }
+a.vc-lab:hover { border-color: var(--blue); }
+.vc-plate { border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  aspect-ratio: 16 / 10; background: var(--bg-soft); margin-bottom: 18px; }
+.vc-plate img { width: 100%; height: 100%; object-fit: cover; }
+.vc-spec { font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
+.vc-spec b { color: var(--navy); font-weight: 600; margin-right: 8px; }
+.vc-go { color: var(--navy); font-size: 14px; font-weight: 600; }
+.vc-capsule { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  border: 1px solid var(--teal); border-radius: 999px; padding: 5px 18px;
+  font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.vc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
 .vc-dot.is-down { background: #8a5a00; }
-.vc-dot.is-mixed { background: var(--blue); }
 .vc-state { font-weight: 600; color: var(--navy); }
-.vc-latency { color: var(--muted); font-size: 14px; }
-.vc-btn { font: inherit; font-size: 14px; line-height: 1.6; color: var(--navy); background: #fff;
-  border: 1px solid var(--line); border-radius: 999px; padding: 3px 16px; cursor: pointer; }
-.vc-btn:hover { border-color: var(--blue); }
-.vc-btn[disabled] { opacity: .55; cursor: default; }
-.vc-hint { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 40em; }
-.vc-frame { width: 100%; height: 720px; border: 1px solid var(--line); border-radius: 14px;
-  background: #fff; margin-top: 16px; }
-.vc-pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
-  padding: 2px 14px; font-size: 13px; color: var(--muted); vertical-align: middle; }
+.vc-swrow { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.vc-sw { display: inline-block; width: 26px; height: 4px; border-radius: 2px; flex: none; }
+.vc-sw.dash { background: repeating-linear-gradient(90deg, #c0392b 0 5px, transparent 5px 9px); }
+.vc-bars { display: flex; align-items: flex-end; gap: 10px; height: 14px; margin: 4px 0 12px; }
+.vc-amber { color: #d97706; font-size: 15px; margin: 4px 0 12px; }
+@media (max-width: 860px) {
+  .vc-two { grid-template-columns: 1fr; }
+  .hero .btn { display: block; text-align: center; margin: 10px 0 0; }
+}
 </style>
 </head>
 <body>
+<div id="vcSiteHeader">
 <header class=top><div class=wrap>
   <a class=brand href="../"><img src="../../assets/logo.png" alt="绍兴缮维特生物技术有限公司"></a>
-  <nav><a href="../#about">关于我们</a><a href="../#platform">技术平台</a><a href="../#pipeline">研发管线</a><a href="../#ai">AI 研究</a><a href="./">虚拟细胞</a><a href="../#news">新闻动态</a><a href="../#contact">联系我们</a></nav>
+  <nav><a href="../#about">关于我们</a><a href="../#platform">技术平台</a><a href="../#pipeline">研发管线</a><a href="../#ai">AI 研究</a><a class="on" aria-current="page" href="./">虚拟细胞</a><a href="../#news">新闻动态</a><a href="../#contact">联系我们</a></nav>
   <a class=lang href="../../en/vcell/">English</a>
 </div></header>
-
+</div>
 <section class=hero><div class=wrap>
   <div class=eyebrow>Virtual Cell</div>
-  <h1>虚拟细胞<br>多尺度计算模型</h1>
-  <p>多尺度计算模型：基因组尺度代谢模型 × 蛋白语言模型探针 × 结构 / 定位 / 互作模块。结果按证据等级分层标注；计算产物仅供研究参考，非实验结论。</p>
-  <a class="btn primary" href="#labs">进入虚拟细胞实验室</a>
+  <h1>把细胞画成<br>一张可计算的地图</h1>
+  <p>为大肠杆菌与沙门氏菌建立的多尺度计算模型：切换培养条件或敲除一个基因，模型推演代谢如何重排、生长如何变化，并把结果画回一张可点击的细胞图。结果按证据等级分层标注；计算产物仅供研究参考，非实验结论。</p>
+  <a class="btn primary" href="ec/">打开 E. coli 细胞图</a><a class="btn ghost" href="sal/">打开沙门氏菌细胞图</a>
 </div></section>
 
-<section id=labs class=soft><div class=wrap>
-  <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>选择物种</h2></div>
-  <p>两个物种的计算模型运行在同一服务上。页面会自动检测服务状态（加载时检测一次，之后每 30 秒复测，也可手动重测）；点击卡片将在新窗口打开对应的交互式细胞实验室。</p>
-  <div class=vc-status>
-    <span class="vc-dot" id=vc-dot aria-hidden=true></span>
-    <span class=vc-state id=vc-state>检测中…</span>
-    <span class=vc-latency id=vc-latency></span>
-    <span class=vc-pill id=vc-note hidden></span>
-    <button class=vc-btn id=vc-retry type=button>重新检测</button>
-  </div>
-  <p class=vc-hint id=vc-unset hidden></p>
-  <p class=note>检测说明：服务状态由当前浏览器直接访问服务地址测得，反映的是你所在网络到服务的连通性与往返延迟，与服务器负载无关。</p>
-  <div class="cards vcell-cards" style="margin-top:28px">
-    <a class="card vcell-card" id=vc-ecoli target=_blank rel="noopener">
+<section class=soft><div class=wrap>
+  <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>选择一个物种</h2></div>
+  <p>同一套框架、两个物种：同一张可点击的全细胞代谢图，同一套证据分层。点击卡片即在本站内打开对应的细胞实验室。</p>
+  <div class="cards vc-two" style="margin-top:32px">
+    <a class="card vc-lab" id=vc-ecoli href="ec/">
+      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-ec-preview.png" alt="E. coli 全细胞代谢图预览"></div>
       <div class=dot></div>
       <h3>E. coli 虚拟细胞</h3>
-      <p>基因组尺度代谢模型与蛋白语言模型探针联合驱动：细胞代谢图、基因敲除与培养基 / 氧条件切换，结果按证据等级分层标注。</p>
-      <span class=go>进入实验室 →</span>
+      <p>基因组尺度代谢模型 iML1515（1516 基因 / 2712 反应 / 1877 代谢物，Monk 2017，BiGG 收录）与 ESM-2 蛋白语言模型探针联合驱动：全细胞代谢图、基因敲除、4 种碳源 × 有氧 / 无氧 × 硝酸盐 / TMAO 条件切换；必需性预测与 Keio 单基因删除集一致性约 95%。</p>
+      <div class=vc-spec><b>模型</b>iML1515（K-12 MG1655）</div>
+      <div class=vc-spec><b>预计算</b>7 张视图 × 16 组条件</div>
+      <div class=vc-spec><b>互验</b>Keio 单基因删除集 ≈95%</div>
+      <span class=vc-go>进入实验室 →</span>
     </a>
-    <a class="card vcell-card" id=vc-sal target=_blank rel="noopener">
+    <a class="card vc-lab" id=vc-sal href="sal/">
+      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-sal-preview.png" alt="沙门氏菌全细胞代谢图预览"></div>
       <div class=dot></div>
       <h3>沙门氏菌虚拟细胞</h3>
-      <p>同一框架下的沙门氏菌物种包：感染状态与宿主场景、条件必需性与药物靶点扫描，计算产物仅供研究参考。</p>
-      <span class=go>进入实验室 →</span>
+      <p>同一框架下的鼠伤寒沙门氏菌 LT2 物种包：代谢模型 STM_v1_0（Thiele 2011，BiGG 收录；1271 基因 / 2547 反应，含 B12 补丁计量），ESM-2 探针覆盖 4439 / 4554 条 LT2 蛋白；宿主感染场景、条件必需性、药物递送（SPI-1/2）与药靶扫描。</p>
+      <div class=vc-spec><b>模型</b>STM_v1_0（LT2）</div>
+      <div class=vc-spec><b>预计算</b>48 组条件的默认总图</div>
+      <div class=vc-spec><b>互验</b>5 个实验筛查共识 + traDIS</div>
+      <span class=vc-go>进入实验室 →</span>
     </a>
   </div>
-  <div style="margin-top:28px">
-    <button class=vc-btn id=vc-preview-btn type=button>在本页嵌入预览</button>
-    <p class="note vc-hint" id=vc-preview-note hidden></p>
-    <div id=vc-preview-host hidden></div>
-  </div>
-  <p class=note style="margin-top:24px">交互式问答（对话）功能不包含在网站版本中。</p>
-  <p class=note>服务地址更新于 <span id=vc-updated></span>。</p>
 </div></section>
 
+<section><div class=wrap>
+  <div class=sec-head><div class=eyebrow>How to read</div><h2>三步读懂这张图</h2></div>
+  <p>细胞图有一套固定的视觉语法，两个物种通用。</p>
+  <div class=cards style="margin-top:32px">
+    <div class=card><div class=dot></div><h3>看颜色</h3>
+      <div class=vc-swrow><span class=vc-sw style="background:#2a7f62"></span><span class=vc-sw style="background:#0d7a5f"></span><span class=vc-sw style="background:#8a6d1a"></span><span class="vc-sw dash"></span><span class=vc-sw style="background:#d3d8d2"></span></div>
+      <p>绿色实线＝稳态通量；深绿＝上调；土黄＝下调；红色＝已敲除；灰色＝该条件下不走的备用路线。</p></div>
+    <div class=card><div class=dot></div><h3>看粗细</h3>
+      <div class=vc-bars><span class=vc-sw style="width:44px;height:6px;background:#2a7f62"></span><span class=vc-sw style="width:44px;height:1px;background:#2a7f62"></span></div>
+      <p>线越粗，通量越大。细到几乎看不见的线是辅酶与维生素级微量通量（10⁻⁶ 量级）——细，不等于可省。</p></div>
+    <div class=card><div class=dot></div><h3>动手点</h3>
+      <div class=vc-amber>●</div>
+      <p>点击线上的酶名＝敲掉那步反应，看通量重排与生长变化；琥珀色标记当前条件下敲除致死的酶。换碳源、关氧气、供给硝酸盐或 TMAO，必需基因随条件改变。</p></div>
+  </div>
+  <p class=note>完整图例（必需酶标记、离子泵、呼吸化学粒子）印在每张图下方。</p>
+</div></section>
+
+<section class=soft><div class=wrap>
+  <div class=sec-head><div class=eyebrow>Evidence &amp; limits</div><h2>证据与边界</h2></div>
+  <div class=vc-capsule><span class="vc-dot" id=vc-dot aria-hidden=true></span><span class=vc-state id=vc-state>静态快照</span><span class=vc-gen id=vc-gen hidden> · 生成于 <span id=vc-updated></span></span></div>
+  <p>网站版本是预计算的静态快照：两个物种 64 组条件的默认细胞图（160 张）与单基因 / 单步反应敲除结果。组合敲除、合成致死、产物设计与自由问答需要实时计算服务，不在网站版本中。</p>
+  <div class=facts>
+    <div class=fact><b>160 张</b><span>预计算细胞图</span></div>
+    <div class=fact><b>64 组</b><span>预计算条件</span></div>
+    <div class=fact><b>5 档</b><span>证据来源标注</span></div>
+  </div>
+  <table class=pipe style="margin-top:32px"><thead><tr><th>来源档</th><th>含义</th></tr></thead><tbody>
+    <tr><td><b>文献</b></td><td>已发表实验结论（附 DOI）</td></tr>
+    <tr><td><b>数据库</b></td><td>UniProt、STRING 等公共库注释</td></tr>
+    <tr><td><b>计算</b></td><td>FBA / pFBA 通量与必需性预测</td></tr>
+    <tr><td><b>查表</b></td><td>预计算快照数值</td></tr>
+    <tr><td><b>假设</b></td><td>显式标注的建模假设</td></tr>
+  </tbody></table>
+  <p class=release>计算产物仅供研究参考，非实验结论；模型预测需实验验证。</p>
+  <p class=note>完整方法与数据管线见各细胞图页底部的「方法与数据来源」。</p>
+  <p class=note>模型与数据来源：BiGG 基因组尺度代谢模型（iML1515 · Monk 2017；STM_v1_0 · Thiele 2011）、UniProt 注释、STRING 蛋白互作网络、RegulonDB 调控数据、AlphaFold 结构预测、DEG 必需基因库。</p>
+</div></section>
+<div id="vcSiteFooter">
 <footer><div class=wrap>
-  <a href="../">← 返回首页</a>
+  <img src="../../assets/logo-white.png" alt="" style="height:40px">
   <div>© 2026 绍兴缮维特生物技术有限公司　版权所有 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
 </div></footer>
-<script src="../../vcell-config.js"></script>
+<div class=disclaimer><div class=wrap>本网站内容仅用于介绍公司及研发进展，不构成任何药品推荐或医疗建议。YB1-X7 注射液为在研药品，尚未获准上市，其安全性和有效性正在临床研究中评估。</div></div>
+</div>
 <script src="../../vcell-page.js"></script>
 </body>
 </html>

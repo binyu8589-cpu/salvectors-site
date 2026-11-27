@@ -3,10 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Demo period: keep search engines off these pages; remove this robots line (and add sitemap entries) when the pages go live for good. -->
-<meta name="robots" content="noindex, nofollow">
 <title>Virtual Cell | Salvectors</title>
-<meta name="description" content="Multi-scale virtual cell computational models: genome-scale metabolic models, protein language model probes and structure / localization / interaction modules, with an interactive preview entry.">
+<meta name="description" content="The cell, drawn as a computable map: multi-scale computational models for E. coli and Salmonella. Change the growth medium or knock out a gene and see how metabolism re-routes. Results are tiered by evidence level; computed outputs are for research reference.">
 <link rel="canonical" href="https://salvectors.com/en/vcell/">
 <link rel="alternate" hreflang="zh-CN" href="https://salvectors.com/zh/vcell/">
 <link rel="alternate" hreflang="en" href="https://salvectors.com/en/vcell/">
@@ -15,85 +13,120 @@
 <link rel="apple-touch-icon" href="../../assets/mark.png">
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
-/* Page-local styles: reuse the style.css tokens only (--blue/--line/--muted etc.); no site-wide changes. */
-.vcell-cards { grid-template-columns: repeat(2, 1fr); }
-a.vcell-card { display: block; color: inherit; text-decoration: none; }
-a.vcell-card:hover { border-color: var(--blue); }
-a.vcell-card.is-disabled { opacity: .55; }
-a.vcell-card .go { color: var(--blue); font-size: 14px; font-weight: 600; }
-.vc-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-.vc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
-.vc-dot.is-ok { background: var(--green); }
+/* Page-local styles: reuse the style.css tokens only; no site-wide changes. */
+[hidden] { display: none !important; }
+.vc-two { grid-template-columns: repeat(2, 1fr); }
+a.vc-lab { display: block; color: inherit; text-decoration: none; }
+a.vc-lab:hover { border-color: var(--blue); }
+.vc-plate { border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  aspect-ratio: 16 / 10; background: var(--bg-soft); margin-bottom: 18px; }
+.vc-plate img { width: 100%; height: 100%; object-fit: cover; }
+.vc-spec { font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
+.vc-spec b { color: var(--navy); font-weight: 600; margin-right: 8px; }
+.vc-go { color: var(--navy); font-size: 14px; font-weight: 600; }
+.vc-capsule { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  border: 1px solid var(--teal); border-radius: 999px; padding: 5px 18px;
+  font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.vc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex: none; }
 .vc-dot.is-down { background: #8a5a00; }
-.vc-dot.is-mixed { background: var(--blue); }
 .vc-state { font-weight: 600; color: var(--navy); }
-.vc-latency { color: var(--muted); font-size: 14px; }
-.vc-btn { font: inherit; font-size: 14px; line-height: 1.6; color: var(--navy); background: #fff;
-  border: 1px solid var(--line); border-radius: 999px; padding: 3px 16px; cursor: pointer; }
-.vc-btn:hover { border-color: var(--blue); }
-.vc-btn[disabled] { opacity: .55; cursor: default; }
-.vc-hint { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: 40em; }
-.vc-frame { width: 100%; height: 720px; border: 1px solid var(--line); border-radius: 14px;
-  background: #fff; margin-top: 16px; }
-.vc-pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px;
-  padding: 2px 14px; font-size: 13px; color: var(--muted); vertical-align: middle; }
+.vc-swrow { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
+.vc-sw { display: inline-block; width: 26px; height: 4px; border-radius: 2px; flex: none; }
+.vc-sw.dash { background: repeating-linear-gradient(90deg, #c0392b 0 5px, transparent 5px 9px); }
+.vc-bars { display: flex; align-items: flex-end; gap: 10px; height: 14px; margin: 4px 0 12px; }
+.vc-amber { color: #d97706; font-size: 15px; margin: 4px 0 12px; }
+@media (max-width: 860px) {
+  .vc-two { grid-template-columns: 1fr; }
+  .hero .btn { display: block; text-align: center; margin: 10px 0 0; }
+}
 </style>
 </head>
 <body>
+<div id="vcSiteHeader">
 <header class=top><div class=wrap>
   <a class=brand href="../"><img src="../../assets/logo.png" alt="Shaoxing Salvectors Biotechnology Ltd."></a>
-  <nav><a href="../#about">About</a><a href="../#platform">Technology</a><a href="../#pipeline">Pipeline</a><a href="../#ai">AI Research</a><a href="./">Virtual Cell</a><a href="../#news">News</a><a href="../#contact">Contact</a></nav>
+  <nav><a href="../#about">About</a><a href="../#platform">Technology</a><a href="../#pipeline">Pipeline</a><a href="../#ai">AI Research</a><a class="on" aria-current="page" href="./">Virtual Cell</a><a href="../#news">News</a><a href="../#contact">Contact</a></nav>
   <a class=lang href="../../zh/vcell/">中文</a>
 </div></header>
-
+</div>
 <section class=hero><div class=wrap>
   <div class=eyebrow>Virtual Cell</div>
-  <h1>Virtual Cell<br>A multi-scale computational model</h1>
-  <p>A multi-scale computational model: genome-scale metabolic models × protein language model probes × structure / localization / interaction modules. Results are tiered by evidence level; computed outputs are for research reference only and are not experimental conclusions.</p>
-  <a class="btn primary" href="#labs">Enter the virtual cell labs</a>
+  <h1>The cell, drawn as<br>a computable map</h1>
+  <p>Computational models built for E. coli and <i>Salmonella</i>: change the growth medium or knock out a gene, and the model recomputes how metabolism re-routes and how growth changes — drawn back onto a clickable map of the cell. Results are tiered by evidence level; computed outputs are for research reference, not experimental conclusions.</p>
+  <a class="btn primary" href="ec/">Open the E. coli map</a><a class="btn ghost" href="sal/">Open the <i>Salmonella</i> map</a>
 </div></section>
 
-<section id=labs class=soft><div class=wrap>
+<section class=soft><div class=wrap>
   <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>Choose an organism</h2></div>
-  <p>Both organism models run on the same service. This page checks the service status automatically (once on load, then every 30 seconds, with a manual re-check); each card opens the corresponding interactive cell lab in a new window.</p>
-  <p class=note>Please note: the interactive map interface is currently in Chinese only; an English version is in progress.</p>
-  <div class=vc-status>
-    <span class="vc-dot" id=vc-dot aria-hidden=true></span>
-    <span class=vc-state id=vc-state>Checking…</span>
-    <span class=vc-latency id=vc-latency></span>
-    <span class=vc-pill id=vc-note hidden></span>
-    <button class=vc-btn id=vc-retry type=button>Check again</button>
-  </div>
-  <p class=vc-hint id=vc-unset hidden></p>
-  <p class=note>How this works: the status is measured by your browser, directly against the service address. It reflects reachability and round-trip time from your own network, not server load.</p>
-  <div class="cards vcell-cards" style="margin-top:28px">
-    <a class="card vcell-card" id=vc-ecoli target=_blank rel="noopener">
+  <p>One framework, two organisms: the same clickable whole-cell metabolic map and the same evidence tiers. Each card opens its cell lab inside this site.</p>
+  <div class="cards vc-two" style="margin-top:32px">
+    <a class="card vc-lab" id=vc-ecoli href="ec/">
+      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-ec-preview.png" alt="E. coli whole-cell metabolic map preview"></div>
       <div class=dot></div>
       <h3>E. coli virtual cell</h3>
-      <p>Driven jointly by a genome-scale metabolic model and protein language model probes: cell metabolism map, gene knockouts, and medium / oxygen condition switching, with results tiered by evidence level.</p>
-      <span class=go>Open the lab →</span>
+      <p>Driven jointly by the genome-scale metabolic model iML1515 (1,516 genes / 2,712 reactions / 1,877 metabolites; Monk 2017, in BiGG) and ESM-2 protein language model probes: whole-cell map, gene knockouts, and 4 carbon sources × aerobic / anaerobic × nitrate / TMAO conditions; essentiality predictions agree with the Keio single-gene deletion set on ~95%.</p>
+      <div class=vc-spec><b>Model</b>iML1515 (K-12 MG1655)</div>
+      <div class=vc-spec><b>Precomputed</b>7 views × 16 conditions</div>
+      <div class=vc-spec><b>Cross-checked</b>Keio deletion set ≈95%</div>
+      <span class=vc-go>Enter the lab →</span>
     </a>
-    <a class="card vcell-card" id=vc-sal target=_blank rel="noopener">
+    <a class="card vc-lab" id=vc-sal href="sal/">
+      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-sal-preview.png" alt="Salmonella whole-cell metabolic map preview"></div>
       <div class=dot></div>
-      <h3>Salmonella virtual cell</h3>
-      <p>The Salmonella package on the same framework: infection states and host scenarios, condition-dependent essentiality and drug-target scans. Computed outputs are for research reference.</p>
-      <span class=go>Open the lab →</span>
+      <h3><i>Salmonella</i> virtual cell</h3>
+      <p>The <i>Salmonella</i> LT2 package on the same framework: metabolic model STM_v1_0 (Thiele 2011, in BiGG; 1,271 genes / 2,547 reactions, including the B12 supplementation), ESM-2 probes covering 4,439 of 4,554 LT2 proteins, host infection scenarios, condition-dependent essentiality, drug delivery (SPI-1/2) and drug-target scans.</p>
+      <div class=vc-spec><b>Model</b>STM_v1_0 (LT2)</div>
+      <div class=vc-spec><b>Precomputed</b>default maps for 48 conditions</div>
+      <div class=vc-spec><b>Cross-checked</b>consensus of 5 experimental screens + traDIS</div>
+      <span class=vc-go>Enter the lab →</span>
     </a>
   </div>
-  <div style="margin-top:28px">
-    <button class=vc-btn id=vc-preview-btn type=button>Embed preview here</button>
-    <p class="note vc-hint" id=vc-preview-note hidden></p>
-    <div id=vc-preview-host hidden></div>
-  </div>
-  <p class=note style="margin-top:24px">The interactive Q&amp;A (chat) feature is not part of this website version.</p>
-  <p class=note>Service address updated on <span id=vc-updated></span>.</p>
 </div></section>
 
+<section><div class=wrap>
+  <div class=sec-head><div class=eyebrow>How to read</div><h2>Read the map in three steps</h2></div>
+  <p>The map uses a fixed visual grammar, shared by both organisms.</p>
+  <div class=cards style="margin-top:32px">
+    <div class=card><div class=dot></div><h3>Colour</h3>
+      <div class=vc-swrow><span class=vc-sw style="background:#2a7f62"></span><span class=vc-sw style="background:#0d7a5f"></span><span class=vc-sw style="background:#8a6d1a"></span><span class="vc-sw dash"></span><span class=vc-sw style="background:#d3d8d2"></span></div>
+      <p>Solid green = steady-state flux; dark green = up; ochre = down; red = knocked out; grey = an unused alternative route.</p></div>
+    <div class=card><div class=dot></div><h3>Width</h3>
+      <div class=vc-bars><span class=vc-sw style="width:44px;height:6px;background:#2a7f62"></span><span class=vc-sw style="width:44px;height:1px;background:#2a7f62"></span></div>
+      <p>Thicker lines carry more flux. Near-invisible lines are cofactor- and vitamin-level traces (10⁻⁶ scale) — thin does not mean optional.</p></div>
+    <div class=card><div class=dot></div><h3>Interact</h3>
+      <div class=vc-amber>●</div>
+      <p>Click an enzyme name to knock out that reaction; amber marks enzymes lethal to remove in the current condition. Switch carbon source, cut oxygen, or supply nitrate or TMAO — essential genes change with the condition.</p></div>
+  </div>
+  <p class=note>The full legend — essential-enzyme marks, ion pumps, respiratory particles — is printed beneath every map.</p>
+</div></section>
+
+<section class=soft><div class=wrap>
+  <div class=sec-head><div class=eyebrow>Evidence &amp; limits</div><h2>Evidence and limits</h2></div>
+  <div class=vc-capsule><span class="vc-dot" id=vc-dot aria-hidden=true></span><span class=vc-state id=vc-state>Static snapshot</span><span class=vc-gen id=vc-gen hidden> · generated <span id=vc-updated></span></span></div>
+  <p>This website serves a precomputed static snapshot: default maps for both organisms across 64 conditions (160 maps) plus single-gene / single-reaction-step knockout results. Combined knockouts, synthetic-lethality scans, strain design and free-form queries need the live compute service and are not part of this website.</p>
+  <div class=facts>
+    <div class=fact><b>160</b><span>precomputed maps</span></div>
+    <div class=fact><b>64</b><span>precomputed conditions</span></div>
+    <div class=fact><b>5</b><span>evidence tiers</span></div>
+  </div>
+  <table class=pipe style="margin-top:32px"><thead><tr><th>Source tier</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td><b>Literature</b></td><td>Published experimental conclusions (with DOI)</td></tr>
+    <tr><td><b>Database</b></td><td>Annotations from public databases such as UniProt and STRING</td></tr>
+    <tr><td><b>Computed</b></td><td>FBA / pFBA fluxes and essentiality predictions</td></tr>
+    <tr><td><b>Lookup</b></td><td>Values read from the precomputed snapshot</td></tr>
+    <tr><td><b>Assumption</b></td><td>Explicitly flagged modelling assumptions</td></tr>
+  </tbody></table>
+  <p class=release>Computed outputs are for research reference only, not experimental conclusions; model predictions require experimental validation.</p>
+  <p class=note>The full methods and data pipeline are described in the “Methods and data sources” section at the bottom of each map page.</p>
+  <p class=note>Models and data sources: BiGG genome-scale metabolic models (iML1515 · Monk 2017; STM_v1_0 · Thiele 2011), UniProt annotations, the STRING protein-interaction network, RegulonDB regulation data, AlphaFold structure predictions and the DEG essential-gene database.</p>
+</div></section>
+<div id="vcSiteFooter">
 <footer><div class=wrap>
-  <a href="../">← Back to home</a>
+  <img src="../../assets/logo-white.png" alt="" style="height:40px">
   <div>© 2026 Shaoxing Salvectors Biotechnology Ltd.　All rights reserved. · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
 </div></footer>
-<script src="../../vcell-config.js"></script>
+<div class=disclaimer><div class=wrap>Content on this website is provided for corporate information only and does not constitute medical advice or a recommendation of any product. YB1-X7 is an investigational product that has not been approved for marketing in any country; its safety and efficacy are under clinical investigation.</div></div>
+</div>
 <script src="../../vcell-page.js"></script>
 </body>
 </html>
