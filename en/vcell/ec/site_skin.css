@@ -23,9 +23,10 @@
  * Scope (batch S1 / WP1 + WP3/WP4 + WP5 + WP8): sections 0-13 (section 2
  * also restates the injected site header's inner grammar, section 13 the
  * injected footer) and section 14 (mobile: 1:1 map pan, scrollable chip
- * lanes, stacked toolbar/KPIs/legend, pan-hint pill). Section 15 is a
- * deliberate no-op (the skin adds no animation, so there is nothing to
- * guard).
+ * lanes, stacked toolbar/KPIs/legend, pan-hint pill). Section 6 also
+ * carries the S3 docked-compact fold (class pair set by
+ * cellmap_core.dockRail(); CSS only reacts). Section 15 is a deliberate
+ * no-op (the skin adds no animation, so there is nothing to guard).
  */
 
 /* ------------------------------------------------------------------ */
@@ -130,7 +131,15 @@ button, input, select, textarea { font-family: inherit; }
 /*    instrument never renders a site header.                          */
 /* ------------------------------------------------------------------ */
 
-#vcSiteHeader { flex-shrink: 0; }
+/* The exporter wraps the fork header in this single-child div. A sticky
+ * element only travels within its containing block, so the pin must sit on
+ * the wrapper: its own box is exactly the 68px band that the rail offset
+ * below assumes, and the inner header (fork-verbatim rules kept) then has
+ * no room to move - the painted result matches the fork's own sticky
+ * header. In the EC shell the wrapper is a non-scrolling flex child, so
+ * this is a no-op there (the header already sat above the inner
+ * scrollport). Local state has no #vcSiteHeader: inert. */
+#vcSiteHeader { flex-shrink: 0; position: sticky; top: 0; z-index: 10; }
 
 /* Site header grammar inside the shells. The shells do not load the
  * fork's assets/style.css, so the injected header's inner layout is
@@ -346,6 +355,58 @@ main .vc-rail { margin: -16px -18px 8px; padding: 10px 18px; }
 #vcSiteHeader ~ main .vc-rail { top: 68px; }
 @media (max-width: 700px) {
   .vc-rail { position: static; }
+}
+
+/* Docked-compact fold (S3). While the rail is pinned and the reader keeps
+ * scrolling down, cellmap_core.dockRail() marks it .is-stuck and folds it
+ * to .is-docked: a single ~44px row (growth read-out, medium select,
+ * condition pills) so the canvas gets the viewport back. Scrolling up,
+ * hovering the rail, keyboard focus, or tapping the folded row unfolds it
+ * again - that state machine lives in the JS; this file only reacts to the
+ * two classes and never adds or removes text (the zh->en export surface
+ * stays untouched). Inert by construction on <=700px: the rail is static
+ * there, so the JS never sets the classes. (.is-stuck alone carries no
+ * chrome today - the bottom rule already reads as the pinned edge; it is
+ * the JS state hook both modes share.) */
+.vc-rail.is-docked {
+  flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+  padding-top: 4px; padding-bottom: 4px;
+  /* Narrow desktops: the folded row is one lane and never wraps. */
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+/* Horizontal clipping would cut the species marker off the rail's bottom
+ * edge - keep it inside the fold's padding box. */
+.vc-rail.is-docked::before { bottom: 0; }
+/* Both rows on one line: growth + medium left, condition pills after.
+ * nowrap and the margin reset outrank the shells' stacked-state rules at
+ * higher specificity (no !important). */
+.vc-rail.is-docked .cp-toolbar,
+.vc-rail.is-docked .cp-condrow { flex: 0 0 auto; flex-wrap: nowrap; margin: 0; overflow: visible; }
+/* The fold: evidence chips, model meta line, action buttons, the carbon
+ * label, the condition label/hint and the whole KPI band leave the row -
+ * #cp-kpis needs the id in the selector to outrank the shells' display
+ * rules (and it is rewritten by innerHTML at runtime, so its content is
+ * never relied on). */
+.vc-rail.is-docked .vc-evchip,
+.vc-rail.is-docked .cp-toolbar .vc-metaline,
+.vc-rail.is-docked .cp-btn,
+.vc-rail.is-docked label[for="cp-medium"],
+.vc-rail.is-docked .cp-condlab,
+.vc-rail.is-docked .cp-condhint,
+.vc-rail.is-docked #cp-kpis { display: none; }
+/* The padding-block override must beat #computeRoot .vc-rail (EC) and
+ * main .vc-rail (SAL). */
+#computeRoot .vc-rail.is-docked,
+main .vc-rail.is-docked { padding-top: 4px; padding-bottom: 4px; }
+/* Affordance: a quiet caret glued to the row's right edge (same glyph
+ * family as the toggle buttons) hints that the rail unfolds on hover; it
+ * stays pinned to the scrollport edge when the folded row overflows. */
+.vc-rail.is-docked::after {
+  content: "\25BE"; flex: 0 0 auto;
+  position: sticky; right: 0;
+  margin-left: 6px; padding-left: 8px;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  color: var(--vc-muted); background: var(--surface);
 }
 
 /* ------------------------------------------------------------------ */
@@ -604,6 +665,11 @@ footer.vc-essay a { color: var(--ui-accent); }
    * (the SAL medium list carries long labels); the chosen option then
    * truncates instead of pushing the row wide. */
   .cp-toolbar select { flex: 1 1 130px; min-width: 0; }
+  /* The docked fold (S3) reuses this breakpoint (dock only engages while
+   * the rail is sticky, i.e. above 700px): un-stack the toolbar pieces the
+   * mobile rules above would force so the folded line stays one line. */
+  .vc-rail.is-docked .cp-toolbar .cp-growth { flex: 0 0 auto; }
+  .vc-rail.is-docked .cp-toolbar select { flex: 0 1 auto; }
 
   /* --- KPI grid: two columns; carbon-source + note tiles take full rows --- */
   #cp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

@@ -157,7 +157,7 @@ async function runValidate() {
         <div class="cov-blind" style="width:${w(blind)}">${blind}</div>
       </div>
       <div class="note"><b>Key finding:</b> of the FP ${c.FP}, <b>${d.fp_cross_strain_corroborated}</b> are also listed as essential by name in the SL1344/Typhi/14028S screens
-        → the DEG1011 LT2 screen set is incomplete and the MCC underestimates the model; on the FN side, tRNA synthetases such as glnS/aspS are structural blind spots of the GEM (the W2 ESM territory).</div>
+        → the DEG1011 LT2 screen set is incomplete and the MCC underestimates the model; on the FN side, tRNA synthetases such as glnS/aspS are structural blind spots of the GEM (the ESM-2 sequence-probe territory).</div>
       <details><summary>FP examples (model calls essential · not listed by this screen) — corroborated by other strain screens or a candidate correction list</summary>
         <table><tr><th>Gene</th><th>locus tag</th><th class="num">KO growth</th><th>Cross-screen corroboration</th></tr>${fpRows}</table></details>
       <details><summary>FN examples (this screen calls essential · the model calls viable) — rich-medium bypass / non-metabolic genes</summary>

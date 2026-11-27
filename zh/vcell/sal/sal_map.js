@@ -870,7 +870,19 @@
                                                                        // 后画的 16px 透明命中线会压住先画的标签,物理点击与
                                                                        // 键盘焦点都落到命中线(被盖标签点击落空,F2-14/aroG 教训)。
 
-    const lb = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; B.appendChild(t); };
+    const lb = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; B.appendChild(t); return t; };
+    // 标题带避让:标题/说明是居中排版,右端过长会伸进右上呼吸模式横幅(矩形 x655 起,
+    // 净空右缘取 643)。挂载后一帧实测,越界才用 textLength 收窄到恰好贴净空——zh 文案短
+    // 永不触发(零 DOM 写入,画布逐字节不变);译文在替代字体下渲染超宽时在这里兜底。
+    const _fitTitleBand = (t) => (window.requestAnimationFrame || ((f) => setTimeout(f, 0)))(() => {
+      try {
+        const w = t.getComputedTextLength(), x0 = +t.getAttribute("x"), xLim = 643;
+        if (w && x0 + w / 2 > xLim) {
+          t.setAttribute("textLength", (2 * (xLim - x0)).toFixed(1));
+          t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      } catch (_e) { /* 未渲染(面板隐藏等)→ 不度量不改动 */ }
+    });
 
     // 标题（y22）+ 读图行（y36）：先记引用、被膜三 rect 画完后再 append——同组按文档序绘制=后画盖前画,
     // 原来先画文字后被底色 rect 盖住(F3 发现),挪到 rect 之后即修;后续无元素再覆盖 y0-40 左段。
@@ -885,7 +897,7 @@
     const ti = svgEl("text", { x: 340, y: 22, fill: "#2c5fa8", "font-size": 11.5, "font-weight": 500, "text-anchor": "middle" });
     ti.textContent = "沙门氏菌全细胞总图（LT2 · STM_v1_0）· 宿主吞噬体(SCV)内的病原体 · 点酶名=敲除该反应步";
     B.appendChild(ti);
-    lb(340, 36, "两层读图：彩色加粗 = 沙门氏菌专属（肠道糖 · 无氧呼吸臂 · 胞内生存带）｜ 细线 = 肠杆菌共有核心（沿用各通路色）", "#6b4f45", "middle");
+    _fitTitleBand(ti); _fitTitleBand(lb(340, 36, "两层读图：彩色加粗 = 沙门氏菌专属（肠道糖 · 无氧呼吸臂 · 胞内生存带）｜ 细线 = 肠杆菌共有核心（沿用各通路色）", "#6b4f45", "middle"));
 
     // —— 胞质背景虚影（参考 5098021 ghost 结构，极低不透明度，不抢通路）——
     // 核糖体云（淡灰点簇，提示胞质里满满的翻译机器）

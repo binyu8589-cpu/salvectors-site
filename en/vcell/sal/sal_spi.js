@@ -590,7 +590,7 @@
     sl(16, 1970, "Infection state machine · bacterial-load model curve — blood/organ distribution → tumor colonization (hypoxic, SPI-1 state) → intracellular survival (SCV, SPI-2 state); per-state µ = GEM medium solution, program activity = SalCom measurements", "start", "#a35242", 10);
     svg.appendChild(svgEl("g", { id: "sp-inf" }));            // 异步填充(drawInf)
     const infMiss = svgEl("text", { x: 16, y: 2010, "font-size": 9, fill: "#a35242", style: "display:none", id: "sp-inf-miss" });
-    infMiss.textContent = "The infection state-machine model curve is unavailable — /sal/api/infection did not respond (needs the STM_v1_0 GEM and tumor_bac_surface.npz)";
+    infMiss.textContent = "The infection state-machine model curve is unavailable — /sal/api/infection did not respond (needs the STM_v1_0 GEM and the tumor-microenvironment μ-field lookup table)";
     D.appendChild(infMiss);
     ensureInf();
 

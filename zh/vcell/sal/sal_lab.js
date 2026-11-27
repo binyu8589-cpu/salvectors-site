@@ -157,7 +157,7 @@ async function runValidate() {
         <div class="cov-blind" style="width:${w(blind)}">${blind}</div>
       </div>
       <div class="note"><b>关键发现：</b>FP ${c.FP} 个中 <b>${d.fp_cross_strain_corroborated} 个</b>被 SL1344/Typhi/14028S 屏按同名列为必需
-        → DEG1011 LT2 筛查集不全，MCC 低估模型；FN 侧 glnS/aspS 等 tRNA 合成酶是 GEM 结构性天盲（W2 ESM 领地）。</div>
+        → DEG1011 LT2 筛查集不全，MCC 低估模型；FN 侧 glnS/aspS 等 tRNA 合成酶是 GEM 结构性天盲（ESM-2 序列探针的领地）。</div>
       <details><summary>FP 样例（模型判必需 · 该筛查未列）— 其他菌株筛查佐证或候选修正清单</summary>
         <table><tr><th>基因</th><th>locus tag</th><th class="num">KO 生长</th><th>跨屏佐证</th></tr>${fpRows}</table></details>
       <details><summary>FN 样例（该筛查判必需 · 模型判可活）— 富培养基绕过 / 非代谢基因</summary>

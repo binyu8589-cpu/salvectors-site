@@ -590,7 +590,7 @@
     sl(16, 1970, "感染状态机 · 菌载模型曲线 —— 血流/脏器分布 → 肿瘤定植(缺氧,SPI-1 态) → 胞内存活(SCV,SPI-2 态);每状态 μ=GEM 培养基解,程序活性=SalCom 实测", "start", "#a35242", 10);
     svg.appendChild(svgEl("g", { id: "sp-inf" }));            // 异步填充(drawInf)
     const infMiss = svgEl("text", { x: 16, y: 2010, "font-size": 9, fill: "#a35242", style: "display:none", id: "sp-inf-miss" });
-    infMiss.textContent = "感染状态机模型曲线不可用 — /sal/api/infection 未响应(需 STM_v1_0 GEM 与 tumor_bac_surface.npz)";
+    infMiss.textContent = "感染状态机模型曲线不可用 — /sal/api/infection 未响应(需 STM_v1_0 GEM 与肿瘤微环境 μ 场查表数据)";
     D.appendChild(infMiss);
     ensureInf();
 

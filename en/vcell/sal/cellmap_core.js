@@ -8,7 +8,9 @@
  * 见 tests/test_api_funnel.py 与 tests/test_cellmap_primitives_js.py。P4a 起漏斗内加
  * 快照通道（opts.snapshot 描述符 + _SNAP_DUMPS 路由→dump 单一事实源表 + ko bundle 懒加载
  * + 快照模式 UI snapshotUI/onBackendMode）——VC_SNAPSHOT_ROOT 默认空串时全部分支不生效，
- * 行为与未引入时逐字节一致；细则见 tests/test_snapshot_resolver_js.py。
+ * 行为与未引入时逐字节一致；细则见 tests/test_snapshot_resolver_js.py。S3 起另收录吸顶
+ * 仪表轨的停驻折叠状态机（dockRail：只产 .vc-rail 的 is-stuck/is-docked 两 class，折叠
+ * 样式全在 site_skin.css §6，脚本尾部自举，零闭包依赖）。
  * 带各文件模块状态的单元
  * （hashParse 用各端 CP_EA_SET、focusable 用各文件 hideTip、tip/moveTip 用 cp-tip 句柄）不进来，
  * 由同一测试的 twin-lock 清单看住。加载顺序：必须先于 compute.js / sal_core.js 求值
@@ -374,6 +376,81 @@ window.CMCORE = (function () {
   }
   function num(v, d) { return (typeof v === "number" && isFinite(v)) ? v.toFixed(d == null ? 3 : d) : (v == null ? "—" : String(v)); }
 
+  // ── 吸顶仪表轨「停驻折叠」(S3/docked-compact): 下滚且轨道已吸住 → 折成单行把视口还给图;
+  // 上滚 / 悬停 / 键盘聚焦 / 折叠态点空白钉住 → 展开。纯 class 切换(.vc-rail 的
+  // is-stuck/is-docked),折叠布局与可见性全在 site_skin.css §6——本层只产状态,不复制
+  // DOM、不同步控件状态。「吸住」判据 = 轨道 rect.top ≤ 滚动口可见顶 + computed top
+  // (本地 0 / 沙门挂站壳 68;EC 本地/挂站的滚动口是 #computeRoot,自身不从视口顶开始——
+  // 该公式对四种壳态通用),每拍现测,KPI innerHTML 重写改变轨高不误判。滚动口逐拍现查
+  // (EC = #computeRoot,沙门/挂站 = document),监听挂 window 捕获相(元素 scroll 不冒泡,
+  // 捕获可达)。rAF 节流;position 非 sticky(≤700px 媒体查询转静态)或轨道不可见(#cp-map
+  // 被 switchMode 隐藏 → offsetParent null)时清态零动作。幂等(rail.dataset.vcDock)。
+  // 轨道最近的竖向滚动容器;null = 文档滚动口(SAL 本地/挂站壳)。返回 null 而非
+  // documentElement——文档口的「可见顶」恒为 0(documentElement 的 rect.top 随滚动走,
+  // 直接参与吸住判据会恒假),读数另走 window.pageYOffset。
+  function _dockScroller(rail) {
+    let n = rail.parentElement;
+    while (n && n !== document.body) {
+      const oy = getComputedStyle(n).overflowY;
+      if ((oy === "auto" || oy === "scroll" || oy === "overlay") && n.scrollHeight > n.clientHeight + 1) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function _dockOne(rail) {
+    if (rail.dataset.vcDock) return;
+    rail.dataset.vcDock = "1";
+    let stuck = false, wasDocked = false, pinned = false, hover = false, focus = false;
+    let down = 0, up = 0, lastY = null, lastSc = null, raf = 0;
+    const DOCK_AFTER = 6, UNDOCK_AFTER = 4;   // 累计下/上滚阈值(px):滞回防抖,微抖不翻状态
+    function measure() {
+      raf = 0;
+      const cs = getComputedStyle(rail);
+      if (cs.position !== "sticky" || rail.offsetParent === null) {   // 静态轨/隐藏视图:清态零动作
+        stuck = false; wasDocked = false; pinned = false; hover = false; focus = false;
+        down = 0; up = 0; lastY = null; lastSc = null;
+        rail.classList.remove("is-stuck", "is-docked");
+        return;
+      }
+      const sc = _dockScroller(rail);
+      const y = sc ? sc.scrollTop : (window.pageYOffset || document.documentElement.scrollTop || 0);
+      if (lastSc !== sc || lastY === null) { lastSc = sc; lastY = y; }   // 滚动口切换/首拍:只对齐不判向
+      else {
+        const dy = y - lastY; lastY = y;
+        if (dy > 0) { down += dy; up = 0; } else if (dy < 0) { up -= dy; down = 0; }
+      }
+      if (down > DOCK_AFTER) pinned = false;         // 钉住只活到下一次向下滚动
+      // 吸住判据: 轨道顶 ≤ 滚动口可见顶(EC=元素口自身 offset,SAL/挂站=文档口 0) + sticky top
+      stuck = rail.getBoundingClientRect().top <= (sc ? sc.getBoundingClientRect().top : 0) + (parseFloat(cs.top) || 0) + 1;
+      const docked = stuck && down > DOCK_AFTER && up <= UNDOCK_AFTER && !pinned && !hover && !focus;
+      rail.classList.toggle("is-stuck", stuck);
+      rail.classList.toggle("is-docked", docked);
+      // 关键防自激: 折叠/展开改变吸住轨道自身高度,scroll anchoring 会补偿性滚动
+      // (EC 本地实测 ±133px)——那是状态翻转的果,不是用户方向,读进去就是
+      // 「折叠→反向增量→展开→…」死循环。凡 docked 翻转,下一拍只对齐不判向。
+      if (docked !== wasDocked) { lastY = null; wasDocked = docked; }
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(measure); }
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    rail.addEventListener("mouseenter", () => { hover = true; schedule(); });
+    rail.addEventListener("mouseleave", () => { hover = false; schedule(); });
+    rail.addEventListener("focusin", () => { focus = true; schedule(); });
+    rail.addEventListener("focusout", (e) => { if (!rail.contains(e.relatedTarget)) { focus = false; schedule(); } });
+    // 钉住:折叠态点空白/生长读数展开并保持,交互控件照常穿透(命中即不钉)。
+    rail.addEventListener("click", (e) => {
+      if (!rail.classList.contains("is-docked")) return;
+      if (e.target.closest && e.target.closest("select,button,input,label,a,summary")) return;
+      pinned = true;
+      rail.classList.remove("is-docked");
+    });
+    schedule();   // 深链可能直落页中:首拍先对齐 stuck 态再等真实滚动
+  }
+  function dockRail() {
+    const rails = document.querySelectorAll(".vc-rail");
+    for (let i = 0; i < rails.length; i++) _dockOne(rails[i]);
+  }
+
   // KPI 抽取：从 fluxes（ic 视图=反应ID键 / 分层图=基因名键）拿 6 个稳态指标。
   // f(...) 取第一个非零命中——ic/tiles 键名不同，逐一兜底。
   const _fabs = v => (v == null ? 0 : Math.abs(v));
@@ -455,8 +532,17 @@ window.CMCORE = (function () {
   }
 
   return { el, NS, svgEl, esc, num, api, apiURL, apiFetch, probeBackend, onBackendMode, snapState,
-           snapBundleLoading, snapDumps, snapshotUI, t, applyI18n, i18nBoot,
+           snapBundleLoading, snapDumps, snapshotUI, t, applyI18n, i18nBoot, dockRail,
            _fabs, _kpiPick, hashEncode, _placeTip,
            tipRect, _mkDefs, _orthoPath, _curveBus, _fanBow, _fanBowPt };
   function snapState() { return _snapState(); }
 })();
+
+// 停驻折叠自举: 脚本在两 lab 壳 body 尾部加载,DOM 已解析——就绪即绑,否则落
+// DOMContentLoaded。无 .vc-rail 的消费页(audit_b1 等)零匹配零监听,天然 inert;
+// try 包裹——纯工具层永不阻断页面其余脚本。
+try {
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", () => window.CMCORE.dockRail());
+  else window.CMCORE.dockRail();
+} catch (_e) {}

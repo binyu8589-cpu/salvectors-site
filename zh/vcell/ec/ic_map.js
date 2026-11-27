@@ -1031,7 +1031,19 @@
                                                                        // 后画的 16px 透明命中线会压住先画的标签,物理点击与
                                                                        // 键盘焦点都落到命中线(被盖标签点击落空,F2-14/aroG 教训)。
 
-    const lb = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; B.appendChild(t); };
+    const lb = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; B.appendChild(t); return t; };
+    // 标题带避让:标题/被膜说明是居中排版,右端过长会伸进右上呼吸模式横幅(矩形 x655 起,
+    // 净空右缘取 643)。挂载后一帧实测,越界才用 textLength 收窄到恰好贴净空——zh 文案短
+    // 永不触发(零 DOM 写入,画布逐字节不变);译文在替代字体下渲染超宽时在这里兜底。
+    const _fitTitleBand = (t) => (window.requestAnimationFrame || ((f) => setTimeout(f, 0)))(() => {
+      try {
+        const w = t.getComputedTextLength(), x0 = +t.getAttribute("x"), xLim = 643;
+        if (w && x0 + w / 2 > xLim) {
+          t.setAttribute("textLength", (2 * (xLim - x0)).toFixed(1));
+          t.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      } catch (_e) { /* 未渲染(面板隐藏等)→ 不度量不改动 */ }
+    });
 
     // —— 细胞被膜（嵌套厚重胶囊）：革兰阴性双层膜，肉眼即"细胞"（参考 docs/tmp/802_0 深色外膜杆菌）——
     // 胞外 → 外膜 OM（深色粗描边；外叶 LPS + 嵌孔蛋白）→ 周质（金色环 + 肽聚糖网纹）→ 内膜 IM → 胞质。
@@ -1047,7 +1059,7 @@
     ti.textContent = "E. coli 全细胞代谢总图 · 通路=模块 · 通量沿线流动 · 点酶名=敲除该反应步";
     B.appendChild(ti);
     // 被膜说明（画布外说明带，细胞 OM 之前）——原 y84/102 两行内嵌说明外移至此
-    lb(340, 36, "外膜 OM(外叶=LPS·嵌孔蛋白) → 周质(肽聚糖) → 内膜 IM(呼吸链·ATP合酶·PTS) → 胞质(TCA·合成) — 革兰阴性双层被膜·原核无线粒体", "#5a6b6b", "middle");
+    _fitTitleBand(ti); _fitTitleBand(lb(340, 36, "外膜 OM(外叶=LPS·嵌孔蛋白) → 周质(肽聚糖) → 内膜 IM(呼吸链·ATP合酶·PTS) → 胞质(TCA·合成) — 革兰阴性双层被膜·原核无线粒体", "#5a6b6b", "middle"));
 
     // —— 胞质背景虚影（参考 5098021 ghost 结构，极低不透明度，不抢通路）——
     // 核糖体云（淡灰点簇，提示胞质里满满的翻译机器）

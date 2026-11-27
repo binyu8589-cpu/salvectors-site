@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-11-27T16:02:32+00:00",
-  "git_rev": "cc78c4bf972c02c3fd49ecce3ad610e62146a1cc",
+  "generated_at": "2026-11-27T17:54:35+00:00",
+  "git_rev": "75c90e7fad52b7aaae31e4247dccd7eb425eff44",
   "dest": "prod",
   "flavor": "prod",
   "langs": [
     "zh",
     "en"
   ],
-  "snapshot": "/home/lzm/mypro/v_salmonellaorecoli/build/public_snapshot",
+  "snapshot": "build/public_snapshot",
   "snapshot_manifest": {
-    "generated_at": "2026-11-27T16:00:19+00:00",
-    "git_rev": "cc78c4bf972c02c3fd49ecce3ad610e62146a1cc",
+    "generated_at": "2026-11-27T17:54:06+00:00",
+    "git_rev": "75c90e7fad52b7aaae31e4247dccd7eb425eff44",
     "files": 342
   },
   "gates": {
     "freshness": {
       "ok": true,
-      "detail": "manifest generated_at=2026-11-27T16:00:19+00:00 git_rev=cc78c4bf"
+      "detail": "manifest generated_at=2026-11-27T17:54:06+00:00 git_rev=75c90e7f"
     },
     "dumps_en": {
       "ok": true,
@@ -62,19 +62,19 @@
   "ok": true,
   "totals": {
     "files": 418,
-    "bytes": 34527490,
-    "gzip_bytes": 5386624
+    "bytes": 34568641,
+    "gzip_bytes": 5402839
   },
   "dirs": {
     "zh": {
       "files": 26,
-      "bytes": 1071186,
-      "gzip_bytes": 379047
+      "bytes": 1091696,
+      "gzip_bytes": 387128
     },
     "en": {
       "files": 26,
-      "bytes": 1117053,
-      "gzip_bytes": 393281
+      "bytes": 1137377,
+      "gzip_bytes": 401337
     },
     "(root)": {
       "files": 2,
@@ -83,13 +83,13 @@
     },
     "snap": {
       "files": 353,
-      "bytes": 28974333,
-      "gzip_bytes": 1282088
+      "bytes": 28974356,
+      "gzip_bytes": 1282096
     },
     "assets": {
       "files": 11,
-      "bytes": 3360568,
-      "gzip_bytes": 3330908
+      "bytes": 3360862,
+      "gzip_bytes": 3330978
     }
   },
   "previews": {
