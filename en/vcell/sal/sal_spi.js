@@ -206,7 +206,7 @@
     const pai = svgEl("text", { x: 16, y: 544, fill: "#7a3b9c", "font-size": 9, "font-weight": 700, style: "cursor:pointer", "text-decoration": "underline" });
     pai.textContent = "The invasion/lysis/translocation apparatus genes on this page = the SPI-1/SPI-2 islands → jump to the genome to-scale tracks (auto-switches to the «Genome tracks» page)";
     const _paiRun = () => { if (window.SALPANEL && SALPANEL.jumpPai) SALPANEL.jumpPai(); };
-    const _paiTip = "<b>Pathogenicity islands = the genomic origin of this view's injection-apparatus genes</b><br><span style='color:#6b6b6b'>Jump to the «Genome tracks» page of the genome panel on the right of the metabolic overview: SPI-1 (62c) / SPI-2 (30c) to-scale tracks + expression states</span>";
+    const _paiTip = "<b>The islets are the genomic source of this view's injection-apparatus genes (the YB1 vector reuses the same apparatus)</b><br><span style='color:#6b6b6b'>Jump to the «Genome tracks» page of the genome-coordinate panel on the right of the metabolic overview: to-scale SPI-1 (62c) / SPI-2 (30c) tracks + expression state</span>";
     pai.addEventListener("mouseenter", (ev) => tip(ev, _paiTip));
     pai.addEventListener("mousemove", moveTip); pai.addEventListener("mouseleave", hideTip);
     focusable(pai, "jump to the genomic to-scale island tracks", _paiRun, _paiTip);
@@ -216,9 +216,9 @@
     // 三通道语义: 白光=细胞形态 / FITC=EGFP 标记菌(绿=已侵入胞内,膜外菌被洗去) / MERGE=叠加。
     // 两张源图由 builder 从验证报告 PDF 裁出(gitignored,可再生;裁剪框已避开源页公司标识)。
     // display 宽高 = 裁剪纵横比 × 245(invasion_a 1943×882 / b 1629×943),改 CROPS 需同步这里。
-    // 图在/缺两态(2026-12-01):图**有意不随静态站发布**(保密约定,P0 决策 ⑥),缺图态必须诚实且干净——
-    // 每框先画中性占位(素底+一句说明),<image> 只有 onload 成功才显形并盖掉占位;图注/tooltip 仅在图在时挂。
-    // 不用 onerror 画占位:Chrome 裂图图标会撑满 preserveAspectRatio 框,比空白更糟。
+    // 图在/缺两态(2026-12-01 拍板:图**随站发布**——静态导出同载图文件):占位=加载中的降级态,
+    // <image> onload 成功才显形并盖掉占位(图注/tooltip 仅在图在时挂);真缺文件时占位换成
+    // 「显微图文件缺失」诚实句——不用 onerror 画占位:Chrome 裂图图标会撑满 preserveAspectRatio 框。
     sl(16, 584, "In-vitro invasion validation — EGFP-labeled bacteria invading tumor cells (7 solid-tumor cell lines · bright-field / FITC / MERGE channels)", "start", "#a35242", 10.5);
     const INV_IMGS = [
       { href: "img/invasion_a.jpg", x: 16, y: 596, w: 540, h: 245, cap: "breast cancer · colon cancer · neuroblastoma · melanoma (4 lines)" },
@@ -226,11 +226,11 @@
     ];
     INV_IMGS.forEach((m, _ii) => {
       const g = svgEl("g");
-      // 缺图态:素底占位 + 居中一句说明(两态都不显示浏览器裂图图标);id 按索引后缀化,避免同 id 重复
+      // 缺图/加载中态:素底占位 + 居中一句说明(两态都不显示浏览器裂图图标);id 按索引后缀化,避免同 id 重复
       const ph = svgEl("g", { id: "sp-inv-ph" + _ii });
       ph.appendChild(svgEl("rect", { x: m.x, y: m.y, width: m.w, height: m.h, rx: 4, fill: "#f6f4f1", stroke: "#d8d4cf", "stroke-width": 0.8 }));
       const pht = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h / 2 - 4, "font-size": 9, fill: "#8a8f8c", "text-anchor": "middle" });
-      pht.textContent = "Fluorescence micrographs are not part of the static snapshot"; ph.appendChild(pht);
+      pht.textContent = "Loading fluorescence micrographs…"; ph.appendChild(pht);
       const phs = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h / 2 + 12, "font-size": 7.5, fill: "#a9aeab", "text-anchor": "middle" });
       phs.textContent = m.cap + " · source: carrier-platform validation report"; ph.appendChild(phs);
       g.appendChild(ph);
@@ -239,20 +239,21 @@
       g.appendChild(img);
       const cap = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h + 13, "font-size": 8, fill: "#5a6b6b", "text-anchor": "middle", style: "display:none" });
       cap.textContent = m.cap; g.appendChild(cap);   // 图注只在图在时显示(占位框内已有系别)
-      const _invTip = "<b>In-vitro invasion validation · EGFP three-channel fluorescence micrographs</b><br><span style='color:#6b6b6b'>White light = cell morphology / FITC = GFP-labeled bacteria (green dots = bacteria already inside host cells, extracellular bacteria washed away) / MERGE = overlay. Invasion mechanism = upper half: the SPI-1 needle injects SopE/SipA → membrane ruffling. Source images: fluorescence microscopy transcripts of the carrier-platform validation experiment.</span>";
+      const _invTip = "<b>In-vitro invasion validation · EGFP three-channel fluorescence micrographs</b><br><span style='color:#6b6b6b'>bright-field = cell morphology / FITC = green-fluorescent bacteria (green dots = already invaded; extracellular bacteria washed away) / MERGE = overlay. Invasion mechanism = the upper SPI-1 needle injects SopE/SipA → membrane-ruffling uptake. Source images: real fluorescence micrographs from the carrier-platform validation experiment.</span>";
       const _onImg = () => { img.style.display = ""; ph.style.display = "none"; cap.style.display = ""; g.style.cursor = "help";
         g.addEventListener("mouseenter", (ev) => tip(ev, _invTip)); g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip); };
       img.addEventListener("load", _onImg);
+      img.addEventListener("error", () => { pht.textContent = "Micrograph file missing"; });   // 真缺文件 → 占位换诚实句(不闪「加载中」)
       D.appendChild(g);
     });
-    // 兼容旧探针路径(导出器 JS_OVERRIDES 锚定此句与 invProbe.onerror;缺图时不再画红字——占位已在框内)
+    // 兼容旧探针路径(缺图时不再画红字——占位已在框内换诚实句;元素保留供导出手术锚定)
     const invMiss = svgEl("text", { x: 16, y: 727, "font-size": 9, fill: "#a35242", style: "display:none" });
-    invMiss.textContent = "Microscopy images are not part of the static snapshot.";
+    invMiss.textContent = "Micrograph file missing";
     D.appendChild(invMiss);
     const invProbe = new Image();
     invProbe.onerror = () => { invMiss.style.display = "none"; };
     invProbe.src = INV_IMGS[0].href;
-    sl(16, 870, "In-vitro invasion validation = 7 cell lines × bright-field/FITC/MERGE aligned fields (micrographs only on the live service); the plan-A in-vitro killing assay was also completed (NC control vs plan A, crystal violet).",
+    sl(16, 870, "The in-vitro invasion validation = 7 cell lines × bright-field/FITC/MERGE aligned on the same fields (real fluorescence micrographs); a scheme-A in-vitro killing experiment (NC control vs scheme A, crystal violet) was also completed.",
       "start", "#5a635c", 8);
 
     // ============ 底部：治疗时程条(W13;log 时间轴,锚点=可核数字,表达态两相=文献态示意)============
@@ -288,7 +289,7 @@
         D.appendChild(g);
       };
       ev(2, "1–4 h transient fever", "<b>1–4 hours after injection</b><br><span class='rx'>Human trials recorded transient fever (37.5–38.8°C), recoverable with antipyretics</span><br><span style='color:#6b6b6b'>The earliest clinical observation point; bacteria are still in the blood/organ distribution phase.</span>", true);
-      ev(48, "D2 rapid tumor enrichment", "<b>Day 2</b><br><span class='rx'>Rapid intratumoral enrichment begins; organ distribution drops to near the detection limit</span><br><span style='color:#6b6b6b'>The organ-distribution time course is from preclinical animal-study readings (D2/D7/D14 × 7 organs).</span>");
+      ev(48, "D2 rapid tumor enrichment", "<b>Day 2</b><br><span class='rx'>Rapid intratumoral enrichment begins; organ distribution drops to near the detection limit</span><br><span style='color:#6b6b6b'>The full organ-distribution bar chart is on the tumor-crosstalk tab, “Targeting validation” (D2/D7/D14 × 7 organs).</span>");
       ev(168, "D7 selectivity peak", "<b>Day 7</b><br><span class='rx'>tumor:organ ~10³–10⁴× (± half an order of magnitude) — the quantitative face of oxygen-gated selectivity</span>");
       ev(336, "D14 sustained retention", "<b>Day 14</b><br><span class='rx'>sustained intratumoral retention (on the order of ~9×10⁵ copies/g)</span><br><span style='color:#6b6b6b'>Long-term retention = the payload window; normal organs are already cleared, and the toxicity window is narrowed by the oxygen gate.</span>");
     }

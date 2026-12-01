@@ -6,9 +6,18 @@
   "use strict";
   const { el, svgEl, esc, _mkDefs, tip, moveTip, hideTip, focusable, syncHash } = window.SCPX;
 
-  // 当前载药系统场景："pro" | "eu"（SVG chip 切换后整图重绘）;宿主机制带默认收起(披露不藏:标题条常显)
+  // 当前载药系统场景："pro" | "eu"（SVG chip / 仪表轨片切换后整图重绘）;宿主机制带默认收起(披露不藏:标题条常显)
   let _mode = "pro";
   let _hostOpen = false;
+
+  // F2 仪表轨镜像: rail 片与 SVG 片共用同一入口(pick 同步深链 car= 段;深链恢复路径走 setMode)
+  function pickMode(k) {
+    if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); syncHash(); }
+  }
+  function _syncRail() {
+    const vr = document.getElementById("cp-vecrail");
+    if (vr) { vr.hidden = false; vr.querySelectorAll("[data-car]").forEach((b) => b.classList.toggle("on", b.dataset.car === _mode)); }
+  }
 
   function render() {
     const svg = el("cp-cellmap"); svg.innerHTML = "";
@@ -20,6 +29,7 @@
     const D = svgEl("g", { id: "cp-spidecor" }); svg.appendChild(D);
     const ms = el("cp-mapstats"); if (ms) ms.innerHTML = "";
     const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">治疗载体原理示意（载药六步 · 方案 A/B 切换 + 宿主响应机制带）· 不载代谢通量 · 悬停量级徽标看口径</div>';
+    _syncRail();   // 每次重绘同步仪表轨片的高亮态(SVG 片与 rail 片永指同一方案)
 
     const sl = (x, y, txt, anc, col, sz) => {
       const t = svgEl("text", { x, y, "text-anchor": anc || "middle", fill: col || "#5a635c", "font-size": sz || 8 });
@@ -39,8 +49,8 @@
       g.appendChild(svgEl("rect", { x, y: 544, width: w2, height: 17, rx: 8.5, fill: on ? "#a35242" : "#eef4f8", stroke: on ? "#a35242" : "#b9c6cf", "stroke-width": 0.9 }));
       const t = svgEl("text", { x: x + w2 / 2, y: 556, "font-size": 8.2, "font-weight": 600, fill: on ? "#fff" : "#34433d", "text-anchor": "middle" });
       t.textContent = lab; g.appendChild(t);
-      const _run = () => { if (_mode !== key) { _mode = key; render(); syncHash(); } };
-      const _tipH = () => "<b>" + esc(lab) + "</b><br><span class='rx'>" + (key === "pro" ? "工程菌株 · 方案 A（PRO）" : "工程菌株 · 方案 B（EU）") + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
+      const _run = () => pickMode(key);
+      const _tipH = () => "<b>" + esc(lab) + "</b><br><span class='rx'>" + (key === "pro" ? "YB1-v3.0-PRO" : "YB1-v3.0-EU") + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
       g.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
       g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
       focusable(g, "载药系统场景切换：" + lab, _run, _tipH);
@@ -118,14 +128,14 @@
 
     if (_mode === "pro") {
       /* —— PRO 原核（方案 A = LLO + DTA）· 重绘自 BP p27 —— */
-      sl(16, 534, "工程菌株 · 方案 A 载药六步场景（PRO：LLO 破膜 + 白喉毒素 DTA · 结肠癌/肉瘤/三阴乳腺癌 · 临床前研究阶段）", "start", "#a35242", 10.5);
+      sl(16, 534, "YB1-v3.0-PRO 载药六步场景（方案 A：LLO 破膜 + 白喉毒素 DTA · 结肠癌/肉瘤/三阴乳腺癌 · 临床前研究阶段）", "start", "#a35242", 10.5);
       box(16, 558, 128, 66, "#a35242", "#fdf5f2");
-      rod(38, 574, 0, 0.8); sl(56, 577, "Salmonella（工程菌株）", "start", "#4a5550", 7.5);
+      rod(38, 574, 0, 0.8); sl(56, 577, "Salmonella(YB1)", "start", "#4a5550", 7.5);
       llo(38, 594, 20); sl(56, 597, "LLO 破膜蛋白", "start", "#4a5550", 7.5);
       dta(38, 612, -12, 0.9); sl(56, 615, "DTA 药物蛋白", "start", "#4a5550", 7.5);
       cellFrame(); uptake();
       badge(440, 692, "② 内吞 → 吞噬小泡/SCV", "<b>② 内吞</b><br><span class='rx'>SPI-1 针体向宿主细胞注入 SopE/SipA → 肌动蛋白膜皱褶 → 大胞饮内吞</span><br><span style='color:#6b6b6b'>底带显微实拍的 FITC 通道即这一步的结果(膜外菌已洗去,绿点=已侵入胞内)。</span>");
-      badge(232, 622, "① 缺氧区(O₂<1%)定植 · 入侵 → 诱导内吞", "<b>① 缺氧定植(量级)</b><br><span class='rx'>选择性:注射后第 7 天肿瘤:器官 ~10³–10⁴×(临床前动物实验目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>剂量:人体试验静滴方案 (1–8)×10⁸ CFU/dose;临床前动物 2.2×10⁸ CFU/kg 单次静推。</span><br><span style='color:#6b6b6b'>低氧(&lt;1% O₂)生长/常氧清除的氧气门控为 FNR 型开关(文献机制)。</span>");
+      badge(232, 622, "① 缺氧区(O₂<1%)定植 · 入侵 → 诱导内吞", "<b>① 缺氧定植(量级)</b><br><span class='rx'>选择性:注射后第 7 天肿瘤:器官 ~10³–10⁴×(靶向性验证图目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>剂量:人体试验静滴方案 (1–8)×10⁸ CFU/dose;临床前动物 2.2×10⁸ CFU/kg 单次静推。</span><br><span style='color:#6b6b6b'>低氧(&lt;1% O₂)生长/常氧清除的氧气门控见肿瘤互作 tab ⓪ 横幅。</span>");
       rod(545, 772, 30); dta(585, 812, 15, 0, "sp-drift"); dta(538, 818, -25, 0, "sp-drift");
       dta(625, 762, 20, 0, "sp-drift"); dta(652, 744, -15, 0, "sp-drift"); rod(648, 796, -20);
       badge(618, 714, "④ 入胞质 · 同步释放 DTA", "<b>④ 入胞质释放</b><br><span class='rx'>SCV 膜被 LLO 裂解 → 菌入胞质,DTA 随菌体裂解/分泌同步释放</span><br><span style='color:#6b6b6b'>DTA(白喉毒素 A 链)自身不带入胞能力——由菌体递送是本方案的关键设计。</span>");
@@ -147,16 +157,16 @@
       cycle(468);
     } else {
       /* —— EU 真核（方案 B = LLO + 质粒 + RNAP mRNA → 胞质表达 GSDMD-N 焦亡）· 重绘自 BP p24/p59 —— */
-      sl(16, 534, "工程菌株 · 方案 B 载药六步场景（EU：GSDMD-N 端 · 细胞焦亡 · 早期研发）", "start", "#a35242", 10.5);
+      sl(16, 534, "YB1-v3.0-EU 载药六步场景（方案 B：GSDMD-N 端 · 细胞焦亡 · 早期研发）", "start", "#a35242", 10.5);
       box(16, 548, 128, 84, "#a35242", "#fdf5f2");
-      rod(36, 562, 0, 0.7); sl(54, 565, "Salmonella（工程菌株）", "start", "#4a5550", 7.2);
+      rod(36, 562, 0, 0.7); sl(54, 565, "Salmonella(YB1)", "start", "#4a5550", 7.2);
       llo(36, 579, 20); sl(54, 582, "LLO 破膜蛋白", "start", "#4a5550", 7.2);
       plasmid(36, 595, 4); sl(54, 598, "药物质粒 DNA", "start", "#4a5550", 7.2);
       mrna(36, 611); sl(54, 614, "RNAP 辅助 mRNA", "start", "#4a5550", 7.2);
       gsdmd(36, 627); sl(54, 630, "GSDMD-N 端", "start", "#4a5550", 7.2);
       cellFrame(); uptake();
       badge(440, 692, "② 内吞 → 吞噬小泡/SCV", "<b>② 内吞</b><br><span class='rx'>SPI-1 针体向宿主细胞注入 SopE/SipA → 肌动蛋白膜皱褶 → 大胞饮内吞</span><br><span style='color:#6b6b6b'>底带显微实拍的 FITC 通道即这一步的结果(膜外菌已洗去,绿点=已侵入胞内)。</span>");
-      badge(232, 622, "① 缺氧区(O₂<1%)定植 · 入侵 → 诱导内吞", "<b>① 缺氧定植(量级)</b><br><span class='rx'>选择性:注射后第 7 天肿瘤:器官 ~10³–10⁴×(临床前动物实验目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>剂量:人体试验静滴方案 (1–8)×10⁸ CFU/dose;临床前动物 2.2×10⁸ CFU/kg 单次静推。</span><br><span style='color:#6b6b6b'>低氧(&lt;1% O₂)生长/常氧清除的氧气门控为 FNR 型开关(文献机制)。</span>");
+      badge(232, 622, "① 缺氧区(O₂<1%)定植 · 入侵 → 诱导内吞", "<b>① 缺氧定植(量级)</b><br><span class='rx'>选择性:注射后第 7 天肿瘤:器官 ~10³–10⁴×(靶向性验证图目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>剂量:人体试验静滴方案 (1–8)×10⁸ CFU/dose;临床前动物 2.2×10⁸ CFU/kg 单次静推。</span><br><span style='color:#6b6b6b'>低氧(&lt;1% O₂)生长/常氧清除的氧气门控见肿瘤互作 tab ⓪ 横幅。</span>");
       // ④ 入胞质:同步释放质粒 DNA + RNAP mRNA（W8: 释放组微漂移动画）
       plasmid(545, 772, 0, "sp-drift"); plasmid(566, 788, 0, "sp-drift"); plasmid(532, 792, 0, "sp-drift"); plasmid(556, 806, 0, "sp-drift");
       mrna(588, 762, "sp-drift"); mrna(604, 780, "sp-drift"); mrna(590, 800, "sp-drift");
@@ -198,10 +208,10 @@
       };
       sl(16, 924, "量级:", "start", "#8a3a2e", 8);
       mag(52, 128, "剂量 (1–8)×10⁸ CFU/dose", "<b>剂量量级</b><br><span class='rx'>人体试验静滴方案:(1–2)×10⁸ / (2–4)×10⁸ / (4–8)×10⁸ CFU/dose 三档(瘤内注射方案为 (1–2)×10⁷–(1–2)×10⁸ CFU/ml/dose)</span><br><span style='color:#6b6b6b'>临床前动物:2.2×10⁸ CFU/kg 单次静脉注射。</span>");
-      mag(190, 140, "选择性 10³–10⁴× (第7天)", "<b>选择性量级</b><br><span class='rx'>注射后第 7 天肿瘤:器官 ~10³–10⁴×(临床前动物实验目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>数据口径:临床前动物实验,仅量级可信。</span>");
+      mag(190, 140, "选择性 10³–10⁴× (第7天)", "<b>选择性量级</b><br><span class='rx'>注射后第 7 天肿瘤:器官 ~10³–10⁴×(靶向性验证图目测读数,±半数量级)</span><br><span style='color:#6b6b6b'>同一数据完整柱图见肿瘤互作 tab「靶向性验证」。</span>");
       mag(340, 148, "瘤内活菌 ~10⁷ CFU/ml", "<b>瘤内活菌量级</b><br><span class='rx'>人体病例的肿瘤溶解分泌物中检出 ~10⁷ CFU/ml 活菌(鉴定培养基计数)</span><br><span style='color:#6b6b6b'>即第⑥步循环扩增阶段,载荷递送仍在进行。</span>");
     }
-    sl(16, 950, "示意场景（非通量图）· 缺氧定植 = 工程菌株氧气依赖靶向 · LLO/DTA/质粒为工程元件，不在 STM_v1_0 内",
+    sl(16, 950, "示意场景（非通量图）· 缺氧定植 = YB1 氧气依赖靶向（定量推演见 /sal/lab 肿瘤互作 tab）· LLO/DTA/质粒为 YB1 工程元件，不在 STM_v1_0 内",
       "start", "#5a635c", 8);
 
     // ============ 下带：宿主侧响应机制通路（默认收起;标题条常显=披露不藏）============
@@ -259,7 +269,7 @@
       // NLRC4 感应 T3SS 针蛋白 / Zhao 2016 NAIP 配体特异性)只留本注释,UI 只写公认机制。
       const fork = (cx) => E.appendChild(svgEl("path", { d: "M" + cx + " 996 L" + cx + " 988 M" + (cx - 6) + " 991 L" + cx + " 983 L" + (cx + 6) + " 991 M" + (cx - 9) + " 994 L" + (cx - 15) + " 987 M" + (cx + 9) + " 994 L" + (cx + 15) + " 987", stroke: "#5a92c0", "stroke-width": 1.3, fill: "none" }));   // 叉落位膜带(y982-990)内——原 y966-986 压机制带标题的教训
       fork(114); fork(174); fork(243);
-      hgene(88, 998, 52, "TLR4", false, "LPS(脂多糖)受体——菌株外膜 LPS 的经典识别主轴;经 MYD88(胞质支)与 TRIF(内体支→IRF3/IFN)双适配子汇入促炎程序");
+      hgene(88, 998, 52, "TLR4", false, "LPS(脂多糖)受体——YB1 外膜 LPS 的经典识别主轴;经 MYD88(胞质支)与 TRIF(内体支→IRF3/IFN)双适配子汇入促炎程序");
       hgene(148, 998, 52, "TLR5", false, "鞭毛蛋白(FliC)受体——沙门周生鞭毛的运动元件即其配体;经 MYD88 汇入 NF-κB");
       hgene(208, 998, 70, "TLR2·旁路", true, "旁路识别(主轴=TLR4/TLR5):菌脂蛋白→MYD88→NF-κB,对主轴信号做加强");
       arrow("M235 1098 C320 1068 304 1032 268 1020", "#5a92c0", "3 3");   // SCV 菌脂蛋白 → TLR2(曲线绕 MYD88 盒右侧:直走廊被 TLR2/MYD88 两盒夹死,采样距盒 ≥9px)
@@ -341,13 +351,14 @@
     focusable(pai, "跳转基因组致病岛 to-scale 轨道", _paiRun, _paiTip);
     D.appendChild(pai);
 
-    el("cp-minfo").innerHTML = "<b>治疗载体 —— 复用 SPI 注射装置的「入侵-内吞-破膜-胞内释药」流程递送载荷</b>：<b>方案 A</b>(PRO) 菌直接表达 LLO+DTA、锁死核糖体；<b>方案 B</b>(EU) 递质粒+RNAP mRNA、肿瘤细胞胞质自己造 GSDMD-N 焦亡。剂量/选择性/瘤内活菌量级 = 量级徽标悬停口径（临床前读数,仅量级可信）；宿主（肿瘤）细胞响应机制带为文献整理示意（标题条点击展开/收起）。工程载荷与宿主侧通路蛋白不在 STM_v1_0 代谢模型内;装置基因的基因组来源见「注射装置」视图。方向性预测,需湿实验验证。";
+    el("cp-minfo").innerHTML = "<b>治疗载体 YB1-v3.0 —— 复用 SPI 注射装置的「入侵-内吞-破膜-胞内释药」流程递送载荷</b>：<b>方案 A</b>(PRO) 菌直接表达 LLO+DTA、锁死核糖体；<b>方案 B</b>(EU) 递质粒+RNAP mRNA、肿瘤细胞胞质自己造 GSDMD-N 焦亡。剂量/选择性/瘤内活菌量级 = 量级徽标悬停口径（临床前读数,仅量级可信）；宿主（肿瘤）细胞响应机制带为文献整理示意（标题条点击展开/收起）。工程载荷与宿主侧通路蛋白不在 STM_v1_0 代谢模型内;装置基因的基因组来源见「注射装置」视图。方向性预测,需湿实验验证。";
   }
 
   window.SCPVIEWS.vec = {
     render,
-    // 载药场景 pro|eu 进深链（可选段 car=）：getter 供核心 syncHash 编码,setter 供恢复路径回放
+    // 载药场景 pro|eu 进深链（可选段 car=）：getter 供核心 syncHash 编码,setter 供恢复路径回放,pick=仪表轨片入口(F2;与 SVG 片同语义,连深链一起回写)
     mode: () => _mode,
-    setMode: (k) => { if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); } }
+    setMode: (k) => { if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); } },
+    pick: pickMode
   };   // 原理图：无 load/reload/stop
 })();

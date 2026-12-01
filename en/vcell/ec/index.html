@@ -291,7 +291,7 @@
 </style>
 <!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
      必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
-<link rel="stylesheet" href="site_skin.css">
+<link rel="stylesheet" href="site_skin.css?v=c3496daf">
 </head>
 <body>
 
@@ -339,7 +339,7 @@
     <span class="vc-snaplead" data-i18n="ec.snapLead">Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts</span>
     <details class="vc-snapmore">
       <summary data-i18n="ec.snapMore">Details</summary>
-      <span data-i18n="ec.snapBanner">Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; combined knockouts, synthetic lethality, design and free-form queries need the live service.</span>
+      <span data-i18n="ec.snapBanner">Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts (click an enzyme name on the map); combined knockouts, synthetic lethality, live perturbation solving, design and free-form queries need the live service.</span>
     </details>
     <!-- komulti/unavail 两个 hidden span 仅作 i18n 表载体(zh 原文对账用):实际注记由 ic_map.js/tiles.js
          取 CMCORE.t("ec.snapKoMulti"/"ec.snapUnavail") 渲进 #cp-minfo,JS 从不解开这里的 hidden。 -->
@@ -358,7 +358,7 @@
         <div class="cp-toolbar">
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
-            <span id="cp-glab">Growth —</span>
+            <span id="cp-glab" data-i18n="ec.growth.na">growth —</span>
             <span class="vc-refnote" data-i18n="ec.chip.ref">Computed · research reference</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">Carbon source</label>
@@ -392,7 +392,7 @@
         </details>
         <!-- flag/tiles 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
         <span data-i18n="ec.hint.flag.lead" hidden>Click a gene name to open its protein-essentiality card (ESM probe).</span>
-        <span data-i18n="ec.hint.flag.body" hidden>This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source and oxygen controls above are global settings that take effect when you return to the metabolic overview.</span>
+        <span data-i18n="ec.hint.flag.body" hidden>This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source control above is a global setting that takes effect when you return to the metabolic overview.</span>
         <span data-i18n="ec.hint.tiles.lead" hidden>Click an enzyme name to knock out that reaction step and watch fluxes and growth re-rank; hover an enzyme for its reaction equation and cofactor bookkeeping.</span>
         <span data-i18n="ec.hint.tiles.body" hidden>Layered pathway map: edge colour indicates the zone, line width indicates flux magnitude, a reversed arrow indicates negative flux (the reaction runs in the opposite direction), corner badges are per-reaction bookkeeping of ATP / NADH and other cofactors; grey lines indicate no flux under the current condition.</span>
       </div>
@@ -512,7 +512,7 @@
          摘链接留文字(导出面无 docs 子树)。 -->
     <footer class="vc-essay">
       <b data-i18n="ec.methods">Methods and data sources</b> —
-      Metabolic layer: the genome-scale metabolic model iML1515 (K-12 MG1655, 1,516 genes / 2,712 reactions); growth, gene knockouts and essentiality are stoichiometric inference (aggregate-only, no sequence- or site-level data). Protein layer: ESM-2 sequence probes supply essentiality predictions for genes beyond the metabolic model's coverage (~95% agreement with the Keio single-gene deletion set). Every number on this page is model inference or literature transcription, not direct measurement; directional readings need experimental validation. Full methods, formulas and data pipelines: see technical documentation.
+      Metabolic layer: the genome-scale metabolic model iML1515 (K-12 MG1655, 1,516 genes / 2,712 reactions); growth, gene knockouts and essentiality are stoichiometric inference (aggregate-only, no sequence- or site-level data). Protein layer: ESM-2 sequence probes supply essentiality predictions for genes beyond the metabolic model's coverage (~95% agreement with the Keio single-gene deletion set). Every number on this page is model inference or literature transcription, not direct measurement; directional readings need experimental validation. Full methods, formulas and the data pipeline are documented in the technical documentation that ships with the complete deployment.
     </footer>
     <div id="vcSiteFooter">
 <footer><div class=wrap>
@@ -662,6 +662,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
   // en 树:i18nBoot 会把 .cp-hint 回写成 ic 文案——深链已先定视图,翻译后按当前视图重写一次
   if (window.CPX && CPX.applyHint) CPX.applyHint(CPX.curView());
+  // hashchange 监听（2026-12 批,与 /sal/lab 同批）:地址栏手改 hash / 前进后退 → 页面跟随。
+  // 页内切换走 syncHash 的 replaceState（不触发本事件,不会自激）;applyHashState 幂等,同态零请求。
+  window.addEventListener("hashchange", restoreHashMode);
   // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
   // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
   // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。
@@ -690,15 +693,15 @@ function toast(msg) {
 
 </script>
 <!-- 页面配置单点(基址/语言),必须最先加载;随后字符串表;均两树同文 —— tests/test_api_funnel.py 锁序 -->
-<script src="vcell_config.js"></script>
-<script src="i18n.js"></script>
-<script src="ec_gen_lethal.js"></script>
+<script src="vcell_config.js?v=c3496daf"></script>
+<script src="i18n.js?v=c3496daf"></script>
+<script src="ec_gen_lethal.js?v=c3496daf"></script>
 <!-- 公共工具单源(两树逐字节复制),必须先于 compute.js 求值(compute.js 顶部解构 window.CMCORE) -->
-<script src="cellmap_core.js"></script>
-<script src="compute.js"></script>
-<script src="ic_map.js"></script>
-<script src="flag_view.js"></script>
-<script src="tiles_data.js"></script>
-<script src="tiles.js"></script>
+<script src="cellmap_core.js?v=c3496daf"></script>
+<script src="compute.js?v=c3496daf"></script>
+<script src="ic_map.js?v=c3496daf"></script>
+<script src="flag_view.js?v=c3496daf"></script>
+<script src="tiles_data.js?v=c3496daf"></script>
+<script src="tiles.js?v=c3496daf"></script>
 </body>
 </html>

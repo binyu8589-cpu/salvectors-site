@@ -148,7 +148,9 @@ button, input, select, textarea { font-family: inherit; }
  * instant --blue hover. Keep in sync by hand if the fork header changes. */
 #vcSiteHeader header.top {
   position: sticky; top: 0; z-index: 10;
-  background: rgba(255, 255, 255, .94); border-bottom: 1px solid var(--vc-line);
+  background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--vc-line);
   /* Both shells style a bare `header { padding; display:flex }` rule that
    * would leak into the injected header.top and inflate it past the site's
    * 68px band - neutralize it so the height comes from .wrap alone. */
@@ -437,11 +439,17 @@ main .vc-rail.is-docked { padding-top: 4px; padding-bottom: 4px; }
   background: var(--ui-accent-soft);
 }
 /* Disabled live-only controls finally look off: dashed outline + muted
- * text (shape change, not opacity). */
+ * text + faded body + not-allowed cursor (unmistakable off-state at a
+ * glance; hover guard keeps parity if sheets reorder). */
 .cp-btn:disabled, #cp-map button:not(.cp-chip):not(.cp-condpill):disabled,
           .panel button:not(.cp-chip):not(.cp-condpill):disabled, footer button:not(.cp-chip):not(.cp-condpill):disabled {
   background: #fff; border: 1px dashed var(--vc-line);
-  color: var(--vc-muted); cursor: default;
+  color: var(--vc-muted); cursor: not-allowed; opacity: .55;
+}
+.cp-btn:disabled:hover, #cp-map button:not(.cp-chip):not(.cp-condpill):disabled:hover,
+          .panel button:not(.cp-chip):not(.cp-condpill):disabled:hover,
+          footer button:not(.cp-chip):not(.cp-condpill):disabled:hover {
+  background: #fff;
 }
 .cp-btn.ghost { background: #fff; color: var(--vc-ink); border: 1px solid var(--vc-line); }
 .cp-btn.ghost:hover { background: var(--vc-bg-soft); }
@@ -682,6 +690,19 @@ footer.vc-essay a { color: var(--ui-accent); }
   .cp-maplegend { flex-direction: column; align-items: flex-start; gap: 4px; }
   .cp-maplegend .lg { white-space: normal; }
   .cp-maplegend .lgsep { width: auto; height: 1px; align-self: stretch; margin: 2px 0; }
+
+  /* --- tumour panel ⓪ YB1 chart + ③ spatial strip: fixed-width figures on a
+   * phone lane --- The ⓪ banner (fixed 520px figure + one-line slider row) and
+   * the ③ spatial small-multiples strip pin their figure wrappers flex:0 0 auto
+   * inline (untouchable from a stylesheet without !important), so at phone
+   * width each pair measures 494-578px and used to drag the whole page into
+   * horizontal scroll. Same answer as the map above: the fixed-size instrument
+   * stays 1:1 and its own block becomes the horizontal scrollport - #blk-yb1 /
+   * #spatAnim take the lane, the chart rows scroll inside them, and the page
+   * itself stops overflowing. The rules key on salmonella tumour panel ids
+   * only, so they are inert in the EC shell. Desktop (>860px) unchanged. */
+  #blk-yb1, #spatAnim { overflow-x: auto; max-width: 100%; }
+  #tumorPanel .row { overflow-x: auto; max-width: 100%; }
 }
 
 /* Pan-hint pill: shown only on the device class where panning is the

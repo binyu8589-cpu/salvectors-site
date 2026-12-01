@@ -25,11 +25,13 @@ function setCookie(k, v, days) {
   document.cookie = k + "=" + encodeURIComponent(v) + ";max-age=" + days * 86400 + ";path=/;SameSite=Strict";
 }
 
-async function api(path) {
+async function api(path, opts) {
   // 基址经 cellmap_core.js 漏斗(vcell_config.js 的 VC_API_BASE,默认 ""=同源零变化)。
   // 注意本文件在页面脚本序里已排到 cellmap_core.js 之后——boot() 于 parse 期即发首批
   // 请求,顺序错了这里会拿到 undefined(tests/test_api_funnel.py 锁序)。
-  const r = await window.CMCORE.apiFetch(path, { headers: { "X-Auth-Token": AUTH_TOKEN } });
+  // opts 透传 apiFetch:快照态读端点经 {snapshot:{dump:…}} 定向到预计算文件(P4a 漏斗
+  // 契约;live 态漏斗整体忽略,行为与旧版逐字节一致)。
+  const r = await window.CMCORE.apiFetch(path, Object.assign({ headers: { "X-Auth-Token": AUTH_TOKEN } }, opts || {}));
   if (r.status === 401) { throw new Error("Authentication required"); }
   const d = await r.json();
   if (d.ok === false && d.error) throw new Error(d.error);
@@ -39,6 +41,18 @@ async function api(path) {
 function fmt(x, d = 3) { return (x === null || x === undefined || x !== x) ? "—" : (+x).toFixed(d); }
 function pct(x) { return (x === null || x === undefined) ? "—" : Math.round(x * 100) + "%"; }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+/* 快照态判定(漏斗状态机落定后的稳定读;判决在途(pending)时为 false——此时发请求
+ * 调用方照常附描述符,由漏斗挂起等判决,不会误发网络)。 */
+function _snapOn() {
+  return !!(window.CMCORE && CMCORE.snapState && CMCORE.snapState() === "snapshot");
+}
+/* 快照合成回包的错误串 = 「snapshot_*｜诚实句」(cellmap_core.js _snapSynth;en 树分隔符
+ * 是 ASCII "|")——token 是机器口径,不进 UI:所有写 DOM 的 catch 统一经 _errMsg 剥前缀
+ * ("Error: " 前缀来自 String(err),同批吞掉)。 */
+function _errMsg(e) { return String(e).replace(/^(?:Error:\s*)?snapshot_(mode|unavailable)[｜|]/, ""); }
+/* 治疗载体读端点的快照降级注记(共享一句):dump 只预计算了页面默认参数态(与滑块初值
+ * 同款),参数偏离时不冒充默认数据——给诚实句,不合成带 token 的红错。 */
+const _SNAP_DEFAULT_ONLY = "The static snapshot contains only precomputed results at the default parameters — non-default parameter combinations need the live service.";
 
 /* ── honesty 契约块渲染(W15-A): 预测类端点响应自带来源档标注 ─────────
  * tier 五档 = /docs 文档站同一体系(文献/数据库/计算/查表/假设),颜色区分;
@@ -69,7 +83,7 @@ async function loadGrowthStrip() {
       + chip("M9_lactose", "Lactose M9", 'title="LT2 has no lac operon (classic lactose non-fermenting phenotype) — no corresponding GEM reaction, zero flux = a true absence"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
     $("growthStrip").innerHTML = strip;
   } catch (e) {
-    $("growthStrip").innerHTML = `<span class="chip">Failed to load growth profiles: ${esc(e.message)}</span>`;
+    $("growthStrip").innerHTML = `<span class="chip">Failed to load growth profiles: ${esc(_errMsg(e))}</span>`;
   }
 }
 
@@ -98,7 +112,7 @@ async function runSim() {
       </div>
       ${rerow ? `<table><tr><th>Rerouted reaction</th><th>Enzyme</th><th class="num">WT</th><th class="num">KO</th><th class="num">Δ</th></tr>${rerow}</table>`
               : '<div class="note">No notable flux rerouting (or the KO is lethal and there is no solution to rank).</div>'}`;
-  } catch (e) { $("simOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("simOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { btn.disabled = false; }
 }
 
@@ -119,7 +133,7 @@ async function runSL() {
         <tr><td>knock out ${esc(d.gene_b)}</td><td class="num">${pct(d.single_b_ratio)}</td></tr>
         <tr><td><b>double knockout ${esc(d.gene_a)} × ${esc(d.gene_b)}</b></td><td class="num"><b>${pct(d.double_ratio)}</b></td></tr>
       </table>`;
-  } catch (e) { $("slOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("slOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { btn.disabled = false; }
 }
 
@@ -164,7 +178,7 @@ async function runValidate() {
         <table><tr><th>Gene</th><th>locus tag</th><th class="num">KO growth</th></tr>${fnRows}</table></details>`;
     $("valStatus").textContent = "";
   } catch (e) {
-    $("valOut").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    $("valOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`;
     $("valStatus").textContent = "";
   } finally { btn.disabled = false; }
 }
@@ -209,7 +223,7 @@ async function runCond(scan) {
             <table><tr><th>Gene</th><th>Essential under</th></tr>${exRows}</table></div>
         </div>`;
     }
-  } catch (e) { $("condOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("condOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { btn.disabled = false; }
 }
 
@@ -226,7 +240,7 @@ async function loadEsmStats() {
     const ci = p.auroc_ci_consensus, ci1 = p.auroc_ci_deg1011_only;
     const evo2Line = e ? `<div class="note">Evo2-7B comparison: consensus AUROC ${fmt(e.auroc_consensus, 3)}(covering ${e.matched}/${e.union_names} screen names, SL1344 namespace; the two probes are evaluated on different universes — directional reference only).</div>` : "";
     const sg = d.salfit_gate;
-    const salfitLine = sg ? `<div class="note">SalFit multi-task residual model: in-vitro lethality OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs the strongest baseline ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">cleared the gate · wired into the gene card</b>' : '<span style="color:var(--warn)">did not clear the gate · not wired into the gene card</span>'}${sg.att_best ? `; in-vivo attenuation head ${fmt(sg.att_best, 3)}(traDIS three hosts)` : ""} — the full comparison table is in the technical documentation.</div>` : "";
+    const salfitLine = sg ? `<div class="note">SalFit multi-task residual model: in-vitro lethality OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs the strongest baseline ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">cleared the gate · wired into the gene card</b>' : '<span style="color:var(--warn)">did not clear the gate · not wired into the gene card</span>'}${sg.att_best ? `; in-vivo attenuation head ${fmt(sg.att_best, 3)}(traDIS three hosts)` : ""} — the full comparison table ships with the complete deployment's technical documentation.</div>` : "";
     let baseRows = "";
     if (d.evalkit_baselines) {
       baseRows = d.evalkit_baselines.rows.map((r) =>
@@ -249,7 +263,7 @@ async function loadEsmStats() {
     if (!foot) { box.insertAdjacentHTML("afterend", '<div id="esmFoot"></div>'); foot = $("esmFoot"); }
     foot.innerHTML = evo2Line + salfitLine + baseRows + _honestyBox(d.honesty);
   } catch (err) {
-    box.innerHTML = `<span class="err">Failed to load the statistics card: ${esc(err.message)}</span>`;
+    box.innerHTML = `<span class="err">Failed to load the statistics card: ${esc(_errMsg(err))}</span>`;
   }
 }
 
@@ -302,7 +316,7 @@ async function runEsm() {
       ${_honestyBox(d.honesty)}`;
     $("esmStatus").textContent = "";
   } catch (e) {
-    $("esmOut").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    $("esmOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`;
     $("esmStatus").textContent = "";
   } finally { btn.disabled = false; }
 }
@@ -362,7 +376,7 @@ async function runRegulator() {
       ${prog}
       ${inf}
       <div class="note">${esc(d.note)}</div>`;
-  } catch (e) { $("regOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("regOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("regBtn").disabled = false; $("regStatus").textContent = ""; }
 }
 
@@ -400,7 +414,7 @@ async function loadSalcomChips() {
     $("salcomChips").innerHTML = (d.programs || []).map((p, i) =>
       `<button class="cp-chip" data-p="${esc(p.key)}" onclick="SALPANEL.salcomProg('${esc(p.key)}')"${snapOff ? ' disabled title="the static snapshot does not include program-level expression queries — connect to the live service"' : ""}>${esc(p.zh)} <small style="color:var(--text-2)">${p.joined}/${p.n}</small></button>`).join("");
     SALPANEL.salcomProg("spi1");   // 默认亮一个程序
-  } catch (e) { $("salcomChips").innerHTML = `<span class="err">Failed to load: ${esc(e.message)}</span>`; }
+  } catch (e) { $("salcomChips").innerHTML = `<span class="err">Failed to load: ${esc(_errMsg(e))}</span>`; }
 }
 async function salcomProg(key) {
   $("salcomProg").innerHTML = '<span class="note">Computing program medians…</span>';
@@ -419,7 +433,7 @@ async function salcomProg(key) {
       ${_strip(d.medians, d.sig_cond)}
       ${top ? `<table style="margin-top:14px"><tr><th>top genes of the signature conditions</th><th class="num">TPM (ESP secretion / anaerobic / iron-limited / InSPI2 acid induction / macrophage intracellular)</th></tr>${top}</table>` : ""}
       <div class="note">${esc(d.note)}${missing}</div>`;
-  } catch (e) { $("salcomProg").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("salcomProg").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
 }
 async function runSalcomGene() {
   const g = $("salcomGene").value.trim();
@@ -446,7 +460,7 @@ async function runSalcomGene() {
         <span class="n">Peak condition<b>${esc(d.best_cond)}</b></span><span class="n">Peak value<b>${peak}</b></span></div>
       <div style="margin-top:8px">${rows}</div>
       <div class="note">TPM = SalCom v2 measurements (${esc(d.how === "a" ? "direct SL1344 annotation name" : "joined by identical protein sequence (same md5)")}); P = genome-wide percentile under the same condition.</div>`;
-  } catch (e) { $("salcomOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("salcomOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("salcomBtn").disabled = false; $("salcomStatus").textContent = ""; }
 }
 
@@ -475,8 +489,17 @@ async function runTumor() {
   $("tumorBtn").disabled = true;
   $("tumorOut").innerHTML = '<span class="note">Running the co-culture simulation (4 scenarios × Monte-Carlo uncertainty)…</span>';
   try {
+    // 快照态:漏斗 _SNAP_DUMPS 表键是字面路径,页面调用带滑块 query → 须显式定向 dump
+    // (dump 参数 = 路由默认 = 滑块初值)。描述符按「根已配置」附带:live 态漏斗整体忽略,
+    // pending 态由漏斗挂起等判决后定向。参数被拨过则不冒充默认数据,给诚实句。
+    const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "tumor" } } : undefined;
+    if (_snapOn() && (_tumorArgdep !== 1 || +$("cp-dose").value !== 0.045 || +$("cp-kill").value !== 0.17
+        || +$("cp-tgrowth").value !== 0.16 || +$("cp-quorum").value !== 0.2)) {
+      $("tumorOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
+      return;
+    }
     const d = await api(`/sal/api/tumor?dose=${$("cp-dose").value}&kill=${$("cp-kill").value}` +
-      `&tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`);
+      `&tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
     const S = d.scenarios, U = d.unc;
     const W = 640, H = 300, L = 48, R = 54, T = 18, B = 42;
     const tend = S.alone[S.alone.length - 1].t;
@@ -537,7 +560,7 @@ async function runTumor() {
       <div class="note">${esc(d.note)}</div>
       <div class="note">Basis:${d.refs.map((r) => `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.k)}</a>`).join(" · ")}</div>`;
     if ($("landWrap").style.display !== "none") runLandscape();
-  } catch (e) { $("tumorOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("tumorOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("tumorBtn").disabled = false; }
 }
 function _miniNutrient(S, key, zh, w) {
@@ -557,7 +580,12 @@ let _landScen = "engineered";
 async function runLandscape() {
   $("landOut").innerHTML = '<span class="note">scanning the design space (15×15 dose-kill grid × 3 scenarios; ~20 s on first run — 675 trajectories interpolated per cell; identical parameters return instantly)…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
   try {
-    const d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`);
+    const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "tumor_landscape" } } : undefined;   // 见 runTumor 同款契约
+    if (_snapOn() && (_tumorArgdep !== 1 || +$("cp-tgrowth").value !== 0.16 || +$("cp-quorum").value !== 0.2)) {
+      $("landOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
+      return;
+    }
+    const d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
     const nD = d.dose.length, nK = d.kill.length, CW = 26, CH = 18, PX = 46, PY = 26;
     const col = (v) => { const t = Math.max(0, Math.min(100, v)) / 100;
       const mix = (a, b, u) => a.map((x, i) => Math.round(x + (b[i] - x) * u));
@@ -581,10 +609,10 @@ async function runLandscape() {
         <text transform="translate(13,${PY + nK * CH / 2}) rotate(-90)" font-size="10" fill="#4a5563" text-anchor="middle">payload kill rate</text>
       </svg>
       <div class="note">Color = final tumor burden % (relative to untreated): green = strong inhibition → red = ineffective. The clearance region moves with scenario/phenotype — the engineered strain wins on ASS1⁻ dependent tumors; SLC trades a <b>self-limited load</b> for equivalent inhibition (safety), and on ASS1⁺ it relies on direct payload killing to cover arginine-deprivation failure.</div>`;
-  } catch (e) { $("landOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("landOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
 }
 /* ── T-c 空间定植: 三联静态学术图(小倍数环图时程 + 核占比曲线 + 机制对比) ──
-   the old "play concentric-ring animation" was retired (same rationale as the W12 rod-animation retirement — animation carried no information).
+   旧"播放同心环动画"已退役(与 W12 退役 YB1 杆菌动画同因——动画无信息量)。
    替代:① frames 4 快照小倍数(同一色标,看积累过程) ② selectivity 每步核占比
    曲线 ③ 被动滞留 vs 缺氧门控分布条(shells.retention×fnr 前端派生,回答"为什么")。 */
 async function runSpatial() {
@@ -592,7 +620,13 @@ async function runSpatial() {
   $("spatOut").innerHTML = '<span class="note">Running spatial colonization (per-shell metabolic solving + reaction-diffusion-chemotaxis)…</span>';
   try {
     const src = $("spatSrc").value;
-    const d = await api(`/sal/api/spatial?chi=${$("cp-chi").value}&clear=${$("cp-clear").value}&src=${src}`);
+    const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "spatial" } } : undefined;   // 见 runTumor 同款契约
+    if (_snapOn() && (src !== "shoulder" || +$("cp-chi").value !== 0.42 || +$("cp-clear").value !== 0.55)) {
+      $("spatOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
+      $("spatAnim").innerHTML = "";   // 旧三联图是默认参数态,参数已偏离不再陪衬
+      return;
+    }
+    const d = await api(`/sal/api/spatial?chi=${$("cp-chi").value}&clear=${$("cp-clear").value}&src=${src}`, snap);
     const sh = d.shells, N = d.n_shells, W = 560, H = 240, L = 46, R = 18, T = 14, B = 42;
     const bx = (i) => L + (i / (N - 1)) * (W - L - R);
     const ny = (v) => (H - B) - v * (H - T - B);
@@ -611,7 +645,7 @@ async function runSpatial() {
       <div class="note"><span style="color:#3a7ca5">━</span> O₂ <span style="color:#aeb9c4">━</span> blood flow <span style="color:#c0392b">━</span> FNR/T3SS <span style="color:#2a7f62">━</span> bacterial distribution (each normalized to its own maximum)</div>
       <div class="note">${esc(d.calib.note)}</div>`;
     $("spatAnim").innerHTML = _spatStatic(d);
-  } catch (e) { $("spatOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("spatOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("spatBtn").disabled = false; }
 }
 /* 环面板绘制器: 每层壳 = 一条 annulus 描边环(fill 会把外层壳画成实心盘), alpha ∝ 菌密度/max */
@@ -703,11 +737,36 @@ async function runVessel(which) {
   if ($("spatSrc")) $("spatSrc").value = which;                        // ⑧b 梯度标定源跟随 ⑧c 视图
   try {
     if (!_VESSEL[which]) {
+      // 快照态只预计算了 shoulder 场(dump 即路由默认参数);maze 无 dump,不冒充 shoulder 数据。
+      if (_snapOn() && which !== "shoulder") {
+        $("vesselOut").innerHTML = `<div class="note">The static snapshot precomputes only the shoulder vessel field — the maze field needs the live service.</div>`;
+        return;
+      }
       $("vesselOut").innerHTML = '<span class="note">Fetching the real O₂ field (once, on first use or structure switch)…</span>';
-      _VESSEL[which] = await api(`/sal/api/realvessel?which=${encodeURIComponent(which)}&o2k=0.08&fnrthr=0.5`);
+      _VESSEL[which] = await api(`/sal/api/realvessel?which=${encodeURIComponent(which)}&o2k=0.08&fnrthr=0.5`,
+        (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "realvessel" } } : undefined);
     }
     _renderVessel();
-  } catch (e) { $("vesselOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("vesselOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
+}
+/* 快照态全分辨率 PNG = 随站静态副本(导出器从快照地板拷入页面旁 img/;漏斗只服务 JSON,
+ * 无二进制通道)。文件名穷举而非拼接——导出媒体门按字面量核存在,四态各自可核。
+ * 只预计算了默认参数(o2k=0.08 / fnrthr=0.5):滑块拨过无对应图 → null,链接位给诚实句。 */
+const _VESSEL_PNGS = {
+  shoulder_o2: "img/vesselimg.png",
+  shoulder_mu: "img/vesselimg_mu.png",
+  maze_o2: "img/vesselimg_maze.png",
+  maze_mu: "img/vesselimg_maze_mu.png",
+};
+function _vesselPngPath() {
+  if (+$("cp-o2k").value !== 0.08 || +$("cp-fnrthr").value !== 0.5) return null;
+  return _VESSEL_PNGS[_vesselWhich + "_" + _vChan] || null;
+}
+function _vPngHtml() {
+  if (!_snapOn()) return ' · <a href="#" id="vPng">export the current channel as a full-resolution PNG</a>';
+  const p = _vesselPngPath();
+  return p ? ` · <a href="${p}" download>export the current channel as a full-resolution PNG</a>`
+           : ' · <span>the static snapshot ships full-resolution images at the default parameters only</span>';
 }
 function _renderVessel() {
   const d = _VESSEL[_vesselWhich]; if (!d) return;
@@ -763,7 +822,7 @@ function _renderVessel() {
            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:13px;height:2.4px;background:#1e2d3a"></span>activation-threshold contour</span>
            <span style="flex-basis:100%">Units: the O₂ value = fraction of air saturation (1.0 ≈ 190 µM dissolved O₂ @37°C; 1% O₂ gas phase ≈ 0.048 air saturation ≈ 9 µM); tumor hypoxic regions 1–2% O₂ gas phase ≈ 0.05–0.095 air saturation ≈ 9–18 µM. FNR literature anchor: the second-order rate of O₂ inactivation of the [4Fe-4S] cluster k₁ ≈ 250 M⁻¹s⁻¹ (activity half-life ~15 s at air saturation), and the in-vivo FNR switch band = 0–10% air saturation — default K = 0.08 (≈15 µM) sits toward the upper end of the band (nearer the off side); the slider remains a dose parameter.</span>`}
     </div>
-    <div class="note" id="vProbe">hover for local values · <a href="#" id="vPng">export the current channel as a full-resolution PNG</a></div>`;
+    <div class="note" id="vProbe">hover for local values${_vPngHtml()}</div>`;
   document.querySelectorAll(".cp-vchan").forEach((c) => c.onclick = () => { _vChan = c.dataset.c; _renderVessel(); });
   const cv = $("vCv"), ctx = cv.getContext("2d");
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -775,12 +834,13 @@ function _renderVessel() {
     if (i < 0 || j < 0 || i >= rows || j >= cols) return;
     const o = d.o2_field[i][j], f = _fnrOf(o, o2k);
     const muSeg = _vChan === "mu" && mu ? ` · μ = <b>${mu[i][j].toFixed(3)}</b> /h` : "";
-    $("vProbe").innerHTML = `position [${i},${j}] · O₂ = <b>${o.toFixed(2)}</b> · FNR = <b>${f.toFixed(2)}</b> ${f > thr ? "● T3SS on (colonizing)" : "○ silent (immune-clearance zone)"}${muSeg} · <a href="#" id="vPng">export the current channel as a full-resolution PNG</a>`; };
+    $("vProbe").innerHTML = `position [${i},${j}] · O₂ = <b>${o.toFixed(2)}</b> · FNR = <b>${f.toFixed(2)}</b> ${f > thr ? "● T3SS on (colonizing)" : "○ silent (immune-clearance zone)"}${muSeg}${_vPngHtml()}`; };
   // 导出走事件委托挂容器(vProbe)上:mousemove 重写 innerHTML 会换掉 <a>,直挂其上的 onclick 一次悬停后就随旧节点销毁(导出静默失效);
-  // onclick 属性赋值幂等,重渲染不会叠加监听
+  // onclick 属性赋值幂等,重渲染不会叠加监听。快照态链接直指随站静态副本 → 浏览器原生处理,不过漏斗。
   $("vProbe").onclick = (ev) => {
     const a = ev.target && ev.target.closest && ev.target.closest("#vPng");
     if (!a) return;
+    if (_snapOn()) return;
     ev.preventDefault();                    // PNG 带不了 header → fetch blob 再下载
     (async () => { try { const r = await window.CMCORE.apiFetch(`/sal/api/vesselimg?which=${_vesselWhich}&o2k=${o2k}&fnrthr=${thr}&chan=${_vChan}`, { headers: { "X-Auth-Token": AUTH_TOKEN } });
       const el2 = document.createElement("a"); el2.href = URL.createObjectURL(await r.blob());
@@ -829,7 +889,7 @@ async function runTargets() {
       ${scvHtml}
       <div class="note">${esc(d.note)}</div>
       ${_honestyBox(d.honesty)}`;
-  } catch (e) { $("tgtOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("tgtOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("tgtBtn").disabled = false; $("tgtStatus").textContent = ""; }
 }
 
@@ -853,7 +913,7 @@ async function runPrio() {
       <table><tr><th>gene</th><th>class</th><th class="num" title="GEM minimal / rich medium single-deletion growth">GEM minimal/rich</th><th class="num">ESM p</th><th class="num" title="SalFit essential-head 5-fold ensemble variance (approximate posterior uncertainty); large fold disagreement = genuine model uncertainty">EIG</th><th>traDIS</th><th class="num">score</th></tr>${rows}</table>
       <div class="note">${esc(d.note)}</div>
       ${_honestyBox(d.honesty)}`;
-  } catch (e) { $("prioOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("prioOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("prioBtn").disabled = false; $("loopStatus").textContent = ""; }
 }
 async function runTnseq() {
@@ -922,10 +982,274 @@ async function runTnseq() {
       ${glmHtml}
       <div class="note">${esc(d.note)}</div>
       ${_honestyBox(d.honesty)}`;
-  } catch (e) { $("tnOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { $("tnOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
   finally { $("tnBtn").disabled = false; $("loopStatus").textContent = ""; }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   ⓪ YB1 O₂ 门控 — 静态学术图（低氧 <1%:定植增殖 / 有氧 >1%:迅速清除）
+   双皿对比 = 载体平台资料「低氧:生长 · 有氧:完全调控」的定性结论;
+   右栏定植门曲线 = 本页 ①② 的 FNR 缺氧门 1/(1+(O₂/K)³) 的定量形状。
+   滑块联动 = 曲线游标 + 氧带指针（纯前端零请求,无定时器动画——
+   旧版杆菌闪烁动画观感差,已退役;皿态本身是两种培养条件的终态对比）。
+   ══════════════════════════════════════════════════════════════ */
+const _YB1 = { K: 1.0, sx: 30, sw: 460, sy: 172, px: 306, py: 44, pw: 188, ph: 62 };
+_YB1.zx = (v) => _YB1.sx + (Math.min(v, 9) / 9) * _YB1.sw;                 // 氧带坐标
+_YB1.qx = (v) => _YB1.px + (Math.min(v, 9) / 9) * _YB1.pw;                 // 曲线横轴
+_YB1.qy = (g) => _YB1.py + (1 - g) * _YB1.ph;                              // 曲线纵轴
+_YB1.gate = (o) => 1 / (1 + Math.pow(o / _YB1.K, 3));                      // FNR 定植门
+function _yb1ColonyDots(cx, cy, r, n, seed, alpha) {                       // 确定性伪随机菌落点(每次渲染一致)
+  let s = (seed >>> 0) || 1;
+  const rnd = () => (s = (s * 1103515245 + 12345) >>> 0) / 4294967296;
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 2 * Math.PI, rr = Math.sqrt(rnd()) * r, cr = 1.1 + rnd() * 2.2;
+    out += `<circle cx="${(cx + Math.cos(a) * rr).toFixed(1)}" cy="${(cy + Math.sin(a) * rr).toFixed(1)}"` +
+      ` r="${cr.toFixed(1)}" fill="${["#a35242", "#b2604e", "#8f4335"][i % 3]}" opacity="${(alpha * (0.55 + rnd() * 0.4)).toFixed(2)}"/>`;
+  }
+  return out;
+}
+function initYb1Gate() {
+  const host = $("yb1o2svg");
+  if (!host || host.dataset.done) return;
+  host.dataset.done = "1";
+  const Z = _YB1;
+  const dish = (cx) => `<circle cx="${cx}" cy="76" r="42" fill="#fdfdfb" stroke="#b9c6cf" stroke-width="2"/><circle cx="${cx}" cy="76" r="37" fill="none" stroke="#e7ebe7" stroke-width="1"/>`;
+  // 定植门曲线(0→9% 步进采样)
+  let curve = "";
+  for (let o = 0; o <= 9.001; o += 0.15) curve += (curve ? "L" : "M") + Z.qx(o).toFixed(1) + " " + Z.qy(Z.gate(o)).toFixed(1) + " ";
+  host.innerHTML = `<svg width="520" height="212" viewBox="0 0 520 212" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:10px">
+    <text x="78" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#2c2c2c">Hypoxic culture · &lt;1% O₂</text>
+    <text x="196" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#2c2c2c">Aerobic culture · &gt;1% O₂</text>
+    ${dish(78)}${dish(196)}
+    ${_yb1ColonyDots(78, 76, 33, 46, 7, 1)}
+    ${_yb1ColonyDots(196, 76, 33, 4, 11, 0.22)}
+    <circle cx="168" cy="96" r="3" fill="none" stroke="#c9d2cc" stroke-width="1.2"/><circle cx="226" cy="60" r="2.4" fill="none" stroke="#c9d2cc" stroke-width="1.2"/>
+    <text x="78" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#a35242">Colonization · proliferation</text>
+    <text x="78" y="142" text-anchor="middle" font-size="7.5" fill="#6b6b6b">Colonization</text>
+    <text x="196" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2a7f62">Rapid clearance</text>
+    <text x="196" y="142" text-anchor="middle" font-size="7.5" fill="#6b6b6b">Rapid clearance</text>
+    <text x="${Z.px - 16}" y="26" font-size="9.5" font-weight="700" fill="#2c2c2c">colonization gate − environmental oxygen curve</text>
+    <text x="${Z.px - 16}" y="37" font-size="7.5" fill="#6b6b6b">gate = 1/(1+(O₂/K)³) · an FNR-type O₂ gate approximation (literature mechanism: the asd oxygen-control circuit)</text>
+    <line x1="${Z.qx(0)}" y1="${Z.qy(0)}" x2="${Z.qx(9)}" y2="${Z.qy(0)}" stroke="#9aa4b2" stroke-width="1"/>
+    <line x1="${Z.qx(0)}" y1="${Z.qy(0)}" x2="${Z.qx(0)}" y2="${Z.qy(1)}" stroke="#9aa4b2" stroke-width="1"/>
+    <line x1="${Z.qx(0)}" y1="${Z.qy(0.5)}" x2="${Z.qx(9)}" y2="${Z.qy(0.5)}" stroke="#eef0f2" stroke-width="1"/>
+    <line x1="${Z.qx(1)}" y1="${Z.qy(1)}" x2="${Z.qx(1)}" y2="${Z.qy(0)}" stroke="#c9a028" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="${Z.qx(1) + 3}" y="${Z.qy(1) + 8}" font-size="7.5" fill="#8a6d1a">K ≈ 1% O₂ ≈ 9 µM (approximate literature band)</text>
+    <path d="${curve}" fill="none" stroke="#a35242" stroke-width="2"/>
+    <line id="yb1-cur-line" x1="0" y1="0" x2="0" y2="0" stroke="#a35242" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.6"/>
+    <circle id="yb1-cur-dot" cx="0" cy="0" r="3.2" fill="#a35242" stroke="#fff" stroke-width="1"/>
+    <text x="${Z.qx(0)}" y="${Z.qy(0) + 11}" font-size="7.5" fill="#4a5563">0</text>
+    <text x="${Z.qx(2)}" y="${Z.qy(0) + 11}" font-size="7.5" fill="#4a5563" text-anchor="middle">2</text>
+    <text x="${Z.qx(9)}" y="${Z.qy(0) + 11}" font-size="7.5" fill="#4a5563" text-anchor="end">9 (% O₂·gas phase)</text>
+    <text x="${Z.qx(0)}" y="${Z.qy(0) + 22}" font-size="6.3" fill="#6b6b6b">dissolved-O₂ secondary anchors: 2% ≈ 18 µM · 9% ≈ 81 µM · 21% O₂ = air saturation ≈ 190 µM</text>
+    <text x="${Z.qx(0) - 4}" y="${Z.qy(1) + 3}" font-size="7.5" fill="#4a5563" text-anchor="end">1</text>
+    <text x="${Z.px - 16}" y="${Z.qy(0.5) + 3}" font-size="7.5" fill="#4a5563" text-anchor="end">0.5</text>
+    <rect x="${Z.zx(0)}" y="${Z.sy}" width="${Z.zx(1) - Z.zx(0)}" height="12" fill="#c0392b" opacity="0.55"/>
+    <rect x="${Z.zx(1)}" y="${Z.sy}" width="${Z.zx(2) - Z.zx(1)}" height="12" fill="#c9a028" opacity="0.35"/>
+    <rect x="${Z.zx(2)}" y="${Z.sy}" width="${Z.zx(9) - Z.zx(2)}" height="12" fill="#2a7f62" opacity="0.45"/>
+    <rect x="${Z.zx(0)}" y="${Z.sy}" width="${Z.sw}" height="12" fill="none" stroke="#9aa4b2" stroke-width="1"/>
+    <text x="${Z.zx(0)}" y="${Z.sy + 26}" font-size="8" fill="#4a5563">0</text>
+    <text x="${Z.zx(1)}" y="${Z.sy + 26}" font-size="8" fill="#8a3a2e" text-anchor="middle">1%</text>
+    <text x="${Z.zx(2)}" y="${Z.sy + 26}" font-size="8" fill="#4a5563" text-anchor="middle">2%</text>
+    <text x="${Z.zx(9)}" y="${Z.sy + 26}" font-size="8" fill="#4a5563" text-anchor="end">9%</text>
+    <text x="${Z.zx(0.5)}" y="${Z.sy - 5}" font-size="8" fill="#a35242" text-anchor="middle">tumor core &lt;1%</text>
+    <text x="${Z.zx(5.5)}" y="${Z.sy - 5}" font-size="8" fill="#2a7f62" text-anchor="middle">normal organs 2–9%</text>
+    <g id="yb1-needle" transform="translate(${Z.zx(0.8)},0)"><line x1="0" y1="${Z.sy - 4}" x2="0" y2="${Z.sy + 16}" stroke="#2c2c2c" stroke-width="1.8"/><path d="M-3.6 ${Z.sy - 4} L3.6 ${Z.sy - 4} L0 ${Z.sy} Z" fill="#2c2c2c"/></g>
+  </svg>`;
+  $("yb1-o2").addEventListener("input", _yb1GateSync);
+  _yb1GateSync();
+}
+function _yb1GateSync() {
+  const Z = _YB1, o2 = +$("yb1-o2").value, hyp = o2 < 1;
+  $("yb1-o2-v").textContent = o2.toFixed(1) + "%";
+  const nd = $("yb1-needle"); if (nd) nd.setAttribute("transform", `translate(${Z.zx(o2)},0)`);
+  const dot = $("yb1-cur-dot"), ln = $("yb1-cur-line");
+  if (dot && ln) { const cx = Z.qx(o2), cy = Z.qy(Z.gate(o2));
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+    ln.setAttribute("x1", cx); ln.setAttribute("x2", cx);
+    ln.setAttribute("y1", cy); ln.setAttribute("y2", Z.qy(0)); }
+  $("yb1-verdict").innerHTML = hyp
+    ? `<b style="color:var(--accent)">O₂ ${o2.toFixed(1)}% &lt; 1% — hypoxic region (tumor core): FNR on → colonization, proliferation</b>`
+    : `<b style="color:var(--good)">O₂ ${o2.toFixed(1)}% ≥ 1% — normoxic region (normal tissue): proliferation off and immune clearance</b>`;
+}
+/* ══════════════════════════════════════════════════════════════
+   W7 靶向性验证 — 静脉注射后器官分布（公司 BP p41 柱图重绘）
+   两个小面板(方案 A(YB1) / 亲本 VNP20009) × 7 器官 × D2/D7/D14(序数蓝阶),
+   log 标度。数值 = BP p41 柱图目测读数(±半数量级,仅量级可信)[公司资料];
+   ≤10² copies/g 视为检测下限附近,画空心下限标记。
+   ══════════════════════════════════════════════════════════════ */
+function renderBiodist() {
+  const host = $("biodistOut");
+  if (!host || host.dataset.done) return;
+  host.dataset.done = "1";
+  const DAYS = [["D2", "#b9d4e6"], ["D7", "#5b93bd"], ["D14", "#1f4e66"]];
+  const ORGANS = [["Blood", "blood"], ["Heart", "heart"], ["Liver", "liver"], ["Spleen", "spleen"], ["Lung", "lung"], ["Kidney", "kidney"], ["Tumor", "tumor"]];
+  const DATA = {   // copies/g,BP p41 目测
+    sal: [[2, 150, 700, 1200, 2, 400, 2.5e6], [2, 150, 180, 2, 2, 2, 1.2e6], [2, 100, 2, 2, 2, 2, 9e5]],
+    vnp: [[100, 600, 3000, 9000, 800, 200, 5e6], [2000, 3e4, 2.5e4, 1.3e4, 1.5e4, 1.3e4, 1.2e7], [2, 2500, 1800, 800, 500, 2000, 1.6e6]],
+  };
+  const pow10 = (v) => { const e = Math.floor(Math.log10(v)); const m = (v / 10 ** e).toFixed(1).replace(/\.0$/, ""); return m + "×10" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[e]; };
+  const W = 780, H = 300, PT = 46, PB = 262, LLOQ = 100;
+  const y = (v) => PB - (Math.log10(Math.max(v, LLOQ)) - 2) / 6 * (PB - PT);
+  const barPath = (bx, bt, bw2) => { const bb = PB, r = Math.min(2, (bb - bt) / 2, bw2 / 2);
+    return `M${bx} ${bb} L${bx} ${bt + r} Q${bx} ${bt} ${bx + r} ${bt} L${bx + bw2 - r} ${bt} Q${bx + bw2} ${bt} ${bx + bw2} ${bt + r} L${bx + bw2} ${bb} Z`; };
+  const grid = (withLabels) => { let s = "";
+    for (let d = 2; d <= 8; d++) { const gy = y(10 ** d);
+      s += `<line x1="52" y1="${gy}" x2="352" y2="${gy}" stroke="#eef0f2" stroke-width="1"/>` +
+           `<line x1="430" y1="${gy}" x2="730" y2="${gy}" stroke="#eef0f2" stroke-width="1"/>` +
+           (withLabels ? `<text x="46" y="${gy + 3}" text-anchor="end" font-size="9" fill="#55606e">10${"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]}</text>` : ""); }
+    return s; };
+  const panel = (L, title, rows) => {
+    const PW = 300, slot = PW / 7, bw2 = 9, gap = 2, clw = 3 * bw2 + 2 * gap;
+    let s = `<text x="${L + PW / 2}" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4a5563">${title}</text>`;
+    // 肿瘤槽淡底(强调主角)
+    s += `<rect x="${L + 6 * slot}" y="${PT}" width="${slot}" height="${PB - PT}" fill="#fdf5f2" opacity="0.55"/>`;
+    ORGANS.forEach(([k, zh], oi) => {
+      const x0 = L + oi * slot + (slot - clw) / 2;
+      DAYS.forEach(([dk, col], di) => {
+        const v = rows[di][oi], bx = x0 + di * (bw2 + gap);
+        if (v <= LLOQ) {
+          s += `<circle cx="${bx + bw2 / 2}" cy="${PB - 4}" r="2.4" fill="#fff" stroke="${col}" stroke-width="1.4"><title>${zh} · ${dk} · ≤ detection limit (~10² copies/g)</title></circle>`;
+        } else {
+          s += `<path d="${barPath(bx, y(v), bw2)}" fill="${col}"><title>${zh} · ${dk} · ~${pow10(v)} copies/g (preclinical measurement)</title></path>`;
+        }
+      });
+      s += `<text x="${L + oi * slot + slot / 2}" y="${PB + 15}" text-anchor="middle" font-size="9" ${k === "Tumor" ? 'font-weight="700" fill="#a35242"' : 'fill="#55606e"'}>${zh}</text>`;
+    });
+    // 选择性直接标注:只标肿瘤槽的峰值柱(其余走 tooltip),避免三标签相撞
+    const tumorVals = DAYS.map((_, di) => rows[di][6]);
+    const diMax = tumorVals.indexOf(Math.max(...tumorVals));
+    const xMax = L + 6 * slot + (slot - clw) / 2 + diMax * (bw2 + gap) + bw2 / 2;
+    s += `<text x="${xMax}" y="${y(tumorVals[diMax]) - 5}" text-anchor="middle" font-size="8" font-weight="600" fill="#4a5563">~${pow10(tumorVals[diMax])}</text>`;
+    return s + `<line x1="${L}" y1="${PB}" x2="${L + PW}" y2="${PB}" stroke="#9aa4b2" stroke-width="1"/><line x1="${L}" y1="${PT}" x2="${L}" y2="${PB}" stroke="#9aa4b2" stroke-width="1"/>`;
+  };
+  host.innerHTML = `
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:10px">
+      ${grid(true)}
+      ${panel(52, "plan A (YB1) · intravenous", DATA.sal)}
+      ${panel(430, "VNP20009 (parent chassis) · intravenous", DATA.vnp)}
+      ${DAYS.map(([dk, col], i) => `<rect x="${56 + i * 62}" y="8" width="14" height="9" rx="2" fill="${col}"/><text x="${74 + i * 62}" y="16" font-size="9.5" fill="#4a5563">${dk}</text>`).join("")}
+    </svg>
+    <div class="note"><b>Reading</b>: at D7, plan A (YB1) reaches ~10⁶ copies/g in the tumor while normal organs fall to near the detection limit (tumor:organ ~10³–10⁴×);
+      the parent VNP20009 persists at 10⁴–10⁵ in every organ and <b>rises</b> from D2→D7 (organ toxicity) — the in-vivo evidence for the "hypoxia gate", whose computational expression is the FNR gate of ①②.</div>
+    <div class="note">Values are visual bar-chart readings from preclinical animal experiments (log axis, ± half an order of magnitude — only the magnitude is credible); open circles = at/near the detection limit (~10²) that day;
+      CT26 colon-cancer model, qPCR copies/g consistent with D7 pathology-section antibody staining; hover any bar for values.</div>`;
+}
+/* ══════════════════════════════════════════════════════════════
+   W9 药效验证 — TGI 六模型柱图 + PD-1 联用 IHC 机制矩阵 + IIT 佐证
+   数据 = 临床前实验报告(公司 BP p28-29 TGI 六模型两轮 / p36-37 PD-1
+   联用组照 / p40 五染 IHC 机制矩阵 / 宠物 IIT p163-186 / 人体 3 例
+   p675-860)。TGI 数值为报告柱图读数;PD-1 组报告无定量终点 → 只画
+   定性 IHC 示意(不编数);UI 一律中性措辞(BP 字样仅存于本注释)。
+   ══════════════════════════════════════════════════════════════ */
+function renderTgi() {
+  const host = $("tgiOut");
+  if (!host || host.dataset.done) return;
+  host.dataset.done = "1";
+  /* ── (a) TGI 六模型 × 两轮独立实验(报告无剂量标签 → 中性「实验①/②」) ── */
+  const MODELS = [["EMT6", "breast cancer"], ["Pan02", "pancreatic cancer"], ["A20", "lymphoma"], ["CT26", "colon cancer"], ["H22", "liver cancer"], ["LL2", "lung cancer"]];
+  const TGI = [[98.8, 98.9], [94.6, 100.7], [87.2, 76.8], [88.3, 88.8], [94.6, 96.7], [51.6, 72.0]];
+  const EXPC = [["experiment ①", "#b9d4e6"], ["experiment ②", "#1f4e66"]];
+  const W1 = 780, L1 = 40, R1 = 770, T1 = 30, B1 = 138, YMAX = 110, H1 = 168;
+  const y1 = (v) => B1 - v / YMAX * (B1 - T1);
+  let s1 = `<text x="${L1}" y="12" font-size="8" fill="#55606e">TGI = (1−ΔT/ΔC)×100% · dashed = 100% (complete inhibition; &gt;100% = the tumor shrank below its pre-dosing size)</text>`;
+  for (let g = 0; g <= 100; g += 25) {
+    const gy = y1(g);
+    s1 += `<line x1="${L1}" y1="${gy}" x2="${R1}" y2="${gy}" stroke="${g === 100 ? "#c9a028" : "#eef0f2"}" stroke-width="1"${g === 100 ? ' stroke-dasharray="4 3"' : ""}/>` +
+          `<text x="${L1 - 5}" y="${gy + 3}" text-anchor="end" font-size="8.5" fill="#55606e">${g}</text>`;
+  }
+  const slot = (R1 - L1) / 6, bw = 17, bgap = 4;
+  MODELS.forEach(([en, zh], mi) => {
+    const x0 = L1 + mi * slot + (slot - (2 * bw + bgap)) / 2;
+    TGI[mi].forEach((v, ei) => {
+      const bx = x0 + ei * (bw + bgap);
+      s1 += `<rect x="${bx}" y="${y1(v)}" width="${bw}" height="${B1 - y1(v)}" rx="1.5" fill="${EXPC[ei][1]}"><title>${zh} (${en})· ${EXPC[ei][0]} · TGI ${v}%</title></rect>` +
+            `<text x="${bx + bw / 2}" y="${y1(v) - 3.5}" text-anchor="middle" font-size="7.5" font-weight="600" fill="#4a5563">${v.toFixed(1)}</text>`;
+    });
+    s1 += `<text x="${L1 + mi * slot + slot / 2}" y="${B1 + 13}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#4a5563">${en}</text>` +
+          `<text x="${L1 + mi * slot + slot / 2}" y="${B1 + 24}" text-anchor="middle" font-size="8.5" fill="#55606e">${zh}</text>`;
+  });
+  EXPC.forEach(([lab, col], i) => {
+    const lx = 640 + i * 72;
+    s1 += `<rect x="${lx}" y="6" width="14" height="9" rx="2" fill="${col}"/><text x="${lx + 18}" y="14" font-size="9" fill="#4a5563">${lab}</text>`;
+  });
+  /* ── (b) PD-1 联用机制:五染 IHC 定性矩阵(5 处理组 × 5 标记,CT26 大肿瘤) ──
+     强度 0-3(−/+/++/+++);模式 r=边缘环 c=瘤核聚集 f=全片弥漫 s=散在/背景。
+     行 1-3 弱或边缘 → 行 4 瘤核聚集 → 行 5 最强 = 报告核心叙事。 */
+  const MARKS = [["Salmonella", "Salmonella"], ["ly6G", "neutrophils"], ["CD3", "total T cells"], ["CD8", "CD8⁺ T cells"], ["F4/80", "macrophages"]];
+  const GROUPS = [["Vehicle", "vehicle control"], ["PD-1 alone", "antibody alone"], ["YB1 alone", "intravenous · IV"], ["combination (simultaneous dosing)", "YB1 + PD-1"], ["★ PD-1 first → combination", "dosed after priming (optimal)"]];
+  const IHC = [
+    [[0, "s"], [1, "r"], [1, "s"], [1, "s"], [1, "r"]],
+    [[0, "s"], [2, "r"], [1, "s"], [1, "s"], [2, "r"]],
+    [[3, "f"], [3, "r"], [2, "s"], [1, "s"], [2, "r"]],
+    [[3, "f"], [3, "r"], [2, "c"], [2, "c"], [2, "c"]],
+    [[3, "f"], [3, "r"], [3, "c"], [3, "c"], [3, "c"]],
+  ];
+  const IHC_TXT = [
+    ["no bacterial signal", "neutrophils: sparse scattered", "total T: sparse scattered", "CD8: sparse scattered", "macrophages: few at the rim"],
+    ["no bacterial signal", "neutrophils: rim-aggregated", "total T: sparse and diffuse", "CD8: sparse and diffuse", "macrophages: rim-aggregated (more than control)"],
+    ["bacteria: widespread across the whole tumor", "neutrophils: dense ring at the tumor rim", "total T: scattered", "CD8: present but scattered", "macrophages: low density, rim-biased"],
+    ["bacteria: distribution unchanged (same as monotherapy)", "neutrophils: dense ring at the tumor rim", "total T: beginning to enter the tumor core", "CD8: aggregating deep in the tumor core", "macrophages: aggregating deep in the tumor core"],
+    ["bacteria: distribution unchanged (same as monotherapy)", "neutrophils: dense ring at the tumor rim", "total T: widespread in the tumor core (stronger)", "CD8: heavy aggregation in the tumor core (strongest)", "macrophages: heavy aggregation in the tumor core (strongest)"],
+  ];
+  const W2 = 780, X2 = 168, CW = 120, R2 = 24, RH = 54, TOP2 = 44, H2 = TOP2 + 5 * RH + 12;
+  const NDOT = [0, 3, 6, 10], GOLD = 2.399963;
+  const dots = (cx, cy, inten, p) => {
+    const n = NDOT[inten];
+    if (!n) return "";
+    let s = "";
+    for (let k = 0; k < n; k++) {
+      const a = k * GOLD;
+      let dx, dy, rr = 2;
+      if (p === "r") { const t = (k / n) * 2 * Math.PI; dx = Math.cos(t) * (R2 - 6); dy = Math.sin(t) * (R2 - 6); }
+      else if (p === "c") { const inner = k < n * 0.7; const rad = inner ? 1.5 + (k * 2.7) % 6.5 : 12 + (k * 1.3) % 5; dx = Math.cos(a) * rad; dy = Math.sin(a) * rad; }
+      else if (p === "f") { const rad = 2 + (k * 3.7) % (R2 - 7); dx = Math.cos(a) * rad; dy = Math.sin(a) * rad; }
+      else { const rad = 4 + (k * 5.1) % 12; dx = Math.cos(a) * rad; dy = Math.sin(a) * rad; rr = 1.7; }
+      s += `<circle cx="${(cx + dx).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="${rr}" fill="#8a5a2e"${p === "s" ? ' opacity="0.4"' : ""}/>`;
+    }
+    return s;
+  };
+  let s2 = `<text x="8" y="12" font-size="9.5" font-weight="700" fill="#4a5563">PD-1 combination mechanism — qualitative schematic of five-stain IHC on tumor sections (CT26 large tumors, 200–300 mm³)</text>`;
+  MARKS.forEach(([en, zh], ci) => {
+    const cx = X2 + ci * CW + CW / 2;
+    // 列头统一样式:CD3 独带下划线是无出处的视觉标记(机制核心是 CD8⁺/巨噬),诱导读者找不存在的语义
+    s2 += `<text x="${cx}" y="27" text-anchor="middle" font-size="8.5" font-weight="600" fill="#4a5563">${zh}</text>` +
+          `<text x="${cx}" y="38" text-anchor="middle" font-size="7.5" fill="#55606e">${en}</text>`;
+  });
+  GROUPS.forEach(([g1, g2], gi) => {
+    const ry = TOP2 + gi * RH, cy = ry + RH / 2;
+    s2 += `<text x="8" y="${cy - 2}" font-size="8.5" font-weight="600" fill="#4a5563">${g1}</text>` +
+          `<text x="8" y="${cy + 10}" font-size="7.5" fill="#55606e">${g2}</text>`;
+    MARKS.forEach((_, ci) => {
+      const cx = X2 + ci * CW + CW / 2, [inten, p] = IHC[gi][ci];
+      const wash = p === "f" ? "#e7cfae" : "#efe9f4", edge = p === "f" ? "#c9a97e" : "#d8d2e2";
+      s2 += `<g><title>${GROUPS[gi][0]} · ${MARKS[ci][1]}：${IHC_TXT[gi][ci]}</title>` +
+            `<circle cx="${cx}" cy="${cy}" r="${R2}" fill="${wash}" stroke="${edge}" stroke-width="1"/>` +
+            dots(cx, cy, inten, p) + `</g>`;
+    });
+  });
+  s2 += `<text x="${X2}" y="${H2 - 2}" font-size="7.5" fill="#55606e">dot count ∝ staining density (− background · + sparse · ++ aggregated · +++ heavily aggregated); position = spatial pattern (rim ring ⇄ core = infiltration depth). Hover for the per-cell reading.</text>`;
+  host.innerHTML = `
+    <svg width="${W1}" height="${H1}" viewBox="0 0 ${W1} ${H1}" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:10px">${s1}</svg>
+    <svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:10px;margin-top:8px">${s2}</svg>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <div style="flex:1;min-width:240px;border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.78rem;line-height:1.6">
+        <b>Individualized treatment (pets, 76 enrolled / 49 evaluable)</b><br>ORR 63.3% · CR 24.5% (12/49) · PR 38.8% (19/49) · longest follow-up CR &gt;4 years
+        <div style="color:var(--text-2)">soft-tissue sarcoma 77% · melanoma 66.7% · breast cancer 71.4% · mast cell tumor 60%</div>
+      </div>
+      <div style="flex:1;min-width:240px;border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.78rem;line-height:1.6">
+        <b>Individualized treatment (humans, 3 intratumoral cases)</b><br>stage IVb cervical cancer pain relief · alveolar soft-part sarcoma stage IV SD · synovial sarcoma stage IV PR (abundant replicating bacteria found in the tumor lysate)
+        <div style="color:var(--text-2)">all with 1–4 h transient fever</div>
+      </div>
+    </div>
+    <div class="note"><b>Reading</b>: TGI was positive in both rounds across all six models (51.6–100.7%); LL2 lung cancer was the weakest (51.6/72.0%, reported as measured);
+      Pan02 experiment ② &gt;100% = the tumor shrank below its pre-dosing size. PD-1 combination (large CT26 tumors; the IV and intratumoral versions agree): bacterial distribution unaffected,
+      <b>CD8⁺ T cells and macrophages aggregate deep in the tumor core; the primed-PD-1-then-combine group aggregates the most</b> (report conclusion: priming enhances immune-cell localization and killing).</div>
+    <div class="note"><b>Honest boundary</b>: TGI values are bar-chart readings from preclinical reports; the two columns = two independent rounds (the original report gives no dose grouping — defer to the report text);
+      the PD-1 arm has no quantitative endpoint in the original report; the matrix is a <b>qualitative IHC schematic</b> (dot count ∝ staining density, position = rim/core, not measured values);
+      individualized treatment (IIT) = investigator-initiated trials, case-by-case/single-arm, uncontrolled — evidence level below randomized controlled trials. Hover any bar/cell for itemized values.</div>`;
+}
 /* ── boot ─────────────────────────────────────────────────── */
 function fillMedia(sel, def) {
   sel.innerHTML = MEDIA.map(([k, zh]) => `<option value="${k}">${zh}</option>`).join("");
@@ -953,21 +1277,20 @@ async function boot() {
   // W4
   $("regBtn").onclick = runRegulator;
   $("salcomBtn").onclick = runSalcomGene;
-  const _tumoLive = !!document.getElementById("tumorPanel");   // S2 flag-off: 面板 DOM 缺席 = 下方 tumor 接线逐项跳过(本地态恒真,零变化)
-  if (_tumoLive) $("tumorBtn").onclick = runTumor;
-  if (_tumoLive) $("spatBtn").onclick = runSpatial;
-  if (_tumoLive) $("landBtn").onclick = async () => { const el = $("landWrap");
+  $("tumorBtn").onclick = runTumor;
+  $("spatBtn").onclick = runSpatial;
+  $("landBtn").onclick = async () => { const el = $("landWrap");
     const show = el.style.display === "none"; el.style.display = show ? "" : "none"; if (show) runLandscape(); };
-  if (_tumoLive) document.querySelectorAll(".cp-landchip").forEach((c) => c.onclick = () => {
+  document.querySelectorAll(".cp-landchip").forEach((c) => c.onclick = () => {
     _landScen = c.dataset.s; document.querySelectorAll(".cp-landchip").forEach((x) => x.classList.toggle("on", x === c));
     if ($("landWrap").style.display !== "none") runLandscape(); });
-  if (_tumoLive) document.querySelectorAll(".cp-ass1chip").forEach((c) => c.onclick = () => {
+  document.querySelectorAll(".cp-ass1chip").forEach((c) => c.onclick = () => {
     _tumorArgdep = +c.dataset.a; document.querySelectorAll(".cp-ass1chip").forEach((x) => x.classList.toggle("on", x === c));
     runTumor(); });
-  if (_tumoLive) $("spatSrc").onchange = runSpatial;
-  if (_tumoLive) document.querySelectorAll(".cp-vesselchip").forEach((c) => c.onclick = () => runVessel(c.dataset.v));
+  $("spatSrc").onchange = runSpatial;
+  document.querySelectorAll(".cp-vesselchip").forEach((c) => c.onclick = () => runVessel(c.dataset.v));
   let _vRenderQueued = false;                                          // 全分辨率 67.5k px/次,拖动用 rAF 合帧
-  if (_tumoLive) ["cp-o2k", "cp-fnrthr"].forEach((id) => {                            // FNR 门叠加纯前端: 只重渲染,零请求
+  ["cp-o2k", "cp-fnrthr"].forEach((id) => {                            // FNR 门叠加纯前端: 只重渲染,零请求
     const el = $(id);
     el.addEventListener("input", () => { $(id + "-v").textContent = Number(el.value).toFixed(2);
       if (_VESSEL[_vesselWhich] && !_vRenderQueued) { _vRenderQueued = true;
@@ -975,7 +1298,7 @@ async function boot() {
     });
   });
   // 机制链导航: 点击滚动到对应子块 + 短暂高亮
-  if (_tumoLive) document.querySelectorAll("#tumorChain .cp-chip").forEach((c) => c.onclick = () => {
+  document.querySelectorAll("#tumorChain .cp-chip").forEach((c) => c.onclick = () => {
     const el = $(c.dataset.goto); el.scrollIntoView({ behavior: "smooth", block: "center" });
     el.style.transition = "box-shadow .3s"; el.style.boxShadow = "0 0 0 3px rgba(58,124,165,.35)";
     setTimeout(() => el.style.boxShadow = "none", 1200); });
@@ -984,7 +1307,7 @@ async function boot() {
   $("prioBtn").onclick = runPrio;
   $("tnBtn").onclick = runTnseq;
   // 滑块数值即时回显（肿瘤四滑块 + 空间两滑块）
-  if (_tumoLive) [["cp-dose", 3], ["cp-kill", 2], ["cp-tgrowth", 2], ["cp-quorum", 2], ["cp-chi", 2], ["cp-clear", 2]].forEach(([id, d]) => {
+  [["cp-dose", 3], ["cp-kill", 2], ["cp-tgrowth", 2], ["cp-quorum", 2], ["cp-chi", 2], ["cp-clear", 2]].forEach(([id, d]) => {
     const el = $(id);
     el.addEventListener("input", () => $(id + "-v").textContent = Number(el.value).toFixed(d));
   });
@@ -996,14 +1319,19 @@ async function boot() {
   } catch (e) { /* ignore */ }
   loadGrowthStrip(); loadGenes(); loadEsmStats();
   loadRegTfs(); loadSalcomChips();
-  // S2 flag-off: tumor 模式整块剥离——O₂ 门控/靶向性/药效三渲染器随面板移除(见上方块剥离)
+  initYb1Gate(); renderBiodist(); renderTgi();   // W7: YB1 O₂ 门控演示 + 靶向性验证图;W9: TGI/PD-1 药效验证图（静态前端件,零请求）
   // P4a 快照模式 UI(规划 §3.3 L3): 横幅 + 实时专属控件禁用(带 title 提示;重探解锁 live 自动还原)。
-  // 只禁后端必答的运行钮——validate/drugtargets/prioritize/tnseq/条件批扫走无参 dump,快照可服务,不禁。
+  // 只禁后端必答的运行钮——validate/drugtargets/prioritize/tnseq/条件批扫走无参 dump,快照可服务,不禁;
+  // ③④ 的共培养/空间/热图运行钮与情景芯片 2026-12-01 起走定向 dump 同样可服务(maze 场与
+  // ASS1⁺ 无预计算 → vesselchip/ass1chip 仍禁,见 runVessel/runTumor 的诚实降级)。
   if (window.CMCORE && CMCORE.onBackendMode) {
     CMCORE.onBackendMode((m) => {
       if (window.CMCORE.snapshotUI) CMCORE.snapshotUI(m,
-        ["#simBtn", "#slBtn", "#condBtn", "#esmBtn", "#regBtn", "#salcomBtn"],
+        ["#simBtn", "#slBtn", "#condBtn", "#esmBtn", "#regBtn", "#salcomBtn",
+         ".cp-vesselchip", ".cp-ass1chip"],
         "sal.snapBanner");
+      // 快照判决晚于首进 tab(boot 深链 #tumor):落定后补一次自动渲染(dataset 守卫防重)
+      if (m === "snapshot" && SALPANEL._mode === "tumor") SALPANEL.ensureTumor();
     });
   }
 }
@@ -1018,6 +1346,12 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
     runTumor(); },
   ensureTumor: () => {                                                 // W6 肿瘤 tab 首次进入 → 自动取真实 O₂ 场(缓存后零成本)
     if (!_VESSEL[_vesselWhich]) runVessel();
+    // 快照态:③④ 的预计算结果(默认参数 dump)一并自动渲染——运行钮虽可点,首屏不依赖点按;
+    // dataset 守卫 = 重进 tab 不重取(与 _VESSEL 缓存同款)。live 态保持「点 ▶ 才算」(真求解贵)。
+    if (_snapOn()) {
+      if (!$("spatOut").dataset.done) { $("spatOut").dataset.done = "1"; runSpatial(); }
+      if (!$("tumorOut").dataset.done) { $("tumorOut").dataset.done = "1"; runTumor(); }
+    }
   },
   jumpPai: () => {                                                     // W7: 药物递送视图 → 基因组致病岛轨道
     if (window.SALPANEL && SALPANEL.switchMode) SALPANEL.switchMode("map");

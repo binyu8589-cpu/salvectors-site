@@ -15,7 +15,9 @@ window.CP = (function () {
 
   function spin(id, msg) { const e = el(id); if (e) e.innerHTML = '<div class="cp-spin">' + esc(msg || "计算中…") + "</div>"; }
   function errBox(id, e) { const x = el(id); if (x) x.innerHTML = '<div class="cp-err">出错：' + esc(_errMsg(e)) + "</div>"; }
-  function _errMsg(e) { return String(e).replace(/^snapshot_(mode|unavailable)｜/, ""); }   // P4a: 快照合成回包只留诚实中文句(token 留给机器)
+  // P4a: 快照合成回包只留诚实句(token 留给机器)。实际抛出是 String(err)="Error: snapshot_mode｜…"
+  // ——正则须吞掉 "Error: " 前缀;en 树分隔符是 ASCII "|"(_snapSynth 两套字面量),两者都收。
+  function _errMsg(e) { return String(e).replace(/^(?:Error:\s*)?snapshot_(mode|unavailable)[｜|]/, ""); }
 
   // ==================================================================
   // 细胞图：代谢拓扑数据（事实性基因/反应映射，移植自领域知识，非依赖 webapp）
@@ -123,9 +125,16 @@ window.CP = (function () {
     return !!(rid && s && s.has && s.has(rid));
   }
   function _refreshEssLabels() {  // 条件（碳源/O₂）变了 → 琥珀必需酶名按当前条件重刷（medium 切换不重建 DOM）
+    // KO 标记与 KO 集单源重刷:此前只有点击路径(toggleIC/toggleTile)给元素加 .ko,而每次重解/切
+    // 视图回来都会重建或复位 class(loadCircuit 的 sty 复位边、重建标签)——红边配黑标读作「未敲」。
+    // KO 集统一存 rid:data-rid 同名命中;标签文本/映射兜底基因级令牌。重刷后 KO 视觉恒与 KO 集一致。
+    document.querySelectorAll("#cp-cellmap [data-rid]").forEach(t => {
+      t.classList.toggle("ko", KO.has(t.getAttribute("data-rid") || ""));
+    });
     document.querySelectorAll("#cp-cellmap .glabel").forEach(t => {
-      if (t.classList.contains("ko")) return;
-      t.classList.toggle("ess", _isEss(t.textContent));
+      const g = t.textContent, rid = t.getAttribute("data-rid") || "";
+      if (KO.has(rid) || KO.has(g) || (_G2RID[g] && KO.has(_G2RID[g]))) { t.classList.add("ko"); return; }
+      t.classList.toggle("ess", _isEss(g));
     });
   }
   // 分区键/结构置信度 → 用户可见中文（wholecell_placement 的原始英文键不直出）。
@@ -155,6 +164,7 @@ window.CP = (function () {
   // _LENS 仍由 /api/wholecell/layout 加载，悬停酶名可看 ESM p / 蛋白组预算 / PPI 度。 ----
 
   const KO = new Set(); let lastAct = null; let mapInit = false; let curView = "ic";   // BASEG/BASE_IC/BASE_TILES 归各视图文件自管（onMedium 清）
+  let _hashFlushed = false;   // 视图首渲+首刷已发出(initMap 自渲 或 applyHashState 的 deferred 路径 flushed)——幂等早退的前置条件,见 applyHashState
   function _koNames() { return [...KO].map(t => t + (_RID2G[t] ? "(" + _RID2G[t] + ")" : "")).join("、"); }   // KO 存 rid → 摘要 rid 为主、酶名括注（无映射原样：探针/结构匣/基因级回退）
 
   // ---- 全局生理条件（批1）：O₂ × 交替电子受体 —— 所有细胞图视图共享（碳源在 #cp-medium）。
@@ -235,17 +245,35 @@ window.CP = (function () {
   function applyHashState(st) {
     const sel = el("cp-medium");
     const V = window.CPVIEWS && CPVIEWS[st.v];
+    // 幂等化（hashchange 监听可随时重入,2026-12 批）:与当前态全同 → 只做归一化回写,零请求零重绘。
+    // ★ 首载例外:_hashFlushed=false = 视图的首次 render+load 还没发生过(initMap 因 _bootPending 让位,
+    //   首渲+首刷押在本函数的 deferred 路径上)。此时「与当前态全同」不代表「已载入」——默认态深链
+    //   (#map?v=ic / #map?v=ic&med=M9_glucose&o2=air,即裸页落定后地址栏的那串)若在此早退,
+    //   setview/load 永不发生 → 空图+生长徽标停在占位。所以首载 flushed 前禁用幂等早退,函数尾
+    //   必走 setview(defer)+reloadView 把 deferred load 刷掉并置位;此后同态重入恢复零请求幂等。
+    //   (不能用页面回填的 _bootPending 当此闸:hashchange 恢复路径每次都会重置它,会把幂等早退
+    //   一并打死;_hashFlushed 是本文件自持的「首载已发」事实。)
+    const _med0 = sel ? sel.value : "";
+    const _o2 = st.o2 || COND.o2, _ea = _o2 === "anoxic" ? (st.ea || "") : "";
+    const _same = st.v === curView && (!st.med || st.med === _med0) && _o2 === COND.o2 && _ea === COND.ea
+      && st.ko.length === KO.size && st.ko.every(k => KO.has(k));
+    if (_same && _hashFlushed) { syncHash(); return; }
     setview(V ? st.v : "ic", true, true);        // 不清 KO、暂缓 load（KO 回填后统一刷）
+    let _medChanged = false;
     if (st.med && sel && sel.querySelector('option[value="' + st.med + '"]')) {
-      if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); }   // 复用既有 listener 联动
+      if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); _medChanged = true; }   // 复用既有 listener 联动(自带 reload+syncHash)
     }
     if (st.o2 || st.ea || st.med) {   // URL 带条件段 → 显式归位（缺 ea 段=关;缺 o2 段=保持联动结果）
       const o2 = st.o2 || COND.o2, ea = st.ea || "";
       if (o2 !== COND.o2 || ea !== COND.ea) setCond(o2, ea);
     }
-    st.ko.forEach(rid => { if (window.CPX.toggleIC) window.CPX.toggleIC(rid, { defer: true }); });
-    reloadView();
+    const _want = new Set(st.ko); let _koChanged = false;   // KO 集语义回填:重入时已激活的不翻回、缺的补上(盲 toggle 会把已有 KO 反向清掉)
+    [...KO].forEach(rid => { if (!_want.has(rid) && window.CPX.toggleIC) { window.CPX.toggleIC(rid, { defer: true }); _koChanged = true; } });
+    st.ko.forEach(rid => { if (!KO.has(rid) && window.CPX.toggleIC) { window.CPX.toggleIC(rid, { defer: true }); _koChanged = true; } });
+    if (!_medChanged) reloadView();   // 培养基/条件路径已在各自 listener 里刷过;KO 回填/换视图后这里统一刷通量(首载让位时也是本行把 deferred 的首次 load 真正发出去)
     syncHash();                                  // 归一化回写（非法段已在 parse 丢弃）
+    _hashFlushed = true;   // 首渲+首刷已发出——此后 hashchange 同态重入恢复幂等早退(上方 _same 短路生效)
+    // (不动 CPX._bootPending:EC initMap 在 lens await 之后才消费它,此处清掉会让挂起的 initMap 复苏后再多发一次 ic 求解——源注「不必清」)
   }
 
   // 代谢物节点的语义光晕（碳源/生物量前体/分泌产物），画在节点圆点之前（让圆点压在光晕上）
@@ -281,7 +309,8 @@ window.CP = (function () {
         else if (r > 1.06) { col = "#0d7a5f"; arrow = " ↑"; }
         else if (r < 0.94) { col = "#8a6d1a"; arrow = " ↓"; }
       }
-      const txt = cof ? (val >= 0.01 ? val.toFixed(4) : val.toExponential(1))
+      const txt = def.g ? (val >= 10 ? val.toFixed(1) : val.toFixed(2))   // 生长卡:所有视图统一 2 位小数(辅酶视图的 4 位格式只给通量 KPI,µ 不该跟着降档)
+                    : cof ? (val >= 0.01 ? val.toFixed(4) : val.toExponential(1))
                     : (val >= 10 ? val.toFixed(1) : val.toFixed(2));
       return '<div class="cp-kpi" title="' + esc(more) + '"><div class="cp-kpi-v" style="color:' + col + '">' + txt + '<span class="cp-kpi-u">' + arrow + '</span></div><div class="cp-kpi-l">' + esc(label) + '</div></div>';
     };
@@ -470,7 +499,7 @@ window.CP = (function () {
     await _loadLens();
     // 深链恢复路径（lab.html 已置 CPX._bootPending）已按 URL 选好视图并回填 KO——
     // 这里再 setview("ic") 会把它清掉/多发一次 ic 求解。标记只在本函数消费,不必清（mapInit 单次）。
-    if (!(window.CPX && CPX._bootPending)) setview("ic");
+    if (!(window.CPX && CPX._bootPending)) { setview("ic"); _hashFlushed = true; }   // 自渲路径即已 flush;恢复路径由 applyHashState 落终置位
   }
 
   function reloadView() {
@@ -508,13 +537,21 @@ window.CP = (function () {
   function setview(v, keepKO, deferLoad) {
     const prev = window.CPVIEWS && CPVIEWS[curView];
     curView = v;
-    if (!keepKO) { KO.clear(); lastAct = null; }   // keepKO=URL 恢复路径专用:KO 集随后逐个 toggleIC 回填,不能在这里清
+    // 视图切换只清「上一步动作」叙述;KO 集是用户态,随子图切换保留(与深链 #…&ko= 同语义,
+    // 各视图 load 每次按 KO 集重涂 .ko 样式)——清空只走 复原(reset)/showOnMap 跳转。
+    lastAct = null;
     if (prev && prev.stop) prev.stop();   // 离开原视图 → 停其动画循环（ic=粒子/鞭毛/离子场；render 时重启）
     hideTip();   // 整棵替换 SVG 不触发 mouseleave——旧 tooltip 会无限期停留（F2）
     document.querySelectorAll(".cp-viewchip").forEach(c => c.classList.toggle("on", c.dataset.v === v));
     // 视图专属模块显隐：鞭毛=解剖图（无代谢通量）→ 隐藏 条件 pills(O₂/EA/数值) 与 通量图例（对解剖图无意义）
     const isFlag = (v === "flag");
     [["cp-condrow"], ["cp-maplegend"]].forEach(([id]) => { const n = el(id); if (n) n.style.display = isFlag ? "none" : ""; });
+    if (isFlag) {   // 解剖视图不载代谢——前视图带来的生长徽标(KO 后缩小变色/致死红)是残留读数;
+                    // 复位为中性占位(切回代谢视图由 updateGrowth 立即覆写,无闪损)  [sal_core F1 同款]
+      const gl = el("cp-glab"), bl = el("cp-cellblob");
+      if (gl) { const L = (window.CMCORE && CMCORE.t) ? CMCORE.t("ec.growth.na") : ""; gl.textContent = (L && L.indexOf("ec.growth.") !== 0) ? L : "生长 —"; }
+      if (bl) { bl.setAttribute("fill", "#63c47f"); bl.setAttribute("transform", "translate(21 17) scale(1) translate(-21 -17)"); }
+    }
     // auditB-3: ic 专属图例行（Zn²⁺ 泵灰线/结构连接/空心圈字形/红点反向走括注）在 tiles 视图残留——
     // 呼吸链四色解码两视图共用,拆 lg-ic 行随视图显隐（flag 整条图例已隐,行级 none 与之正交）
     document.querySelectorAll("#cp-maplegend .lg-ic").forEach(n => { n.style.display = v === "ic" ? "" : "none"; });
@@ -537,6 +574,7 @@ window.CP = (function () {
   // 六个 tiles 视图(carb/energy/env/nuc/aa/vit)共用同一套交互 → 共用 tiles 键。
   function _applyHint(v) {
     const k = (v === "ic" || v === "flag") ? v : "tiles";
+    // (flag 档案卡走快照 dossier 整表 dump 后,曾有的快照 snapLead 变体已退役——lead 两态同文)
     const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
     const L = window.CMCORE && CMCORE.t("ec.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("ec.hint." + k + ".body");
     if (lead && L && L.indexOf("ec.hint.") !== 0) lead.textContent = L;
@@ -622,10 +660,26 @@ window.CP = (function () {
     h += '<div class="cp-muted">基因档案汇总各模块证据并综合判读；各子项标注各自证据等级与覆盖范围。</div></div>';
     return h;
   }
+  const _SNAP_DOSSIER_NOTE = '<div class="cp-muted">快照站仅含预计算基因的档案——该基因不在其中，全基因组档案需连接实时服务。</div>';
   async function gene() {
     const g = el("cp-gene").value.trim(); if (!g) return; spin("cp-geneout", "计算基因档案中（首次查询需加载模块，稍候）…");
-    try { const d = await api("/api/dossier?gene=" + encodeURIComponent(g)); if (!d.ok) { el("cp-geneout").innerHTML = '<div class="cp-err">没找到 ' + esc(g) + "</div>"; return; } el("cp-geneout").innerHTML = renderGene(d.data); }
-    catch (e) { errBox("cp-geneout", e); }
+    try {
+      // P4a 快照通道:档案走整表 dump(预计算基因集 = flag 视图 FDESC ∪ 表达芯片 GEX;live 态
+      // 漏斗整体忽略本描述符,行为不变;描述符按「根已配置」附带,pending 态由漏斗挂起等判决)。
+      // dump 形态 = {基因:卡},live = 单卡——按形态取卡,共用同一渲染器。
+      const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "dossier" } } : undefined;
+      const d = await api("/api/dossier?gene=" + encodeURIComponent(g), snap);
+      if (!d.ok) { el("cp-geneout").innerHTML = '<div class="cp-err">没找到 ' + esc(g) + "</div>"; return; }
+      const dd = d.data || {};
+      const card = dd.bnum ? dd : dd[g];
+      if (!card) { el("cp-geneout").innerHTML = _SNAP_DOSSIER_NOTE; return; }
+      el("cp-geneout").innerHTML = renderGene(card);
+    }
+    catch (e) {
+      // 快照态但地板未含 dossier(旧地板):同样给预计算集口径的诚实注记,不给带 token 的红错
+      if (/snapshot_(mode|unavailable)/.test(String(e))) { el("cp-geneout").innerHTML = _SNAP_DOSSIER_NOTE; return; }
+      errBox("cp-geneout", e);
+    }
   }
   // D2 跨 tab 动作：档案 → 扰动/细胞图（读 cp-gene 当前值，避免字符串插值传基因名）
   function _geneToSim() {
@@ -658,7 +712,24 @@ window.CP = (function () {
     try {
       const d = (await api("/api/sim?kos=" + encodeURIComponent(k) + "&medium=M9_glucose")).data;
       el("cp-simout").innerHTML = renderSim(d);
-    } catch (e) { errBox("cp-simout", e); }
+    } catch (e) {
+      // 快照态:单 token 的预计算敲除结果就在细胞图上——给一键跳转卡而非红错(内部 token 不进 UI)。
+      // 句式与 jumpBtn 同构(模板静段拆键,en 树按 zh_en_map 片段映射;词序经片段重组)。
+      if (/snapshot_(mode|unavailable)/.test(String(e))) {
+        const toks = k.split(/[\s,，、]+/).filter(Boolean);
+        if (toks.length === 1) {
+          const gid = toks[0].replace(/[^A-Za-z0-9_.:-]/g, "");   // onclick 内联:只放行标识符字符
+          el("cp-simout").innerHTML = gid
+            ? `<div class="cp-card"><div class="cp-muted">静态快照不含实时求解。单基因敲除的预计算结果在细胞图：</div>`
+              + `<div class="cp-chips" style="margin-top:8px"><button class="cp-chip" onclick="CP.showOnMap('${esc(gid)}')">查看 ${esc(toks[0])} 敲除后的细胞图 →</button></div></div>`
+            : `<div class="cp-card"><div class="cp-muted">静态快照不含实时求解——需连接实时服务。</div></div>`;
+        } else {
+          el("cp-simout").innerHTML = '<div class="cp-card"><div class="cp-muted">组合敲除与合成致死求解需连接实时服务。</div></div>';
+        }
+        return;
+      }
+      errBox("cp-simout", e);
+    }
   }
   function renderSl(d, a, b) {
     return '<div class="cp-card" style="margin-top:10px"><b>' + esc(a) + " × " + esc(b) + "</b>：单敲各 " + num(d.single_a_ratio) + " / " + num(d.single_b_ratio) + "，双敲 " + num(d.double_ratio) + ' → <b style="color:' + (d.synthetic_lethal ? "var(--error)" : "var(--text-secondary)") + '">' + esc(d.verdict) + "</b></div>";
@@ -737,7 +808,7 @@ window.CP = (function () {
     const bfin = d.frames[d.frames.length - 1].B;
     const ax = _axes(W, H, L, R, T, B, [{f:0,l:"0"},{f:.5,l:((N-1)/2).toFixed(0)},{f:1,l:String(N-1)}], [{f:0,l:"0"},{f:.5,l:"0.5"},{f:1,l:"1"}], "壳层（0＝边缘 → 坏死核）", "归一化值");
     const svg = '<svg width="' + W + '" height="' + H + '" style="max-width:100%;margin-top:8px;background:#fff;border:1px solid var(--border);border-radius:8px">' + ax + prof(sh.map(s => s.o2), null, "#3a7ca5", 2) + prof(sh.map(s => s.flow), 1, "#aeb9c4", 2) + prof(sh.map(s => s.fnr), 1, "#c0392b", 2.4) + prof(bfin, null, "#2a7f62", 3) + "</svg>";
-    return '<div style="font-size:.95rem"><b>核 : 边缘 定植选择性 = ' + num(d.core_rim_ratio) + " : 1</b>（工程菌株靶向 10³–10⁵ 量级）· <b style='color:var(--accent)'>" + Math.round(d.final_core_frac * 100) + "%</b> 的菌在缺氧核</div>" + svg + '<div class="cp-muted"><span style="color:#3a7ca5">━</span> O2　<span style="color:#aeb9c4">━</span> 血流　<span style="color:#c0392b">━</span> FNR/T3SS　<span style="color:#2a7f62">━</span> 菌分布（各归一化到自身最大值）</div><div class="cp-muted">' + esc(d.note) + "</div>";
+    return '<div style="font-size:.95rem"><b>核 : 边缘 定植选择性 = ' + num(d.core_rim_ratio) + " : 1</b>（真实 YB1 靶向 10³–10⁵ 量级）· <b style='color:var(--accent)'>" + Math.round(d.final_core_frac * 100) + "%</b> 的菌在缺氧核</div>" + svg + '<div class="cp-muted"><span style="color:#3a7ca5">━</span> O2　<span style="color:#aeb9c4">━</span> 血流　<span style="color:#c0392b">━</span> FNR/T3SS　<span style="color:#2a7f62">━</span> 菌分布（各归一化到自身最大值）</div><div class="cp-muted">' + esc(d.note) + "</div>";
   }
   async function spatial() { spin("cp-spatout", "空间定植模拟中（每壳 STM FBA + 反应-扩散-趋化）…"); try {
     const d = (await api("/api/spatial?chi=" + encodeURIComponent(el("cp-chi").value) + "&clear=" + encodeURIComponent(el("cp-clear").value))).data; el("cp-spatout").innerHTML = renderSpatial(d);

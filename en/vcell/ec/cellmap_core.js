@@ -278,7 +278,14 @@ window.CMCORE = (function () {
     "/sal/api/tnseq": "tnseq",
     "/sal/api/infection": "infection",
     "/sal/api/salcom": "salcom",
-    "/sal/api/genes": "genes"
+    "/sal/api/genes": "genes",
+    // 治疗载体四读端点:默认态落快照 dumps(与 build_public_snapshot SAL_DUMPS 同批)。
+    // 页面实际调用带 query(滑块参数)→ 快照态由调用方传 opts.snapshot={dump:名} 定向;
+    // 表键供无参直取与单一事实源对账。变体态(slider/which/chan)零预计算 → 合成快照缺。
+    "/sal/api/tumor": "tumor",
+    "/sal/api/tumor/landscape": "tumor_landscape",
+    "/sal/api/spatial": "spatial",
+    "/sal/api/realvessel": "realvessel"
   };
   function snapDumps() { return JSON.parse(JSON.stringify(_SNAP_DUMPS)); }
   // ── 快照模式 UI(P4a/规划 §3.3 L3): 横幅(页面 HTML 自带 zh 文案+data-i18n,默认 hidden)+

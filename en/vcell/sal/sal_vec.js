@@ -6,9 +6,18 @@
   "use strict";
   const { el, svgEl, esc, _mkDefs, tip, moveTip, hideTip, focusable, syncHash } = window.SCPX;
 
-  // 当前载药系统场景："pro" | "eu"（SVG chip 切换后整图重绘）;宿主机制带默认收起(披露不藏:标题条常显)
+  // 当前载药系统场景："pro" | "eu"（SVG chip / 仪表轨片切换后整图重绘）;宿主机制带默认收起(披露不藏:标题条常显)
   let _mode = "pro";
   let _hostOpen = false;
+
+  // F2 仪表轨镜像: rail 片与 SVG 片共用同一入口(pick 同步深链 car= 段;深链恢复路径走 setMode)
+  function pickMode(k) {
+    if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); syncHash(); }
+  }
+  function _syncRail() {
+    const vr = document.getElementById("cp-vecrail");
+    if (vr) { vr.hidden = false; vr.querySelectorAll("[data-car]").forEach((b) => b.classList.toggle("on", b.dataset.car === _mode)); }
+  }
 
   function render() {
     const svg = el("cp-cellmap"); svg.innerHTML = "";
@@ -20,6 +29,7 @@
     const D = svgEl("g", { id: "cp-spidecor" }); svg.appendChild(D);
     const ms = el("cp-mapstats"); if (ms) ms.innerHTML = "";
     const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">Therapeutic-vector principle schematic (six payload steps · Scheme A/B switching + the host-response mechanism band) · no metabolic flux · hover the magnitude badges for conventions</div>';
+    _syncRail();   // 每次重绘同步仪表轨片的高亮态(SVG 片与 rail 片永指同一方案)
 
     const sl = (x, y, txt, anc, col, sz) => {
       const t = svgEl("text", { x, y, "text-anchor": anc || "middle", fill: col || "#5a635c", "font-size": sz || 8 });
@@ -39,8 +49,8 @@
       g.appendChild(svgEl("rect", { x, y: 544, width: w2, height: 17, rx: 8.5, fill: on ? "#a35242" : "#eef4f8", stroke: on ? "#a35242" : "#b9c6cf", "stroke-width": 0.9 }));
       const t = svgEl("text", { x: x + w2 / 2, y: 556, "font-size": 8.2, "font-weight": 600, fill: on ? "#fff" : "#34433d", "text-anchor": "middle" });
       t.textContent = lab; g.appendChild(t);
-      const _run = () => { if (_mode !== key) { _mode = key; render(); syncHash(); } };
-      const _tipH = () => "<b>" + esc(lab) + "</b><br><span class='rx'>" + (key === "pro" ? "Engineered strain · scheme A (PRO)" : "Engineered strain · scheme B (EU)") + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
+      const _run = () => pickMode(key);
+      const _tipH = () => "<b>" + esc(lab) + "</b><br><span class='rx'>" + (key === "pro" ? "YB1-v3.0-PRO" : "YB1-v3.0-EU") + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
       g.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
       g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
       focusable(g, "payload-system scenario switch:" + lab, _run, _tipH);
@@ -118,14 +128,14 @@
 
     if (_mode === "pro") {
       /* —— PRO 原核（方案 A = LLO + DTA）· 重绘自 BP p27 —— */
-      sl(16, 534, "Engineered strain · scheme A six-step payload scenario (PRO: LLO membrane lysis + diphtheria toxin DTA · colon cancer/sarcoma/triple-negative breast cancer · preclinical stage)", "start", "#a35242", 10.5);
+      sl(16, 534, "YB1-v3.0-PRO six-step payload scenario (plan A: LLO membrane lysis + diphtheria toxin DTA · colon cancer/sarcoma/triple-negative breast cancer · preclinical stage)", "start", "#a35242", 10.5);
       box(16, 558, 128, 66, "#a35242", "#fdf5f2");
-      rod(38, 574, 0, 0.8); sl(56, 577, "Salmonella (engineered strain)", "start", "#4a5550", 7.5);
+      rod(38, 574, 0, 0.8); sl(56, 577, "Salmonella(YB1)", "start", "#4a5550", 7.5);
       llo(38, 594, 20); sl(56, 597, "LLO membrane-lysis protein", "start", "#4a5550", 7.5);
       dta(38, 612, -12, 0.9); sl(56, 615, "DTA drug protein", "start", "#4a5550", 7.5);
       cellFrame(); uptake();
       badge(440, 692, "② endocytosis → endocytic vesicle/SCV", "<b>② Endocytosis</b><br><span class='rx'>The SPI-1 needle injects SopE/SipA into the host cell → actin membrane ruffles → macropinocytic uptake</span><br><span style='color:#6b6b6b'>The FITC channel of the micrographs in the bottom band shows exactly this step's result (extracellular bacteria washed away; green dots = already invaded).</span>");
-      badge(232, 622, "① colonization of hypoxic regions (O₂<1%) · invasion → inducing uptake", "<b>① Hypoxic colonization (magnitude)</b><br><span class='rx'>Selectivity: 7 days after injection, tumor:organ ~10³–10⁴× (preclinical animal-study visual readings, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>Dose: human trials used IV infusion of (1–8)×10⁸ CFU/dose; preclinical animals 2.2×10⁸ CFU/kg as a single IV push.</span><br><span style='color:#6b6b6b'>The oxygen gate — growth under hypoxia (&lt;1% O₂) vs clearance at normal O₂ — is an FNR-type switch (literature mechanism).</span>");
+      badge(232, 622, "① colonization of hypoxic regions (O₂<1%) · invasion → inducing uptake", "<b>① Hypoxic colonization (magnitude)</b><br><span class='rx'>Selectivity: 7 days after injection, tumor:organ ~10³–10⁴× (visual readings of the targeting-validation chart, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>Dose: human trials used IV infusion of (1–8)×10⁸ CFU/dose; preclinical animals 2.2×10⁸ CFU/kg as a single IV push.</span><br><span style='color:#6b6b6b'>For the oxygen gate — growth under hypoxia (&lt;1% O₂) vs clearance at normal O₂ — see the ⓪ banner of the tumor-crosstalk tab.</span>");
       rod(545, 772, 30); dta(585, 812, 15, 0, "sp-drift"); dta(538, 818, -25, 0, "sp-drift");
       dta(625, 762, 20, 0, "sp-drift"); dta(652, 744, -15, 0, "sp-drift"); rod(648, 796, -20);
       badge(618, 714, "④ into the cytosol · releasing DTA in sync", "<b>④ Release into the cytosol</b><br><span class='rx'>The SCV membrane is lysed by LLO → the bacterium enters the cytosol and DTA is released in sync with bacterial lysis/secretion</span><br><span style='color:#6b6b6b'>DTA (diphtheria toxin A chain) cannot enter cells on its own — delivery by the bacterium is the key design of this plan.</span>");
@@ -147,16 +157,16 @@
       cycle(468);
     } else {
       /* —— EU 真核（方案 B = LLO + 质粒 + RNAP mRNA → 胞质表达 GSDMD-N 焦亡）· 重绘自 BP p24/p59 —— */
-      sl(16, 534, "Engineered strain · scheme B six-step payload scenario (EU: GSDMD-N terminus · pyroptosis · early development)", "start", "#a35242", 10.5);
+      sl(16, 534, "YB1-v3.0-EU six-step payload scenario (plan B: GSDMD-N terminus · pyroptosis · early development)", "start", "#a35242", 10.5);
       box(16, 548, 128, 84, "#a35242", "#fdf5f2");
-      rod(36, 562, 0, 0.7); sl(54, 565, "Salmonella (engineered strain)", "start", "#4a5550", 7.2);
+      rod(36, 562, 0, 0.7); sl(54, 565, "Salmonella(YB1)", "start", "#4a5550", 7.2);
       llo(36, 579, 20); sl(54, 582, "LLO membrane-lysis protein", "start", "#4a5550", 7.2);
       plasmid(36, 595, 4); sl(54, 598, "drug plasmid DNA", "start", "#4a5550", 7.2);
       mrna(36, 611); sl(54, 614, "RNAP helper mRNA", "start", "#4a5550", 7.2);
       gsdmd(36, 627); sl(54, 630, "GSDMD-N terminus", "start", "#4a5550", 7.2);
       cellFrame(); uptake();
       badge(440, 692, "② endocytosis → endocytic vesicle/SCV", "<b>② Endocytosis</b><br><span class='rx'>The SPI-1 needle injects SopE/SipA into the host cell → actin membrane ruffles → macropinocytic uptake</span><br><span style='color:#6b6b6b'>The FITC channel of the micrographs in the bottom band shows exactly this step's result (extracellular bacteria washed away; green dots = already invaded).</span>");
-      badge(232, 622, "① colonization of hypoxic regions (O₂<1%) · invasion → inducing uptake", "<b>① Hypoxic colonization (magnitude)</b><br><span class='rx'>Selectivity: 7 days after injection, tumor:organ ~10³–10⁴× (preclinical animal-study visual readings, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>Dose: human trials used IV infusion of (1–8)×10⁸ CFU/dose; preclinical animals 2.2×10⁸ CFU/kg as a single IV push.</span><br><span style='color:#6b6b6b'>The oxygen gate — growth under hypoxia (&lt;1% O₂) vs clearance at normal O₂ — is an FNR-type switch (literature mechanism).</span>");
+      badge(232, 622, "① colonization of hypoxic regions (O₂<1%) · invasion → inducing uptake", "<b>① Hypoxic colonization (magnitude)</b><br><span class='rx'>Selectivity: 7 days after injection, tumor:organ ~10³–10⁴× (visual readings of the targeting-validation chart, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>Dose: human trials used IV infusion of (1–8)×10⁸ CFU/dose; preclinical animals 2.2×10⁸ CFU/kg as a single IV push.</span><br><span style='color:#6b6b6b'>For the oxygen gate — growth under hypoxia (&lt;1% O₂) vs clearance at normal O₂ — see the ⓪ banner of the tumor-crosstalk tab.</span>");
       // ④ 入胞质:同步释放质粒 DNA + RNAP mRNA（W8: 释放组微漂移动画）
       plasmid(545, 772, 0, "sp-drift"); plasmid(566, 788, 0, "sp-drift"); plasmid(532, 792, 0, "sp-drift"); plasmid(556, 806, 0, "sp-drift");
       mrna(588, 762, "sp-drift"); mrna(604, 780, "sp-drift"); mrna(590, 800, "sp-drift");
@@ -198,10 +208,10 @@
       };
       sl(16, 924, "Magnitude:", "start", "#8a3a2e", 8);
       mag(52, 128, "dose (1–8)×10⁸ CFU/dose", "<b>Dose magnitude</b><br><span class='rx'>Human IV infusion plans: three tiers of (1–2)×10⁸ / (2–4)×10⁸ / (4–8)×10⁸ CFU/dose (intratumoral injection: (1–2)×10⁷–(1–2)×10⁸ CFU/ml/dose)</span><br><span style='color:#6b6b6b'>Preclinical animals: 2.2×10⁸ CFU/kg as a single intravenous injection.</span>");
-      mag(190, 140, "selectivity 10³–10⁴× (day 7)", "<b>Selectivity magnitude</b><br><span class='rx'>7 days after injection, tumor:organ ~10³–10⁴× (preclinical animal-study visual readings, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>Data convention: preclinical animal study, magnitude-level confidence only.</span>");
+      mag(190, 140, "selectivity 10³–10⁴× (day 7)", "<b>Selectivity magnitude</b><br><span class='rx'>7 days after injection, tumor:organ ~10³–10⁴× (visual readings of the targeting-validation chart, ± half an order of magnitude)</span><br><span style='color:#6b6b6b'>The full bar chart of the same data is on the tumor-crosstalk tab, “Targeting validation”.</span>");
       mag(340, 148, "intratumoral live bacteria ~10⁷ CFU/ml", "<b>Intratumoral live-bacteria magnitude</b><br><span class='rx'>~10⁷ CFU/ml of live bacteria recovered from the tumor-lysate secretions of human cases (counted on identification media)</span><br><span style='color:#6b6b6b'>That is the step-⑥ cyclic amplification phase; payload delivery is still ongoing.</span>");
     }
-    sl(16, 950, "Schematic scenario (not a flux map) · hypoxic colonization = oxygen-dependent targeting of the engineered strain · LLO/DTA/plasmid are engineering elements, outside STM_v1_0",
+    sl(16, 950, "schematic scenario (not a flux map) · hypoxic colonization = YB1's oxygen-dependent targeting (quantitative reasoning on the /sal/lab tumor-crosstalk tab) · LLO/DTA/plasmid are YB1 engineering elements, outside STM_v1_0",
       "start", "#5a635c", 8);
 
     // ============ 下带：宿主侧响应机制通路（默认收起;标题条常显=披露不藏）============
@@ -259,7 +269,7 @@
       // NLRC4 感应 T3SS 针蛋白 / Zhao 2016 NAIP 配体特异性)只留本注释,UI 只写公认机制。
       const fork = (cx) => E.appendChild(svgEl("path", { d: "M" + cx + " 996 L" + cx + " 988 M" + (cx - 6) + " 991 L" + cx + " 983 L" + (cx + 6) + " 991 M" + (cx - 9) + " 994 L" + (cx - 15) + " 987 M" + (cx + 9) + " 994 L" + (cx + 15) + " 987", stroke: "#5a92c0", "stroke-width": 1.3, fill: "none" }));   // 叉落位膜带(y982-990)内——原 y966-986 压机制带标题的教训
       fork(114); fork(174); fork(243);
-      hgene(88, 998, 52, "TLR4", false, "LPS (lipopolysaccharide) receptor — the classic recognition axis for bacterial outer-membrane LPS; converges into the pro-inflammatory program through the dual adaptors MYD88 (cytosolic branch) and TRIF (endosomal branch → IRF3/IFN)");
+      hgene(88, 998, 52, "TLR4", false, "LPS (lipopolysaccharide) receptor — the classic recognition axis for YB1's outer-membrane LPS; converges into the pro-inflammatory program through the dual adaptors MYD88 (cytosolic branch) and TRIF (endosomal branch → IRF3/IFN)");
       hgene(148, 998, 52, "TLR5", false, "flagellin (FliC) receptor — the motility element of Salmonella's peritrichous flagella is its ligand; converges into NF-κB via MYD88");
       hgene(208, 998, 70, "TLR2·bypass", true, "bypass recognition (main axis = TLR4/TLR5): bacterial lipoproteins → MYD88 → NF-κB, reinforcing the main-axis signal");
       arrow("M235 1098 C320 1068 304 1032 268 1020", "#5a92c0", "3 3");   // SCV 菌脂蛋白 → TLR2(曲线绕 MYD88 盒右侧:直走廊被 TLR2/MYD88 两盒夹死,采样距盒 ≥9px)
@@ -341,13 +351,14 @@
     focusable(pai, "jump to the genomic to-scale island tracks", _paiRun, _paiTip);
     D.appendChild(pai);
 
-    el("cp-minfo").innerHTML = "<b>Therapeutic vector — reusing the SPI injection apparatus for the invade-endocytose-lyse-release pipeline that delivers the payload</b>: <b>Scheme A</b> (PRO) the bacterium expresses LLO+DTA directly and locks up ribosomes; <b>Scheme B</b> (EU) delivers plasmid + RNAP mRNA and the tumor-cell cytosol makes GSDMD-N itself, pyroptosis. Dose / selectivity / intratumoral-burden magnitudes = hover conventions on the magnitude badges (preclinical readings, magnitude-level confidence only); the host (tumor-cell) response band is a literature-curated schematic (click the title bar to expand/collapse). The engineered payload and the host-side pathway proteins are outside the STM_v1_0 metabolic model; the genomic origin of the apparatus genes is on the «injection systems» view. Directional prediction, wet-lab validation needed.";
+    el("cp-minfo").innerHTML = "<b>Carrier YB1-v3.0 — delivers its payload through the SPI injection apparatus's «invasion–endocytosis–membrane lysis–intracellular release» pipeline</b>: <b>plan A</b> (PRO) has the bacterium express LLO+DTA directly and lock the ribosome; <b>plan B</b> (EU) delivers a plasmid + RNAP mRNA so the tumor cell's own cytosol produces GSDMD-N pyroptosis. Dose/selectivity/intratumoral live-bacteria magnitudes = the magnitude-badge hover readings (preclinical readings, magnitude-level confidence only); the host (tumor) cell response mechanism band is a literature-curated schematic (click the title bar to expand/collapse). The engineered payload and host-side pathway proteins are outside the STM_v1_0 metabolic model; for the genomic source of the apparatus genes see the «Injection apparatus» view. Directional prediction, wet validation needed.";
   }
 
   window.SCPVIEWS.vec = {
     render,
-    // 载药场景 pro|eu 进深链（可选段 car=）：getter 供核心 syncHash 编码,setter 供恢复路径回放
+    // 载药场景 pro|eu 进深链（可选段 car=）：getter 供核心 syncHash 编码,setter 供恢复路径回放,pick=仪表轨片入口(F2;与 SVG 片同语义,连深链一起回写)
     mode: () => _mode,
-    setMode: (k) => { if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); } }
+    setMode: (k) => { if ((k === "pro" || k === "eu") && _mode !== k) { _mode = k; render(); } },
+    pick: pickMode
   };   // 原理图：无 load/reload/stop
 })();

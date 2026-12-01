@@ -291,7 +291,7 @@
 </style>
 <!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
      必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
-<link rel="stylesheet" href="site_skin.css">
+<link rel="stylesheet" href="site_skin.css?v=c3496daf">
 </head>
 <body>
 
@@ -339,7 +339,7 @@
     <span class="vc-snaplead" data-i18n="ec.snapLead">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果</span>
     <details class="vc-snapmore">
       <summary data-i18n="ec.snapMore">详情</summary>
-      <span data-i18n="ec.snapBanner">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；组合敲除、合成致死、设计与自由问答需连接实时服务。</span>
+      <span data-i18n="ec.snapBanner">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果（点击图上酶名查看）；组合敲除、合成致死、扰动模拟求解、设计与自由问答需连接实时服务。</span>
     </details>
     <!-- komulti/unavail 两个 hidden span 仅作 i18n 表载体(zh 原文对账用):实际注记由 ic_map.js/tiles.js
          取 CMCORE.t("ec.snapKoMulti"/"ec.snapUnavail") 渲进 #cp-minfo,JS 从不解开这里的 hidden。 -->
@@ -358,7 +358,7 @@
         <div class="cp-toolbar">
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
-            <span id="cp-glab">生长 —</span>
+            <span id="cp-glab" data-i18n="ec.growth.na">生长 —</span>
             <span class="vc-refnote" data-i18n="ec.chip.ref">计算产物 · 研究参考</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">碳源</label>
@@ -392,7 +392,7 @@
         </details>
         <!-- flag/tiles 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
         <span data-i18n="ec.hint.flag.lead" hidden>点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。</span>
-        <span data-i18n="ec.hint.flag.body" hidden>本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源与氧条件为全局设置，切回代谢总览后生效。</span>
+        <span data-i18n="ec.hint.flag.body" hidden>本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源为全局设置，切回代谢总览后生效。</span>
         <span data-i18n="ec.hint.tiles.lead" hidden>点击酶名可敲除该步反应，查看通量重排与生长变化；悬停酶名可看反应方程与辅因子记账。</span>
         <span data-i18n="ec.hint.tiles.body" hidden>分层通路图：边色表示所属分区，线宽表示通量大小，反向箭头表示通量为负（反应按相反方向进行），角标为 ATP / NADH 等辅因子的逐反应记账；灰线表示当前条件下无通量。</span>
       </div>
@@ -512,7 +512,7 @@
          摘链接留文字(导出面无 docs 子树)。 -->
     <footer class="vc-essay">
       <b data-i18n="ec.methods">方法与数据来源</b> —
-      代谢层：基因组尺度代谢模型 iML1515（K-12 MG1655，1516 基因 / 2712 反应）；生长、基因敲除与必需性均为化学计量推断（aggregate-only，不含序列/位点级数据）。蛋白层：ESM-2 序列探针补足代谢模型覆盖之外基因的必需性预测（与 Keio 单基因删除集一致性约 95%）。本页全部数字为模型推断或文献转录，非直接实验测量，方向性解读需实验验证。完整方法、公式与数据管线见 技术文档。
+      代谢层：基因组尺度代谢模型 iML1515（K-12 MG1655，1516 基因 / 2712 反应）；生长、基因敲除与必需性均为化学计量推断（aggregate-only，不含序列/位点级数据）。蛋白层：ESM-2 序列探针补足代谢模型覆盖之外基因的必需性预测（与 Keio 单基因删除集一致性约 95%）。本页全部数字为模型推断或文献转录，非直接实验测量，方向性解读需实验验证。完整方法、公式与数据管线见完整部署附带的技术文档。
     </footer>
     <div id="vcSiteFooter">
 <footer><div class=wrap>
@@ -662,6 +662,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
   // en 树:i18nBoot 会把 .cp-hint 回写成 ic 文案——深链已先定视图,翻译后按当前视图重写一次
   if (window.CPX && CPX.applyHint) CPX.applyHint(CPX.curView());
+  // hashchange 监听（2026-12 批,与 /sal/lab 同批）:地址栏手改 hash / 前进后退 → 页面跟随。
+  // 页内切换走 syncHash 的 replaceState（不触发本事件,不会自激）;applyHashState 幂等,同态零请求。
+  window.addEventListener("hashchange", restoreHashMode);
   // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
   // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
   // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。
@@ -690,15 +693,15 @@ function toast(msg) {
 
 </script>
 <!-- 页面配置单点(基址/语言),必须最先加载;随后字符串表;均两树同文 —— tests/test_api_funnel.py 锁序 -->
-<script src="vcell_config.js"></script>
-<script src="i18n.js"></script>
-<script src="ec_gen_lethal.js"></script>
+<script src="vcell_config.js?v=c3496daf"></script>
+<script src="i18n.js?v=c3496daf"></script>
+<script src="ec_gen_lethal.js?v=c3496daf"></script>
 <!-- 公共工具单源(两树逐字节复制),必须先于 compute.js 求值(compute.js 顶部解构 window.CMCORE) -->
-<script src="cellmap_core.js"></script>
-<script src="compute.js"></script>
-<script src="ic_map.js"></script>
-<script src="flag_view.js"></script>
-<script src="tiles_data.js"></script>
-<script src="tiles.js"></script>
+<script src="cellmap_core.js?v=c3496daf"></script>
+<script src="compute.js?v=c3496daf"></script>
+<script src="ic_map.js?v=c3496daf"></script>
+<script src="flag_view.js?v=c3496daf"></script>
+<script src="tiles_data.js?v=c3496daf"></script>
+<script src="tiles.js?v=c3496daf"></script>
 </body>
 </html>

@@ -206,7 +206,7 @@
     const pai = svgEl("text", { x: 16, y: 544, fill: "#7a3b9c", "font-size": 9, "font-weight": 700, style: "cursor:pointer", "text-decoration": "underline" });
     pai.textContent = "本页入侵/破膜/转位装置的基因位于 SPI-1/SPI-2 致病岛——点此跳转基因组等比坐标轨道（自动翻到「基因组轨道」页）";
     const _paiRun = () => { if (window.SALPANEL && SALPANEL.jumpPai) SALPANEL.jumpPai(); };
-    const _paiTip = "<b>致病岛 = 本视图注射装置基因的基因组来源</b><br><span style='color:#6b6b6b'>跳到代谢总览右侧基因组坐标面板的「基因组轨道」页：SPI-1(62c)/SPI-2(30c) 等比轨道+表达态</span>";
+    const _paiTip = "<b>致病岛 = 本视图注射装置基因的基因组来源（YB1 载体复用同一套装置）</b><br><span style='color:#6b6b6b'>跳到代谢总览右侧基因组坐标面板的「基因组轨道」页：SPI-1(62c)/SPI-2(30c) 等比轨道+表达态</span>";
     pai.addEventListener("mouseenter", (ev) => tip(ev, _paiTip));
     pai.addEventListener("mousemove", moveTip); pai.addEventListener("mouseleave", hideTip);
     focusable(pai, "跳转基因组致病岛 to-scale 轨道", _paiRun, _paiTip);
@@ -216,9 +216,9 @@
     // 三通道语义: 白光=细胞形态 / FITC=EGFP 标记菌(绿=已侵入胞内,膜外菌被洗去) / MERGE=叠加。
     // 两张源图由 builder 从验证报告 PDF 裁出(gitignored,可再生;裁剪框已避开源页公司标识)。
     // display 宽高 = 裁剪纵横比 × 245(invasion_a 1943×882 / b 1629×943),改 CROPS 需同步这里。
-    // 图在/缺两态(2026-12-01):图**有意不随静态站发布**(保密约定,P0 决策 ⑥),缺图态必须诚实且干净——
-    // 每框先画中性占位(素底+一句说明),<image> 只有 onload 成功才显形并盖掉占位;图注/tooltip 仅在图在时挂。
-    // 不用 onerror 画占位:Chrome 裂图图标会撑满 preserveAspectRatio 框,比空白更糟。
+    // 图在/缺两态(2026-12-01 拍板:图**随站发布**——静态导出同载图文件):占位=加载中的降级态,
+    // <image> onload 成功才显形并盖掉占位(图注/tooltip 仅在图在时挂);真缺文件时占位换成
+    // 「显微图文件缺失」诚实句——不用 onerror 画占位:Chrome 裂图图标会撑满 preserveAspectRatio 框。
     sl(16, 584, "体外入侵验证 —— EGFP 标记菌侵入肿瘤细胞（7 种实体瘤细胞系 · 白光 / FITC / MERGE 三通道）", "start", "#a35242", 10.5);
     const INV_IMGS = [
       { href: "img/invasion_a.jpg", x: 16, y: 596, w: 540, h: 245, cap: "乳腺癌 · 结肠癌 · 神经母细胞瘤 · 黑色素瘤（4 系）" },
@@ -226,11 +226,11 @@
     ];
     INV_IMGS.forEach((m, _ii) => {
       const g = svgEl("g");
-      // 缺图态:素底占位 + 居中一句说明(两态都不显示浏览器裂图图标);id 按索引后缀化,避免同 id 重复
+      // 缺图/加载中态:素底占位 + 居中一句说明(两态都不显示浏览器裂图图标);id 按索引后缀化,避免同 id 重复
       const ph = svgEl("g", { id: "sp-inv-ph" + _ii });
       ph.appendChild(svgEl("rect", { x: m.x, y: m.y, width: m.w, height: m.h, rx: 4, fill: "#f6f4f1", stroke: "#d8d4cf", "stroke-width": 0.8 }));
       const pht = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h / 2 - 4, "font-size": 9, fill: "#8a8f8c", "text-anchor": "middle" });
-      pht.textContent = "荧光显微图未随静态快照发布"; ph.appendChild(pht);
+      pht.textContent = "荧光显微图加载中…"; ph.appendChild(pht);
       const phs = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h / 2 + 12, "font-size": 7.5, fill: "#a9aeab", "text-anchor": "middle" });
       phs.textContent = m.cap + " · 来源:载体平台验证报告"; ph.appendChild(phs);
       g.appendChild(ph);
@@ -239,20 +239,21 @@
       g.appendChild(img);
       const cap = svgEl("text", { x: m.x + m.w / 2, y: m.y + m.h + 13, "font-size": 8, fill: "#5a6b6b", "text-anchor": "middle", style: "display:none" });
       cap.textContent = m.cap; g.appendChild(cap);   // 图注只在图在时显示(占位框内已有系别)
-      const _invTip = "<b>体外入侵验证 · EGFP 三通道荧光显微实拍</b><br><span style='color:#6b6b6b'>白光=细胞形态 / FITC=绿色荧光标记菌（绿点=已侵入胞内,膜外菌已被洗去）/ MERGE=叠加。入侵机制 = 上半 SPI-1 针注入 SopE/SipA → 膜皱褶内吞。源图为载体平台验证实验的荧光显微实拍转录。</span>";
+      const _invTip = "<b>体外入侵验证 · EGFP 三通道荧光显微实拍</b><br><span style='color:#6b6b6b'>白光=细胞形态 / FITC=绿色荧光标记菌（绿点=已侵入胞内,膜外菌已被洗去）/ MERGE=叠加。入侵机制 = 上半 SPI-1 针注入 SopE/SipA → 膜皱褶内吞。源图为载体平台验证实验的荧光显微实拍。</span>";
       const _onImg = () => { img.style.display = ""; ph.style.display = "none"; cap.style.display = ""; g.style.cursor = "help";
         g.addEventListener("mouseenter", (ev) => tip(ev, _invTip)); g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip); };
       img.addEventListener("load", _onImg);
+      img.addEventListener("error", () => { pht.textContent = "显微图文件缺失"; });   // 真缺文件 → 占位换诚实句(不闪「加载中」)
       D.appendChild(g);
     });
-    // 兼容旧探针路径(导出器 JS_OVERRIDES 锚定此句与 invProbe.onerror;缺图时不再画红字——占位已在框内)
+    // 兼容旧探针路径(缺图时不再画红字——占位已在框内换诚实句;元素保留供导出手术锚定)
     const invMiss = svgEl("text", { x: 16, y: 727, "font-size": 9, fill: "#a35242", style: "display:none" });
-    invMiss.textContent = "显微图未随静态快照发布";
+    invMiss.textContent = "显微图文件缺失";
     D.appendChild(invMiss);
     const invProbe = new Image();
     invProbe.onerror = () => { invMiss.style.display = "none"; };
     invProbe.src = INV_IMGS[0].href;
-    sl(16, 870, "体外入侵验证 = 7 系 × 白光/FITC/MERGE 同视野对齐(显微图仅实时服务提供);另完成方案 A 体外杀伤实验（NC 对照 vs 方案 A,结晶紫）。",
+    sl(16, 870, "体外入侵验证 = 7 系 × 白光/FITC/MERGE 同视野对齐（荧光显微实拍）;另完成方案 A 体外杀伤实验（NC 对照 vs 方案 A,结晶紫）。",
       "start", "#5a635c", 8);
 
     // ============ 底部：治疗时程条(W13;log 时间轴,锚点=可核数字,表达态两相=文献态示意)============
@@ -288,7 +289,7 @@
         D.appendChild(g);
       };
       ev(2, "1–4h 一过性发热", "<b>注射后 1–4 小时</b><br><span class='rx'>人体试验记录:一过性发热(37.5–38.8°C),退烧药可恢复</span><br><span style='color:#6b6b6b'>最早的临床观察时点;菌体仍处于血流/脏器分布阶段。</span>", true);
-      ev(48, "D2 肿瘤快速富集", "<b>第 2 天</b><br><span class='rx'>肿瘤内快速富集开始;正常器官分布降至检测下限附近</span><br><span style='color:#6b6b6b'>器官分布时程为临床前动物实验读数(D2/D7/D14 × 7 器官)。</span>");
+      ev(48, "D2 肿瘤快速富集", "<b>第 2 天</b><br><span class='rx'>肿瘤内快速富集开始;正常器官分布降至检测下限附近</span><br><span style='color:#6b6b6b'>器官分布完整柱图见肿瘤互作 tab「靶向性验证」(D2/D7/D14 × 7 器官)。</span>");
       ev(168, "D7 选择性峰值", "<b>第 7 天</b><br><span class='rx'>肿瘤:器官 ~10³–10⁴×(±半数量级)——氧气门控选择性的定量体现</span>");
       ev(336, "D14 持续滞留", "<b>第 14 天</b><br><span class='rx'>肿瘤内持续滞留(~9×10⁵ copies/g 量级)</span><br><span style='color:#6b6b6b'>长时滞留 = 载药窗口;正常器官已清空,毒性窗口由氧气门控收窄。</span>");
     }

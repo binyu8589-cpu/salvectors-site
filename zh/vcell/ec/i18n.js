@@ -34,7 +34,7 @@ window.VC_I18N = {
   "ec.hint.ic.lead":  { zh: "点线上的酶名可敲除该步反应，查看通量重排与生长变化。", en: "Click an enzyme name on a line to knock out that reaction step and watch fluxes and growth re-rank." },
   "ec.hint.ic.body":  { zh: "线越粗通量越大；红色表示已敲除，灰色表示当前条件下无通量。代谢总览把细胞分层（胞外 / 外膜 / 周质 / 内膜 / 胞质 / 拟核），各通路以彩条模块表示，模块间走曲线，TCA 画成环，内膜嵌呼吸链与 ATP 合酶，右侧为离子泵。", en: "Thicker lines carry more flux; red indicates knocked out, grey indicates no flux under the current condition. The metabolic overview layers the cell (extracellular / outer membrane / periplasm / inner membrane / cytoplasm / nucleoid); pathways are shown as coloured modules linked by curves, the TCA cycle is drawn as a loop, the inner membrane carries the respiratory chain and ATP synthase, and ion pumps sit on the right." },
   "ec.hint.flag.lead": { zh: "点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。", en: "Click a gene name to open its protein-essentiality card (ESM probe)." },
-  "ec.hint.flag.body": { zh: "本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源与氧条件为全局设置，切回代谢总览后生效。", en: "This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source and oxygen controls above are global settings that take effect when you return to the metabolic overview." },
+  "ec.hint.flag.body": { zh: "本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源为全局设置，切回代谢总览后生效。", en: "This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source control above is a global setting that takes effect when you return to the metabolic overview." },
   "ec.hint.tiles.lead": { zh: "点击酶名可敲除该步反应，查看通量重排与生长变化；悬停酶名可看反应方程与辅因子记账。", en: "Click an enzyme name to knock out that reaction step and watch fluxes and growth re-rank; hover an enzyme for its reaction equation and cofactor bookkeeping." },
   "ec.hint.tiles.body": { zh: "分层通路图：边色表示所属分区，线宽表示通量大小，反向箭头表示通量为负（反应按相反方向进行），角标为 ATP / NADH 等辅因子的逐反应记账；灰线表示当前条件下无通量。", en: "Layered pathway map: edge colour indicates the zone, line width indicates flux magnitude, a reversed arrow indicates negative flux (the reaction runs in the opposite direction), corner badges are per-reaction bookkeeping of ATP / NADH and other cofactors; grey lines indicate no flux under the current condition." },
   /* ── 工具条动作键（S1/WP2 §4.4）：▶ 后缀剥离；reg 取 Regulation 而非 Cascade——
@@ -49,6 +49,7 @@ window.VC_I18N = {
   "ec.reset":       { zh: "复原", en: "Reset" },
   "ec.cond":        { zh: "条件", en: "Conditions" },
   "ec.condHint":    { zh: "无氧下可开交替电子受体", en: "Alternate electron acceptors under anoxia" },
+  "ec.growth.na":   { zh: "生长 —", en: "growth —" },
   "ec.fluxNums":    { zh: "数值", en: "Values" },
   "ec.legend.dash": { zh: "虚线表示反向流动（糖异生等）或已敲除", en: "Dashed lines indicate reverse flow (e.g. gluconeogenesis) or a knockout" },
   /* ── S1/WP4 读图指南折叠摘要(提示行 lead+details 拆分) ── */
@@ -58,7 +59,7 @@ window.VC_I18N = {
      完整句 ec.snapBanner 载体移进 details,zh/en 逐字不变。 ── */
   "ec.snapLead":    { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts" },
   "ec.snapMore":    { zh: "详情", en: "Details" },
-  "ec.snapBanner":  { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；组合敲除、合成致死、设计与自由问答需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; combined knockouts, synthetic lethality, design and free-form queries need the live service." },
+  "ec.snapBanner":  { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果（点击图上酶名查看）；组合敲除、合成致死、扰动模拟求解、设计与自由问答需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts (click an enzyme name on the map); combined knockouts, synthetic lethality, live perturbation solving, design and free-form queries need the live service." },
   "ec.snapKoMulti": { zh: "静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。", en: "The static snapshot only contains single-gene or single-reaction-step knockouts; combined knockouts need the live service. The map keeps showing wild-type fluxes." },
   "ec.snapUnavail": { zh: "快照未含该条件或敲除的预计算结果——切换上方条件可回到已预计算的状态。", en: "The snapshot does not include this condition or knockout; switch conditions above to return to a precomputed state." },
   /* ── S1/WP8 手机 1:1 平移提示(载体 = #cp-mapwrap 前的 .vc-panhint,≤700px 由皮肤显示) ── */
@@ -77,6 +78,9 @@ window.VC_I18N = {
   "sal.view.spi":   { zh: "注射装置（SPI-1/2）", en: "Injection systems (SPI-1/2)" },
   "sal.view.vec":   { zh: "治疗载体（载药机制）", en: "Therapeutic vector (payload)" },
   "sal.view.flag":  { zh: "鞭毛装置", en: "Flagellar apparatus" },
+  /* ── F2 仪表轨载药方案片(vec 视图专属,SVG 片的镜像——滚动后吸顶仪表轨仍可切换): ── */
+  "sal.vec.railA":  { zh: "方案 A", en: "Plan A" },
+  "sal.vec.railB":  { zh: "方案 B", en: "Plan B" },
   "sal.carbon":     { zh: "碳源", en: "Carbon source" },
   "sal.reset":      { zh: "复原", en: "Reset" },
   "sal.cond":       { zh: "条件", en: "Conditions" },
@@ -85,7 +89,7 @@ window.VC_I18N = {
      S1/D2: 首句(sal.snapLead)+details(summary sal.snapMore);快照芯片退役 ── */
   "sal.snapLead":   { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts" },
   "sal.snapMore":   { zh: "详情", en: "Details" },
-  "sal.snapBanner": { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；组合敲除、合成致死、设计与自由问答需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; combined knockouts, synthetic lethality, design and free-form queries need the live service." },
+  "sal.snapBanner": { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；敲除模拟、合成致死、逐条件检查、探针查询、调控与表达剖面等运行按钮（灰色虚线）需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; the run buttons — knockout simulation, synthetic lethality, per-condition checks, probe query, regulation and expression profiles (dashed grey) — need the live service." },
   "sal.snapKoMulti": { zh: "静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。", en: "The static snapshot only contains single-gene or single-reaction-step knockouts; combined knockouts need the live service. The map keeps showing wild-type fluxes." },
   /* ── S1/WP3 读图指南折叠摘要 + 方法与数据来源小节(SAL 页脚 essay 首词条) ── */
   "sal.guide":      { zh: "读图指南", en: "How to read this map" },
@@ -95,13 +99,14 @@ window.VC_I18N = {
   "sal.hint.ic.lead":  { zh: "点击线上的酶名可敲除该步反应，观察通量重排与生长变化。", en: "Click an enzyme name on a line to knock out that reaction step and watch fluxes re-route and growth change." },
   "sal.hint.ic.body":  { zh: "线越粗通量越大；红色表示已敲除，灰色表示当前条件下无通量（底部「胞内生存带」的带色细虚线表示通路在模型中、但当前培养基不供相应底物）。两层读图：彩色加粗边为沙门氏菌专属（肠道营养入口 · 无氧呼吸臂 Nar/Tor/Ttr/Frd/Dms · 胞内生存带）；细线为肠杆菌共有核心，沿用各通路色（与 E. coli 同构，只保留代表边，完整版见 E. coli 细胞图）。", en: "Thicker lines carry more flux; red indicates knocked out, grey indicates no flux under the current condition (the thin coloured dashes in the intracellular-survival band indicate pathways that are in the model but whose substrate the current medium does not supply). Two layers: coloured and bold edges are Salmonella-specific (gut nutrient entries · anaerobic respiration arms Nar/Tor/Ttr/Frd/Dms · intracellular-survival band); thin lines are the Enterobacteriaceae-shared core in the pathway colours used elsewhere (isomorphic to E. coli, representative edges only — the full version is on the E. coli cell map)." },
   "sal.hint.flag.lead": { zh: "点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。", en: "Click a gene name to open its protein-essentiality card (ESM probe)." },
-  "sal.hint.flag.body": { zh: "本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源与氧条件为全局设置，切回代谢总览后生效。", en: "This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source and oxygen controls above are global settings that take effect when you return to the metabolic overview." },
+  "sal.hint.flag.snapLead": { zh: "点击基因名查看基因档案（静态快照不含逐基因档案——需连接实时服务）。", en: "Click a gene name to open its dossier (the static snapshot contains no per-gene dossiers — they need the live service)." },
+  "sal.hint.flag.body": { zh: "本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源为全局设置，切回代谢总览后生效。", en: "This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source control above is a global setting that takes effect when you return to the metabolic overview." },
   "sal.hint.spi.lead":  { zh: "点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。", en: "Click a gene name to open its protein-essentiality card (ESM probe)." },
   "sal.hint.spi.body":  { zh: "本视图为 SPI-1 / SPI-2 三型分泌系统（T3SS）注射装置的解剖图（含调控级联），附体外入侵验证、治疗时程与感染菌载模型曲线；不显示代谢通量，毒力基因不在代谢模型中。图内「致病岛」链接跳转代谢总览的基因组坐标面板。", en: "This view is an anatomy of the SPI-1 / SPI-2 type-III secretion system (T3SS) injection apparatus (with the regulatory cascades), plus in-vitro invasion validation, the treatment time course and the infection burden model curve; it carries no metabolic flux, and virulence genes are not in the metabolic model. The 'pathogenicity island' link jumps to the genome-coordinate panel of the metabolic overview." },
-  "sal.hint.vec.lead":  { zh: "右上「方案 A / 方案 B」可切换载药系统；悬停量级徽标可查看剂量 / 选择性 / 瘤内活菌口径。", en: "The 'plan A / plan B' toggle at the upper right switches the delivery system; hover the magnitude badges for dose / selectivity / intratumoral-bacteria conventions." },
+  "sal.hint.vec.lead":  { zh: "图右上或仪表轨「方案 A / 方案 B」可切换载药系统；悬停量级徽标可查看剂量 / 选择性 / 瘤内活菌口径。", en: "The 'plan A / plan B' toggle at the upper right of the figure or in the meter rail above switches the delivery system; hover the magnitude badges for dose / selectivity / intratumoral-bacteria conventions." },
   "sal.hint.vec.body":  { zh: "本视图为治疗载体的载药原理示意：载药六步场景（方案 A/B）与宿主（肿瘤）细胞响应机制带（文献整理示意，默认收起，点击标题条展开）。工程载荷与宿主侧通路蛋白不在代谢模型中，机制带成员只提供悬停注记。", en: "This view is a schematic of the therapeutic vector's delivery principle: the six-step payload scenario (plan A / plan B) and the host (tumor) cell response band (literature-curated schematic, collapsed by default; click the title bar to expand). The engineered payload and host-side pathway proteins are not in the metabolic model; band members offer hover notes only." },
   /* ── S1/WP8 手机 1:1 平移提示(sal.snapUnavail 恒为末键——append_en_note_key 锚定) ── */
   "sal.panHint":    { zh: "左右滑动查看完整细胞图", en: "Swipe to pan the map" },
-  "sal.growth.na":  { zh: "生长 —", en: "Growth —" },
+  "sal.growth.na":  { zh: "生长 —", en: "growth —" },
   "sal.snapUnavail": { zh: "快照未含该条件或敲除的预计算结果——切换上方条件可回到已预计算的状态。", en: "The snapshot does not include this condition or knockout; switch conditions above to return to a precomputed state." }
 };

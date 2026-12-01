@@ -111,9 +111,17 @@
     return !!(rid && s && s.has && s.has(rid));
   }
   function _refreshEssLabels() {
+    // KO 标记与 KO 集单源重刷:此前只有点击路径(toggleIC)给元素加 .ko,而每次重解/切视图回来
+    // 都会重建或复位 class(loadCircuit 的 sty 复位边、重建标签)——红边配黑标读作「未敲」。
+    // KO 集存令牌(反应级 rid 或基因级回退):data-rid 同名命中 rid 令牌;标签文本命中基因令牌;
+    // _G2RID 兜底「结构令牌点击→映射 rid 入集」的标签。每次重刷后 KO 视觉恒与 KO 集一致。
+    document.querySelectorAll("#cp-cellmap [data-rid]").forEach(t => {
+      t.classList.toggle("ko", KO.has(t.getAttribute("data-rid") || ""));
+    });
     document.querySelectorAll("#cp-cellmap .glabel").forEach(t => {
-      if (t.classList.contains("ko")) return;
-      t.classList.toggle("ess", _isEss(t.textContent));
+      const g = t.textContent, rid = t.getAttribute("data-rid") || "";
+      if (KO.has(rid) || KO.has(g) || (_G2RID[g] && KO.has(_G2RID[g]))) { t.classList.add("ko"); return; }
+      t.classList.toggle("ess", _isEss(g));
     });
   }
 
@@ -168,6 +176,7 @@
   }
 
   const KO = new Set(); let lastAct = null; let mapInit = false; let curView = "ic";
+  let _hashFlushed = false;   // 视图首渲+首刷已发出(initMap 自渲 或 applyHashState 的 deferred 路径 flushed)——幂等早退的前置条件,见 applyHashState
   function _koNames() { return [...KO].map(t => t + (_RID2G[t] ? "(" + _RID2G[t] + ")" : "")).join("、"); }   // KO 存 rid → 摘要 rid 为主、酶名括注（无映射原样：探针/结构匣/基因级回退）
 
   // ---- 全局生理条件：O₂ × 交替电子受体（所有 sal 视图共享；碳源在 #cp-medium）----
@@ -261,19 +270,39 @@
     const sel = el("cp-medium");
     if (st.car && st.v === "spi") st.v = "vec";   // 旧深链迁移:载药场景已迁「治疗载体」视图(必须先迁再定视图,否则芯片/curView 留在 spi 而内容是 vec)
     const V = window.SCPVIEWS && SCPVIEWS[st.v];
+    // 幂等化（hashchange 监听可随时重入,2026-12 与 E. coli 同批）:与当前态全同 → 只做归一化回写,零请求零重绘。
+    // ★ 首载例外:_hashFlushed=false = 视图的首次 render+load 还没发生过(initMap 因 _bootPending 让位,
+    //   首渲+首刷押在本函数的 deferred 路径上)。此时「与当前态全同」不代表「已载入」——默认态深链
+    //   (#map?v=ic / #map?v=ic&med=M9_glucose&o2=air,即裸页落定后地址栏的那串)若在此早退,
+    //   setview/load 永不发生 → 空图+生长徽标停在占位。所以首载 flushed 前禁用幂等早退,函数尾
+    //   必走 setview(defer)+reloadView 把 deferred load 刷掉并置位;此后同态重入恢复零请求幂等。
+    //   (不能用页面回填的 _bootPending 当此闸:hashchange 恢复路径每次都会重置它,会把幂等早退
+    //   一并打死;_hashFlushed 是本文件自持的「首载已发」事实。)
+    const _med0 = sel ? sel.value : "";
+    const _scvNow = !!(sel && sel.value === "M9_SCV");
+    const _o2 = _scvNow ? "anoxic" : (st.o2 || COND.o2), _ea = _scvNow ? "" : (_o2 === "anoxic" ? (st.ea || "") : "");
+    const _carNow = (curView === "vec" && window.SCPVIEWS.vec && window.SCPVIEWS.vec.mode) ? window.SCPVIEWS.vec.mode() : "";
+    const _same = st.v === curView && (!st.med || st.med === _med0) && _o2 === COND.o2 && _ea === COND.ea
+      && (st.car || "") === _carNow && st.ko.length === KO.size && st.ko.every(k => KO.has(k));
+    if (_same && _hashFlushed) { syncHash(); return; }
     setview(V ? st.v : "ic", true, true);        // 不清 KO、暂缓 load（KO 回填后统一刷）
-    if (st.car && st.v === "vec" && window.SCPVIEWS && SCPVIEWS.vec && SCPVIEWS.vec.setMode) SCPVIEWS.vec.setMode(st.car);   // 仅恢复视图=vec 时回放(否则 curView=ic 却画 vec 图);载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
+    let _medChanged = false;
     if (st.med && sel && sel.querySelector('option[value="' + st.med + '"]')) {
-      if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); }   // 复用既有 listener 联动（SCV 自动无氧+清 ea 都在里面）
+      if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); _medChanged = true; }   // 复用既有 listener 联动（SCV 自动无氧+清 ea 都在里面;自带 reload+syncHash）
     }
+    if (st.car && st.v === "vec" && window.SCPVIEWS && SCPVIEWS.vec && SCPVIEWS.vec.setMode) SCPVIEWS.vec.setMode(st.car);   // 仅恢复视图=vec 时回放(否则 curView=ic 却画 vec 图);载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
     if (st.o2 || st.ea || st.med) {   // URL 带条件段 → 显式归位（缺 ea 段=关;缺 o2 段=保持联动结果）
       const scv = !!(sel && sel.value === "M9_SCV");   // SCV×ea 不变式: 手造/陈旧链接带 ea=no3 进 SCV 也抹掉(培养基自带 S₄O₆²⁻)
       const o2 = scv ? "anoxic" : (st.o2 || COND.o2), ea = scv ? "" : (st.ea || "");
       if (o2 !== COND.o2 || ea !== COND.ea) setCond(o2, ea);
     }
-    st.ko.forEach(rid => { if (window.SCPX.toggleIC) window.SCPX.toggleIC(rid, { defer: true }); });
-    reloadView();
+    const _want = new Set(st.ko); let _koChanged = false;   // KO 集语义回填:重入时已激活的不翻回、缺的补上(盲 toggle 会把已有 KO 反向清掉)
+    [...KO].forEach(rid => { if (!_want.has(rid) && window.SCPX.toggleIC) { window.SCPX.toggleIC(rid, { defer: true }); _koChanged = true; } });
+    st.ko.forEach(rid => { if (!KO.has(rid) && window.SCPX.toggleIC) { window.SCPX.toggleIC(rid, { defer: true }); _koChanged = true; } });
+    if (!_medChanged) reloadView();   // 培养基/条件路径已在各自 listener 里刷过;KO 回填/换视图后这里统一刷通量(首载让位时也是本行把 deferred 的首次 load 真正发出去)
     syncHash();                                  // 归一化回写（非法段已在 parse 丢弃）
+    if (window.SCPX) SCPX._bootPending = false;   // boot 让位一次性消费(hashchange 恢复路径不再误持让位标记)
+    _hashFlushed = true;   // 首渲+首刷已发出——此后 hashchange 同态重入恢复幂等早退(上方 _same 短路生效)
   }
 
   function nodeHalo(group, k, c, medium) {
@@ -440,7 +469,7 @@
     if (mapInit) return; mapInit = true;
     // 深链恢复路径（lab.html 已置 SCPX._bootPending）已按 URL 选好视图——这里再 setview("ic")
     // 会多发一次 ic 求解,回包晚于目标视图的 load 时跨视图竞写 DOM。标记只在此消费,不必清（mapInit 单次）。
-    if (!(window.SCPX && SCPX._bootPending)) setview("ic");
+    if (!(window.SCPX && SCPX._bootPending)) { setview("ic"); _hashFlushed = true; }   // 自渲路径即已 flush;恢复路径由 applyHashState 落终置位
     let _prevMedium = el("cp-medium").value;
     el("cp-medium").addEventListener("change", () => {
       const now = el("cp-medium").value;
@@ -503,7 +532,10 @@
   function setview(v, keepKO, deferLoad) {
     const prev = window.SCPVIEWS && SCPVIEWS[curView];
     curView = v;
-    if (!keepKO) { KO.clear(); lastAct = null; }   // keepKO=URL 恢复路径专用:KO 集随后逐个 toggleIC 回填,不能在这里清
+    // 视图切换只清「上一步动作」叙述;KO 集是用户态,随子图切换保留(与深链 #…&ko= 同语义)——
+    // 清空只走 复原(reset)。sal 的 KO 只落在 ic 视图(loadCircuit 每次按 KO 集重涂/重解),
+    // 切去解剖视图(spi/vec/flag)不丢态,切回 ic 即恢复。
+    lastAct = null;
     if (prev && prev.stop) prev.stop();
     hideTip();   // 整棵替换 SVG 不触发 mouseleave——旧 tooltip 会无限期停留（F2）
     document.querySelectorAll(".cp-viewchip").forEach(c => c.classList.toggle("on", c.dataset.v === v));
@@ -513,9 +545,11 @@
     if (isAnatomy) {   // F1: 解剖视图不载代谢——前视图(ic)带来的生长徽标(KO 后缩小变色/致死红)是残留读数;
                        // 复位为中性占位(切回 ic 由 updateGrowth 立即覆写,无闪损)
       const gl = el("cp-glab"), bl = el("cp-cellblob");
-      if (gl) { const L = (window.CMCORE && CMCORE.t) ? CMCORE.t("sal.growth.na") : ""; gl.textContent = (L && L.indexOf("sal.growth.") !== 0) ? L : "Growth —"; }
+      if (gl) { const L = (window.CMCORE && CMCORE.t) ? CMCORE.t("sal.growth.na") : ""; gl.textContent = (L && L.indexOf("sal.growth.") !== 0) ? L : "growth —"; }
       if (bl) { bl.setAttribute("fill", "#63c47f"); bl.setAttribute("transform", "translate(21 17) scale(1) translate(-21 -17)"); }
     }
+    // F2: 载药方案 A/B 片的仪表轨镜像只在 vec 视图在场(SVG 片滚到视口外后,吸顶仪表轨仍可切换)
+    const vr = el("cp-vecrail"); if (vr) vr.hidden = (v !== "vec");
     // 读图指南随视图重写（原为 ic 专属静态文案，切到解剖视图后教的是另一视图的操作）
     _applyHint(v);
     const svg = el("cp-cellmap");
@@ -533,8 +567,10 @@
   const _HINT_VIEW = { ic: "ic", flag: "flag", spi: "spi", vec: "vec" };
   function _applyHint(v) {
     const k = _HINT_VIEW[v] || "ic";
+    // 快照态给诚实引导(基因档案/ESM 卡是实时端点,快照刻意不含逐基因查询):lead 换 snapLead 变体(body 两态同文)
+    const snap = !!(k === "flag" && window.CMCORE && CMCORE.snapState && CMCORE.snapState() === "snapshot");
     const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
-    const L = window.CMCORE && CMCORE.t("sal.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
+    const L = window.CMCORE && CMCORE.t("sal.hint." + k + (snap ? ".snapLead" : ".lead")), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
     if (lead && L && L.indexOf("sal.hint.") !== 0) lead.textContent = L;
     if (body && Bd && Bd.indexOf("sal.hint.") !== 0) body.textContent = Bd;
     applyFooterScope();
@@ -543,8 +579,9 @@
   // switchMode 另行调用(模式切换不经 setview)。
   function applyFooterScope() {
     const mode = (window.SALPANEL && SALPANEL._mode) || "map";
-    // 作用域段只在对应视图/模式显示:肿瘤模式 → tumor;spi 视图 → spi;vec 视图 → 治疗载体段;ic 视图 → ic(基因组面板);flag 视图无专属段 → 全隐(通用层恒显)
-    const scope = mode === "tumor" ? "tumor" : (curView === "spi" ? "spi" : (curView === "vec" ? "vec" : (curView === "ic" ? "ic" : "")));
+    // 作用域段只在对应视图/模式显示:肿瘤模式 → tumor;计算面板(panels)模式无专属段 → 全隐只留通用层(F5:原 fall-through 会残留上个视图的段落);
+    // spi 视图 → spi;vec 视图 → 治疗载体段;ic 视图 → ic(基因组面板);flag 视图无专属段 → 全隐(通用层恒显)
+    const scope = mode === "tumor" ? "tumor" : (mode !== "map" ? "" : (curView === "spi" ? "spi" : (curView === "vec" ? "vec" : (curView === "ic" ? "ic" : ""))));
     document.querySelectorAll("[data-vc-scope]").forEach(n => { n.hidden = n.dataset.vcScope !== scope; });
   }
 
@@ -567,7 +604,17 @@
       const i = el("esmGene");
       if (i) i.value = g;
       const b = el("esmBtn");
-      if (b) b.click();
+      if (!b) return;
+      if (b.disabled) {   // 快照态:逐基因探针是实时端点,按钮被禁——死按钮+填好的输入框不给解释 = 「点了没反应」;
+                          // 把快照诚实句写进状态行(横幅同句,探针查询点名列在其中),live 解锁后此分支不再走
+        const s = el("esmStatus");
+        if (s && window.CMCORE && CMCORE.t) {
+          const L = CMCORE.t("sal.snapBanner");
+          if (L.indexOf("sal.snap") !== 0) s.textContent = L;
+        }
+        return;
+      }
+      b.click();
     }, 90);
   }
   function _flagGene(g) { jumpEsm(g); }   // sal_map 的鞭毛基座/级联沿用此名（E. coli 同名函数跳档案,/sal 跳 ESM）

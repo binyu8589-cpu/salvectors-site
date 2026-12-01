@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T06:57:51+00:00",
-  "git_rev": "f345c0069b86fa0db5712e083237a9d93227e3fa",
+  "generated_at": "2026-12-01T12:39:49+00:00",
+  "git_rev": "12956ff8960cda40486637ec36d650bce3aae2a8",
   "dest": "prod",
   "flavor": "prod",
   "langs": [
@@ -9,14 +9,14 @@
   ],
   "snapshot": "build/public_snapshot",
   "snapshot_manifest": {
-    "generated_at": "2026-12-01T06:57:48+00:00",
-    "git_rev": "f345c0069b86fa0db5712e083237a9d93227e3fa",
-    "files": 342
+    "generated_at": "2026-12-01T12:39:37+00:00",
+    "git_rev": "12956ff8960cda40486637ec36d650bce3aae2a8",
+    "files": 351
   },
   "gates": {
     "freshness": {
       "ok": true,
-      "detail": "manifest generated_at=2026-12-01T06:57:48+00:00 git_rev=f345c006"
+      "detail": "manifest generated_at=2026-12-01T12:39:37+00:00 git_rev=12956ff8"
     },
     "dumps_en": {
       "ok": true,
@@ -30,13 +30,21 @@
       "ok": true,
       "detail": "sessions/auth/query/status 零引用"
     },
-    "yb1_zero": {
+    "override_anchors": {
       "ok": true,
-      "detail": "管线代号/内部代号三模式全导出面零命中(公司自有公开文本两类豁免:官网镜像页+注入站点 chrome;报告自身不带门禁词)"
+      "detail": "全部 override 源侧锚串命中(单条≥1/多重等数/正则恰1)+键名随壳外链"
+    },
+    "internal_codes_zero": {
+      "ok": true,
+      "detail": "内部代号 SAL-00x/IND- 全导出面零命中(YB1=公司产品名随 2026-12-01 拍板恢复进站;公司自有公开文本两类豁免:官网镜像页+注入站点 chrome;报告自身不带门禁词)"
+    },
+    "product_present": {
+      "ok": true,
+      "detail": "sal tumor 恢复面在场(tab/面板/渲染器/invasion 显微图)"
     },
     "tumor_flag": {
       "ok": true,
-      "detail": "两壳模式枚举/深链白名单零 tumor 残留"
+      "detail": "ec 壳模式枚举零 tumor 残留;sal 壳 tumor 面在场(拍板正向)"
     },
     "cjk_en": {
       "ok": true,
@@ -65,20 +73,20 @@
   },
   "ok": true,
   "totals": {
-    "files": 418,
-    "bytes": 32623672,
-    "gzip_bytes": 3416114
+    "files": 443,
+    "bytes": 39495026,
+    "gzip_bytes": 7390524
   },
   "dirs": {
     "zh": {
-      "files": 27,
-      "bytes": 1132569,
-      "gzip_bytes": 402991
+      "files": 33,
+      "bytes": 2674673,
+      "gzip_bytes": 1843024
     },
     "en": {
-      "files": 27,
-      "bytes": 1178781,
-      "gzip_bytes": 417285
+      "files": 33,
+      "bytes": 2723292,
+      "gzip_bytes": 1858346
     },
     "(root)": {
       "files": 2,
@@ -86,9 +94,9 @@
       "gzip_bytes": 1300
     },
     "snap": {
-      "files": 353,
-      "bytes": 28974546,
-      "gzip_bytes": 1282136
+      "files": 366,
+      "bytes": 32759285,
+      "gzip_bytes": 2375452
     },
     "assets": {
       "files": 9,
@@ -112,9 +120,13 @@
         "esm_stats",
         "infection",
         "prioritize",
+        "realvessel",
         "regulator_tfs",
         "salcom",
-        "tnseq"
+        "spatial",
+        "tnseq",
+        "tumor",
+        "tumor_landscape"
       ]
     },
     "dead_excluded": [
@@ -130,9 +142,13 @@
       "snap/sal/api/esm_stats_en.json",
       "snap/sal/api/infection_en.json",
       "snap/sal/api/prioritize_en.json",
+      "snap/sal/api/realvessel_en.json",
       "snap/sal/api/regulator_tfs_en.json",
       "snap/sal/api/salcom_en.json",
-      "snap/sal/api/tnseq_en.json"
+      "snap/sal/api/spatial_en.json",
+      "snap/sal/api/tnseq_en.json",
+      "snap/sal/api/tumor_en.json",
+      "snap/sal/api/tumor_landscape_en.json"
     ],
     "stats": {
       "snap/ec/api/prioritize_en.json": {
@@ -204,6 +220,34 @@
         "translated_occurrences": 24,
         "residual_occurrences": 0,
         "residual_values": []
+      },
+      "snap/sal/api/tumor_en.json": {
+        "han_occurrences": 7,
+        "unique_values": 7,
+        "translated_occurrences": 7,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/tumor_landscape_en.json": {
+        "han_occurrences": 2,
+        "unique_values": 2,
+        "translated_occurrences": 2,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/spatial_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/realvessel_en.json": {
+        "han_occurrences": 2,
+        "unique_values": 2,
+        "translated_occurrences": 2,
+        "residual_occurrences": 0,
+        "residual_values": []
       }
     }
   },
@@ -211,5 +255,18 @@
     "visible": false,
     "residual_cjk": 0,
     "residual_dumps": 0
-  }
+  },
+  "media_shipped": {
+    "invasion": [
+      "invasion_a.jpg",
+      "invasion_b.jpg"
+    ],
+    "vesselimg": [
+      "vesselimg.png",
+      "vesselimg_maze.png",
+      "vesselimg_maze_mu.png",
+      "vesselimg_mu.png"
+    ]
+  },
+  "cache_bust": "c3496daf"
 }
