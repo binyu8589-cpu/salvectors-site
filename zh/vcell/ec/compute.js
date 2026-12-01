@@ -31,7 +31,7 @@ window.CP = (function () {
     "ACOTA","VALTA","KARA1","DHORTS",
     "OHPBAT","GLUR","HSDy"]);  // 批1 分层图新增 6 个 BiGG 反写：PGK/PGM(糖酵解书写反向) PGMT(糖原降解向) LDH_D/ACALD/ALCD2x(发酵步 BiGG 按氧化向书写)；均不在 ic 边数组中  // ic/分层图 按反应-ID（RPI=BiGG 反写 R5P→Ru5P；ACKr 画成溢流向 AcP→Ac 但 BiGG 正向=Ac→AcP，不翻则乙酸碳源下同化流被画成合成流）  // 批2 再+4：ACOTA(乙酰鸟氨酸转氨按分解向书写) VALTA/KARA1(缬氨酸装配按降解向) DHORTS(嘧啶环化按分解向)——葡萄糖 pFBA 下全为负通量  // 批3 +1：OHPBAT(serC 转氨按降解向书写·pFBA -3.9e-4)  // T1a +1：GLUR(murI 谷氨酸消旋·BiGG 写 glu_D⇌glu_L，图按 L→D 供肽聚糖合成向画·pFBA 负)  // T1b +1：HSDy(thrA/metL 脱氢域·BiGG 写 hom→aspsa，图按 ASA→高丝氨酸合成向画·pFBA -0.61)
   const DESC = {
-    pgi:["磷酸葡萄糖异构酶","G6P ⇌ F6P","糖酵解第2步；敲了碳可改走戊糖磷酸支路"], pfkA:["磷酸果糖激酶","F6P → FBP","糖酵解关键限速、不可逆承诺步"], fbaA:["果糖二磷酸醛缩酶","FBP → G3P + DHAP","把6碳糖劈成两个3碳"], tpiA:["丙糖磷酸异构酶","DHAP ⇌ G3P","让两个3碳都进下游产能"], gapA:["甘油醛3磷酸脱氢酶","G3P → 1,3-BPG","糖酵解产能/NADH关键步、几乎唯一"], pgk:["磷酸甘油酸激酶","1,3-BPG → 3PG","糖酵解产第一个 ATP"], eno:["烯醇化酶","2PG → PEP","糖酵解倒数第二步"], pykF:["丙酮酸激酶","PEP → 丙酮酸","产 ATP；有 pps 旁路可绕"], zwf:["葡萄糖6磷酸脱氢酶","G6P → 6PG","戊糖磷酸支路入口、产 NADPH"], "aceEF-lpd":["丙酮酸脱氢酶复合体","丙酮酸 → 乙酰CoA + CO₂","糖酵解通向 TCA 的门户（aceE-E1/aceF-E2/lpd-E3 三酶复合）"], gltA:["柠檬酸合酶","乙酰CoA + OAA → 柠檬酸","TCA 循环第一步"], acnAB:["乌头酸酶","柠檬酸 → 异柠檬酸","TCA；acnA/acnB 两同工酶互为备份"], icd:["异柠檬酸脱氢酶","异柠檬酸 → αKG","TCA、产 NADPH"], sucAB:["α酮戊二酸脱氢酶","αKG → 琥珀酰CoA","TCA 产能步"], fumA:["延胡索酸酶","延胡索酸 → 苹果酸","TCA"], mdh:["苹果酸脱氢酶","苹果酸 → OAA","TCA、再生草酰乙酸"], ppc:["磷酸烯醇丙酮酸羧化酶","PEP → OAA","回补反应、给 TCA 补中间体"], glmS:["谷氨酰胺-F6P 转氨酶","F6P → 氨基葡萄糖6P","把糖引向细胞壁 + LPS 的氨基糖前体"], murA:["UDP-GlcNAc 烯醇丙酮酸转移酶","→ 肽聚糖前体","细胞壁合成第1步（磷霉素 fosfomycin 靶点）"], murE:["UDP-MurNAc-三肽合成酶","肽聚糖肽链延伸","细胞壁合成"], lpxC:["脂质A 去乙酰酶","→ 脂质A","外膜 LPS 合成承诺步、抗菌药靶点"], kdsA:["KDO-8-磷酸合成酶","→ KDO","LPS 核心糖"], fabD:["丙二酰CoA-ACP 转酰酶","丙二酰CoA → 丙二酰ACP","脂肪酸合成，供膜磷脂"], fabB:["β-酮脂酰ACP 合成酶I","脂肪酸链延伸","膜脂肪酸合成"], prs:["PRPP 合成酶","核糖5P → PRPP","核苷酸合成总起点"], purF:["谷氨酰胺 PRPP 转氨酶","PRPP → 嘌呤前体","嘌呤合成承诺步"], pyrB:["天冬氨酸转氨甲酰酶","天冬氨酸 → 嘧啶前体","嘧啶合成承诺步"],
+    pgi:["磷酸葡萄糖异构酶","G6P ⇌ F6P","糖酵解第2步；敲除后碳流可改经戊糖磷酸通路"], pfkA:["磷酸果糖激酶","F6P → FBP","糖酵解关键限速、不可逆承诺步"], fbaA:["果糖二磷酸醛缩酶","FBP → G3P + DHAP","将六碳糖裂解为两个三碳糖"], tpiA:["丙糖磷酸异构酶","DHAP ⇌ G3P","让两个3碳都进下游产能"], gapA:["甘油醛3磷酸脱氢酶","G3P → 1,3-BPG","糖酵解产能/NADH关键步、几乎唯一"], pgk:["磷酸甘油酸激酶","1,3-BPG → 3PG","糖酵解产第一个 ATP"], eno:["烯醇化酶","2PG → PEP","糖酵解倒数第二步"], pykF:["丙酮酸激酶","PEP → 丙酮酸","产生 ATP；存在 pps 替代途径"], zwf:["葡萄糖6磷酸脱氢酶","G6P → 6PG","戊糖磷酸支路入口、产 NADPH"], "aceEF-lpd":["丙酮酸脱氢酶复合体","丙酮酸 → 乙酰CoA + CO₂","糖酵解通向 TCA 的门户（aceE-E1/aceF-E2/lpd-E3 三酶复合）"], gltA:["柠檬酸合酶","乙酰CoA + OAA → 柠檬酸","TCA 循环第一步"], acnAB:["乌头酸酶","柠檬酸 → 异柠檬酸","TCA；acnA/acnB 两同工酶互为备份"], icd:["异柠檬酸脱氢酶","异柠檬酸 → αKG","TCA、产 NADPH"], sucAB:["α酮戊二酸脱氢酶","αKG → 琥珀酰CoA","TCA 产能步"], fumA:["延胡索酸酶","延胡索酸 → 苹果酸","TCA"], mdh:["苹果酸脱氢酶","苹果酸 → OAA","TCA、再生草酰乙酸"], ppc:["磷酸烯醇丙酮酸羧化酶","PEP → OAA","回补反应、给 TCA 补中间体"], glmS:["谷氨酰胺-F6P 转氨酶","F6P → 氨基葡萄糖6P","把糖引向细胞壁 + LPS 的氨基糖前体"], murA:["UDP-GlcNAc 烯醇丙酮酸转移酶","→ 肽聚糖前体","细胞壁合成第1步（磷霉素 fosfomycin 靶点）"], murE:["UDP-MurNAc-三肽合成酶","肽聚糖肽链延伸","细胞壁合成"], lpxC:["脂质A 去乙酰酶","→ 脂质A","外膜 LPS 合成承诺步、抗菌药靶点"], kdsA:["KDO-8-磷酸合成酶","→ KDO","LPS 核心糖"], fabD:["丙二酰CoA-ACP 转酰酶","丙二酰CoA → 丙二酰ACP","脂肪酸合成，供膜磷脂"], fabB:["β-酮脂酰ACP 合成酶I","脂肪酸链延伸","膜脂肪酸合成"], prs:["PRPP 合成酶","核糖5P → PRPP","核苷酸合成总起点"], purF:["谷氨酰胺 PRPP 转氨酶","PRPP → 嘌呤前体","嘌呤合成承诺步"], pyrB:["天冬氨酸转氨甲酰酶","天冬氨酸 → 嘧啶前体","嘧啶合成承诺步"],
     edd:["6磷酸葡萄糖酸脱水酶","6PG → KDPG","ED 通路：替代糖降解入口（细菌特有）"], eda:["KDPG 醛缩酶","KDPG → G3P + 丙酮酸","ED 通路：直接产 3 碳 + 丙酮酸"],
     aceA:["异柠檬酸裂合酶","ICit → 乙醛酸 + 琥珀酸","乙醛酸支路：让菌在乙酸/脂肪酸上生长（绕过 TCA 脱羧）"], aceB:["苹果酸合酶","乙醛酸 + 乙酰CoA → 苹果酸","乙醛酸支路第二步、回补 TCA"],
     pta:["磷酸转乙酰酶","乙酰CoA ⇌ 乙酰磷酸","可逆：葡萄糖下随溢流向分泌乙酸；乙酸为碳源时反向（Ac→AcP→AcCoA）同化"], ackA:["乙酸激酶","乙酰磷酸 ⇌ 乙酸","可逆：正向（Ac→AcP）同化乙酸耗 ATP；溢流时反向 AcP→Ac 产 ATP"], ldhA:["乳酸脱氢酶","丙酮酸 + NADH → 乳酸","无氧发酵产乳酸、再生 NAD⁺"], pflB:["丙酮酸甲酸裂解酶","丙酮酸 → 甲酸 + 乙酰CoA","无氧下裂解丙酮酸（遇 O₂ 失活）"], adhE:["乙醛/乙醇脱氢酶","乙酰CoA → 乙醇","发酵产乙醇、再生 NAD⁺"],
@@ -66,7 +66,7 @@ window.CP = (function () {
   // KPI defs（批1 起每视图自带 6 项；本默认组=旧全局六项的基因名键版，供 env/nuc/aa 旧视图等无 defs 调用方）
   const DEFAULT_KPIS = [
     { l: "µ 生长", g: true, more: "比生长速率 1/h（pFBA 目标）" },
-    { l: "糖酵解 gapA", pick: ["gapA", "GAPD"], more: "gapA/GAPD 通量 = 下游糖碳总通量" },
+    { l: "糖酵解通量（gapA）", pick: ["gapA", "GAPD"], more: "gapA/GAPD 通量代表下游糖碳的总通量" },
     { l: "TCA gltA", pick: ["gltA", "CS"], more: "柠檬酸合酶 = TCA 入口通量" },
     { l: "ATP 合酶", pick: ["atpA", "ATPS4rpp"], more: "ATPS4rpp = 氧化磷酸化产 ATP" },
     { l: med => med === "M9_acetate" ? "乙酸同化" : "乙酸溢流", pick: ["ackA", "pta", "ACKr", "PTAr"],
@@ -143,7 +143,7 @@ window.CP = (function () {
               : ess ? '<span style="color:#d97706">必需（' + esc(_condName()) + '下敲除致死）</span>'
               : '非必需（' + esc(_condName()) + '下敲除可活）');
     if (L && L.ess != null) parts.push('ESM 序列 p=' + num(L.ess, 2));
-    if (L && L.fb != null && L.fb > 0.001) parts.push('💰 蛋白组预算 ' + (L.fb * 100).toFixed(1) + '%');
+    if (L && L.fb != null && L.fb > 0.001) parts.push('蛋白组预算 ' + (L.fb * 100).toFixed(1) + '%');
     if (L && L.deg != null) parts.push('PPI 度 ' + L.deg);
     if (L && L.fold) parts.push(_FOLD_ZH[L.fold] || esc(L.fold));   // 分隔符统一由 join 负责，段内不再自带「· 」前缀（旧版双分隔「· ·」）
     if (L && L.mw) parts.push(L.mw + ' kDa');
@@ -338,19 +338,22 @@ window.CP = (function () {
     const sc = (0.4 + 0.6 * Math.max(0, Math.min(1, r))).toFixed(2);
     blob.setAttribute("transform", "translate(21 17) scale(" + sc + ") translate(-21 -17)");
     blob.setAttribute("fill", d.dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-    el("cp-glab").textContent = d.dead ? "💀 致死" : "生长 " + num(d.growth) + "（" + pc + "% of WT）";
+    el("cp-glab").textContent = d.dead ? "致死" : "生长 " + num(d.growth) + "（野生型的 " + pc + "%）";
     const mi = el("cp-minfo");
     if (lastAct) {
       const d0 = DESC[lastAct.g] || (window.CPX && CPX.TDESC || {})[lastAct.g] || [lastAct.g, "", ""];   // TDESC=分层图视图的中文酶名表(tiles 注册)
       // KO 语义明示：rid 路径(图上点击)=敲反应步——同工酶/复合体一起失活；无 rid(基因令牌)=敲单个基因，同工酶可补偿
       const hit = lastAct.rid
-        ? "敲掉反应步 <b>" + esc(lastAct.rid) + "</b>（" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + "催化）"
-        : "敲掉基因 <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? "（" + esc(d0[0]) + "）" : "");
+        ? "敲除反应步 <b>" + esc(lastAct.rid) + "</b>（" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + "催化）"
+        : "敲除基因 <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? "（" + esc(d0[0]) + "）" : "");
       mi.innerHTML = lastAct.on
-        ? (hit + " → " + (d.dead ? '💀 <b style="color:var(--error)">致死</b>' : pc >= 97 ? "<b>生长几乎不变</b>（旁路/同工酶补偿）" : "生长掉到 <b>" + pc + "%</b>"))
+        ? (hit + " → " + (d.dead ?'<b style="color:var(--error)">致死</b>' : pc >= 97 ? "<b>生长几乎不变</b>（旁路/同工酶补偿）" : "生长掉到 <b>" + pc + "%</b>"))
         : ("恢复了 <b>" + esc(lastAct.rid || lastAct.g) + "</b>");
-      if (KO.size) mi.innerHTML += "　｜已敲反应(" + KO.size + ")：" + esc(_koNames());
+      if (KO.size) mi.innerHTML += "　｜已敲除反应(" + KO.size + ")：" + esc(_koNames());
+    } else if (KO.size) {   // auditB-2: 深链回填/换培养基后 lastAct=null 而 KO 非空——cp-minfo 不动则残留上一轮摘要;按当前 KO 集重拼(措辞=renderFluxStats 摘要头,替换表已有键)
+      mi.innerHTML = "扰动摘要 · 已敲除反应 " + esc(_koNames());
     }
+    // KO 空且无 lastAct → 不在此动 cp-minfo:ic 视图由 loadCircuit 成功尾部回写 IC_INTRO 介绍长文(ic_map.js)
   }
 
   function renderFluxStats(items, d, base, cof) {   // cof=true（批3 维生素视图）通量 1e-6~1e-4：跳过阈值/断线阈值/显示精度全部降一档
@@ -359,9 +362,9 @@ window.CP = (function () {
     const fx = v => cof ? Number(v.toPrecision(3)).toExponential(1) : num(v);   // cof: 2.4e-4 式科学计数
     const bg = (hasBase && base.growth) || 0;
     const pc = bg > 0 ? Math.round(Math.max(0, Math.min(1, d.growth / bg)) * 100) : null;
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">致死</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">致死</b>'
       : (pc == null ? '生长 ' + num(d.growth)
-        : (KO.size ? (pc >= 97 ? '<b>生长几乎不变</b>（旁路/同工酶补偿）' : '生长 ' + num(d.growth) + '（' + pc + '% of WT）')
+        : (KO.size ? (pc >= 97 ? '<b>生长几乎不变</b>（旁路/同工酶补偿）' : '生长 ' + num(d.growth) + '（野生型的 ' + pc + '%）')
                    : '生长 ' + num(d.growth) + '（WT 基线）'));
     let up = 0, dn = 0, broken = 0;
     // 同酶去重：一反应多条边（CS/PFL 两端各画一次）与一酶两 rid（glmU/purH/dxs）会在 top6 重复占位。
@@ -395,20 +398,20 @@ window.CP = (function () {
       const fluxTxt = (hasBase && KO.size) ? (fx(x.bf) + " → " + fx(x.kf)) : fx(x.kf);
       let t = "", col = "#9aa6a0";
       if (hasBase && KO.size) {
-        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ 断</b>'; col = "#c0392b"; }
+        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ 已中断</b>'; col = "#c0392b"; }
         else if (x.delta > dth) { t = ' <span style="color:#0d7a5f">↑</span>'; col = "#0d7a5f"; }
         else if (x.delta < -dth) { t = ' <span style="color:#8a6d1a">↓</span>'; col = "#8a6d1a"; }
       }
       const bar = (hasBase && KO.size)
-        ? '<div class="cp-fbar" title="灰=WT · 色=敲除后"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
+        ? '<div class="cp-fbar" title="灰色为野生型 · 彩色为敲除后"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
         : "";
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b>' + enz(x) + "　" + fluxTxt + t + bar + '</div>';
     }).join("");
-    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('扰动摘要 · 已敲反应 ' + esc(_koNames())) : 'WT 基线通量摘要') + ' <small>iML1515 实时 pFBA</small></div>';
+    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('扰动摘要 · 已敲除反应 ' + esc(_koNames())) : 'WT 基线通量摘要') + ' <small>iML1515 pFBA 重算</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:4px 0">' + verdict + '</div>';
-    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">通量重排：<b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' 断</b>　<small>下方条形：灰=WT ｜ 色=敲除后（绿↑ 琥珀↓ 红✕）</small></div>';
+    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">通量重排：<b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' 已中断</b>　<small>下方条形：灰色为野生型 ｜ 彩色为敲除后（绿=上调·琥珀=下调·红=中断）</small></div>';
     h += '<div class="k">' + (KO.size ? '重排 top' : '最活跃步骤') + '</div>' + (rows || '<div class="cp-muted">无明显通量。</div>');
-    h += '<div class="cp-muted">' + (KO.size ? '数字=绝对通量，箭头=相对 WT 变化。' : 'WT 稳态下各步通量（图上的粗细/颜色=流量大小与方向）。') + '</div></div>';
+    h += '<div class="cp-muted">' + (KO.size ? '数字为绝对通量，箭头为相对野生型的变化。' : 'WT 稳态下各步通量（图上的粗细/颜色=流量大小与方向）。') + '</div></div>';
     return h;
   }
 
@@ -442,7 +445,7 @@ window.CP = (function () {
     const tr = d.trajectory, W = 520, H = 116, pad = 12, gmax = d.wt || 1;
     const bx = p => pad + (p.gen / (tr.length - 1)) * (W - 2 * pad);
     const path = tr.map((p, i) => (i ? "L" : "M") + bx(p).toFixed(1) + " " + (H - pad - (p.growth / gmax) * (H - 2 * pad)).toFixed(1)).join(" ");
-    return "<b>适应性进化：敲掉 " + esc(g) + "</b> → 未进化 <b style='color:#c9a028'>" + num(d.unevolved_pct) + "%</b> WT → 进化后 <b style='color:#2a7f62'>" + num(d.evolved_pct) + "%</b> WT" +
+    return "<b>适应性进化：敲除 " + esc(g) + "</b> → 未进化 <b style='color:#c9a028'>" + num(d.unevolved_pct) + "%</b> WT → 进化后 <b style='color:#2a7f62'>" + num(d.evolved_pct) + "%</b> WT" +
       '<svg width="' + W + '" height="' + H + '" style="display:block;margin-top:6px;max-width:100%"><path d="' + path + '" fill="none" stroke="#2a7f62" stroke-width="2.4" class="cp-flow"/></svg>' +
       '<div class="cp-muted">' + esc(d.note || "") + "</div>";
   }
@@ -512,10 +515,14 @@ window.CP = (function () {
     // 视图专属模块显隐：鞭毛=解剖图（无代谢通量）→ 隐藏 条件 pills(O₂/EA/数值) 与 通量图例（对解剖图无意义）
     const isFlag = (v === "flag");
     [["cp-condrow"], ["cp-maplegend"]].forEach(([id]) => { const n = el(id); if (n) n.style.display = isFlag ? "none" : ""; });
+    // auditB-3: ic 专属图例行（Zn²⁺ 泵灰线/结构连接/空心圈字形/红点反向走括注）在 tiles 视图残留——
+    // 呼吸链四色解码两视图共用,拆 lg-ic 行随视图显隐（flag 整条图例已隐,行级 none 与之正交）
+    document.querySelectorAll("#cp-maplegend .lg-ic").forEach(n => { n.style.display = v === "ic" ? "" : "none"; });
     // 「数值」开关只作用于分层图 tiles——ic（默认首视图）下是死控件，与 flag 同款隐藏；
     // 切视图即复位开关状态，不复位 = 上一个分层图的开/关被静默带进下一个。
     const ft = el("cp-fluxtoggle"); if (ft) ft.style.display = (isFlag || v === "ic") ? "none" : "";
     if (window.CPX.resetFluxNums) window.CPX.resetFluxNums();
+    _applyHint(v);   // 读图指南随视图重写（原为 ic 专属静态文案，切到 flag/tiles 后教的是另一视图的操作）
     const svg = el("cp-cellmap");
     svg.style.aspectRatio = "";                        // 离开 ic 竖版时复位（ic 视图在 renderCircuit 里重设）
     svg.setAttribute("aria-label", "细胞代谢图 · 当前视图 " + v);   // 键盘/读图锚（不给 role=img——会吞掉子元素的可聚焦性）
@@ -525,10 +532,21 @@ window.CP = (function () {
     if (!deferLoad) syncHash();                // 视图进深链
   }
 
+  // 读图指南随视图切换(与沙门树 sal_core._applyHint 同构):文案单源 = i18n.js 的 ec.hint.{ic|flag|tiles}.{lead,body}
+  // (t() 取值,zh/en 同批);页面 .cp-hint 内 ic 两条为 data-i18n 载体,flag/tiles 的载体 hidden(对账门用)。
+  // 六个 tiles 视图(carb/energy/env/nuc/aa/vit)共用同一套交互 → 共用 tiles 键。
+  function _applyHint(v) {
+    const k = (v === "ic" || v === "flag") ? v : "tiles";
+    const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
+    const L = window.CMCORE && CMCORE.t("ec.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("ec.hint." + k + ".body");
+    if (lead && L && L.indexOf("ec.hint.") !== 0) lead.textContent = L;
+    if (body && Bd && Bd.indexOf("ec.hint.") !== 0) body.textContent = Bd;
+  }
+
   function _flagTipHtml(g) {   // html 构造与 ev 解耦：键盘 focus 的 tipRect 通道复用（批5c）
     const d = FDESC[g];
-    return d ? ("<b>" + esc(g) + "</b> · 鞭毛装置 · " + esc(d) + "<br><span style='color:#6b6b6b'>点 = 看档案 →</span>")
-             : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>点 = 看档案 →</span>");
+    return d ? ("<b>" + esc(g) + "</b> · 鞭毛装置 · " + esc(d) + "<br><span style='color:#6b6b6b'>点击查看基因档案 →</span>")
+             : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>点击查看基因档案 →</span>");
   }
   function flagTip(ev, g) { tip(ev, _flagTipHtml(g)); }
   function _flagGene(g) {  // 点鞭毛基因 → 跳档案
@@ -601,11 +619,11 @@ window.CP = (function () {
         + '<button class="cp-chip" onclick="CP._geneToSim()">扰动：模拟敲除 ' + esc(d.name) + '</button>'
         + '<button class="cp-chip" onclick="CP._geneToMap()">定位到细胞图</button></div>';
     }
-    h += '<div class="cp-muted">档案 = 编排全模块 + 跨模块综合；各子项保留各自 tier/coverage。</div></div>';
+    h += '<div class="cp-muted">基因档案汇总各模块证据并综合判读；各子项标注各自证据等级与覆盖范围。</div></div>';
     return h;
   }
   async function gene() {
-    const g = el("cp-gene").value.trim(); if (!g) return; spin("cp-geneout", "算档案中（首个基因要加载模块，稍等）…");
+    const g = el("cp-gene").value.trim(); if (!g) return; spin("cp-geneout", "计算基因档案中（首次查询需加载模块，稍候）…");
     try { const d = await api("/api/dossier?gene=" + encodeURIComponent(g)); if (!d.ok) { el("cp-geneout").innerHTML = '<div class="cp-err">没找到 ' + esc(g) + "</div>"; return; } el("cp-geneout").innerHTML = renderGene(d.data); }
     catch (e) { errBox("cp-geneout", e); }
   }
@@ -630,9 +648,9 @@ window.CP = (function () {
     let h = '<div class="cp-card"><div class="gh">扰动：敲 ' + esc(d.kos.join(", ")) + ' <small>' + esc(d.medium) + "</small></div>";
     h += '<div style="font-size:1rem;font-weight:600;margin:8px 0 2px">' + esc(d.verdict) + "</div>" + bar(d.wt_growth, d.perturbed_growth);
     if (d.flux_rerouting && d.flux_rerouting.length) { h += '<div class="k">细胞怎么重排代谢来补偿</div>' + d.flux_rerouting.map(x => '<div class="v" style="font-size:.9rem">▸ <b>' + esc(x.genes) + "</b> 通量 " + num(x.wt_flux) + " → " + num(x.new_flux) + "（Δ" + (x.delta > 0 ? "+" : "") + num(x.delta) + "）</div>").join(""); }
-    else h += '<div class="cp-muted">无明显通量重排（该基因不载流、或旁路已在跑）。基因敲除：同工酶/旁路可补偿（例 asnA 被 asnB 顶替；反应级 KO 见细胞图）。</div>';
+    else h += '<div class="cp-muted">无明显通量重排（该基因不载流、或替代途径已在承载通量）。基因敲除：同工酶/旁路可补偿（例 asnA 由同工酶 asnB 替代；反应级 KO 见细胞图）。</div>';
     if (d.unresolved && d.unresolved.length) h += '<div class="cp-muted">没认出：' + esc(d.unresolved.join(", ")) + "（可能非代谢基因）</div>";
-    h += '<div class="cp-muted">↑ iML1515 实时重解线性规划算出来的——不是查表。</div></div>';
+    h += '<div class="cp-muted">↑ 由 iML1515 通量平衡分析（pFBA）计算，非数据库检索。</div></div>';
     return h;
   }
   async function sim() {
@@ -658,15 +676,15 @@ window.CP = (function () {
   // ==================================================================
   function renderAbx(d, name) {
     const dead = d.growth_ratio != null && d.growth_ratio < 0.05;
-    return '<div class="cp-card"><div style="font-size:1.02rem"><b>' + esc(name) + "</b> → 分子靶点 <b>" + esc((d.targets || []).join(" / ")) + '</div><div class="cp-muted">作用机制：' + esc(d.moa) + '</div><div style="font-size:1.2rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' + (dead ? "☠️ 细胞死亡" : "⚠️ " + esc(d.verdict)) + "　生长比 " + num(d.growth_ratio) + "</div>" + (d.flux_rerouting && d.flux_rerouting.length ? '<div class="cp-muted">垂死重排：' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + "</div>" : "") + "</div>";
+    return '<div class="cp-card"><div style="font-size:1.02rem"><b>' + esc(name) + "</b> → 分子靶点 <b>" + esc((d.targets || []).join(" / ")) + '</div><div class="cp-muted">作用机制：' + esc(d.moa) + '</div><div style="font-size:1.2rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' + (dead ? "细胞死亡（生长比 <5%）" : esc(d.verdict)) + "　生长比 " + num(d.growth_ratio) + "</div>" + (d.flux_rerouting && d.flux_rerouting.length ? '<div class="cp-muted">致死胁迫下的通量重排：' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + "</div>" : "") + "</div>";
   }
-  async function abx(name) { spin("cp-abxout", "下药中…敲掉靶点、重解代谢…"); try {
+  async function abx(name) { spin("cp-abxout", "给药模拟中…敲除分子靶点、重算通量…"); try {
     const d = (await api("/api/antibiotic?name=" + encodeURIComponent(name))).data;
     el("cp-abxout").innerHTML = renderAbx(d, name);
   } catch (e) { errBox("cp-abxout", e); } }
   function renderTargets(d) {
     let h = '<div class="cp-card">找到 <b>' + d.n_essential + '</b> 个必需基因（=候选抗菌靶点）· top：<table class="cp-ptab"><tr><th>基因</th><th>KO 生长</th><th>ESM 序列 p</th><th>已知药 / 新靶</th></tr>';
-    for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + num(x.ko_growth) + "</td><td>" + (x.esm_prob != null ? num(x.esm_prob) : "-") + "</td><td>" + (x.known_drug ? "💊 " + esc(x.known_drug) : '<span style="color:var(--warning)">新靶候选</span>') + "</td></tr>";
+    for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + num(x.ko_growth) + "</td><td>" + (x.esm_prob != null ? num(x.esm_prob) : "-") + "</td><td>" + (x.known_drug ? esc(x.known_drug) : '<span style="color:var(--warning)">新靶候选</span>') + "</td></tr>";
     h += '</table><div class="cp-muted">' + esc(d.note) + "</div></div>"; return h;
   }
   async function targets() { spin("cp-tgtout", "扫描全部必需基因（首次~60s）…"); try {
@@ -764,11 +782,11 @@ window.CP = (function () {
     const d = await api("/api/design?product=" + encodeURIComponent(pr)); if (!d.ok) { el("cp-designout").innerHTML = '<div class="cp-err">' + esc(pr) + " 不可产 / 无此交换反应</div>"; return; } el("cp-designout").innerHTML = renderDesign(d.data);
   } catch (e) { errBox("cp-designout", e); } }
   function renderPrioritize(d) {
-    let h = '<div class="cp-card"><b>' + d.n_scored + "</b> 代谢基因 · 跨模块分歧 <b>" + d.n_disagreement + "</b>（稳健 <b>" + d.n_robust + "</b>）· 最该先测：<table class='cp-ptab'><tr><th>基因</th><th>类别</th><th>GEM 贫/富</th><th>ESM p</th></tr>";
+    let h = '<div class="cp-card"><b>' + d.n_scored + "</b> 代谢基因 · 跨模块分歧 <b>" + d.n_disagreement + "</b>（稳健 <b>" + d.n_robust + "</b>）· 最该先测：<table class='cp-ptab'><tr><th>基因</th><th>类别</th><th title='GEM 最小培养基/丰富培养基单敲生长'>GEM 最小/丰富</th><th>ESM p</th></tr>";
     for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + (x.robust ? '<span style="color:var(--warning)">稳健分歧</span>' : esc(x.category)) + "</td><td>" + num(x.gem_min) + " / " + num(x.gem_rich) + "</td><td>" + num(x.esm_prob) + "</td></tr>";
     h += '</table><div class="cp-muted">' + esc(d.note) + "</div></div>"; return h;
   }
-  async function prioritize() { spin("cp-prioout", "排序中（GEM 贫/富 × ESM 序列，首次 ~30-60s）…"); try {
+  async function prioritize() { spin("cp-prioout", "排序中（GEM 最小/丰富培养基 × ESM 序列，首次 ~30-60s）…"); try {
     const d = (await api("/api/prioritize")).data; el("cp-prioout").innerHTML = renderPrioritize(d);
   } catch (e) { errBox("cp-prioout", e); } }
   function renderTransfer(d) {
@@ -837,7 +855,7 @@ window.CP = (function () {
   // 每条命令：n=最少词数(0/1/2) · tab=对应面板标签页(供"在面板打开"跳转) ·
   //          url(a)->endpoint · render(d,a)->HTML · label(a)->标题；
   //          run(a)=自定义执行(覆盖 url+render，如 /map 要取 base+KO 两次通量)
-  const TAB_LABEL = { map: "细胞图", sim: "扰动·文字", gene: "档案", drug: "药物靶点", design: "产物设计" };
+  const TAB_LABEL = { map: "细胞图", sim: "扰动模拟", gene: "档案", drug: "药物靶点", design: "产物设计" };
   // 跳转 chip：切到对应面板；tab=map 且给了 ko → 顺带在细胞图上敲掉该基因
   function jumpBtn(tab, ko) {
     const koAttr = (tab === "map" && ko) ? ` data-ko="${esc(ko)}"` : "";
@@ -850,7 +868,7 @@ window.CP = (function () {
     "/dossier":     { n: 1, tab: "gene",   url: a => "/api/dossier?gene=" + enc(a.raw), ok: true, render: d => renderGene(d, true), label: a => "基因档案 · " + a.raw },
     "/gene":        { alias: "/dossier" },
     "/design":      { n: 1, tab: "design", url: a => "/api/design?product=" + enc(resolveProd(a.raw)), ok: true, render: d => renderDesign(d), label: a => "过产设计 · " + a.raw },
-    "/abx":         { n: 1, tab: "drug",   url: a => "/api/antibiotic?name=" + enc(a.raw), render: (d, a) => renderAbx(d, a.raw), label: a => "下药 · " + a.raw },
+    "/abx":         { n: 1, tab: "drug",   url: a => "/api/antibiotic?name=" + enc(a.raw), render: (d, a) => renderAbx(d, a.raw), label: a => "给药 · " + a.raw },
     "/antibiotic":  { alias: "/abx" },
     "/drugtargets": { n: 0, tab: "drug",   url: () => "/api/drugtargets", render: d => renderTargets(d), label: () => "药物靶点扫描" },
     "/targets":     { alias: "/drugtargets" },
@@ -886,7 +904,7 @@ window.CP = (function () {
     try {
       if (def.run) return await def.run(a);                       // 自定义执行（/map）
       const r = await api(def.url(a));
-      if (r && r.ok === false) return { ok: false, error: r.error || "端点返回失败" };
+      if (r && r.ok === false) return { ok: false, error: r.error || "计算服务返回失败" };
       const d = r && r.data;
       if (!d) return { ok: false, error: (r && r.error) ? r.error : "无数据返回" };
       if (d.found === false) return { ok: false, error: d.note || ("无法解析：" + (a.raw || "")) };
@@ -949,9 +967,9 @@ window.CP = (function () {
     fetchMapGenes, updateGrowth, renderFluxStats, reset, reloadView, setview, animStop, animResume,
     COND, setCond, toggleO2, toggleEA, DEFAULT_KPIS,
     curView: () => curView, setLastAct: (g, on, rid) => { lastAct = { g, on, rid: rid || null }; },   // rid=反应级令牌（图上点击）；缺省=基因级（扰动面板/基因回退）
+    _lastAct: () => lastAct,   // 读端:ic_map loadCircuit 判「无敲除态」以回写介绍长文（同 sal_core 的同名出口）
     _mkDefs, FDESC, flagTip, _flagTipHtml, _flagGene, _orthoPath, _curveBus, _fanBow, _fanBowPt, _declashLabels, jumpBtn,
-    hashEncode, hashParse, syncHash, applyHashState
-  };
+    hashEncode, hashParse, syncHash, applyHashState, applyHint: _applyHint };
 
   return { activate, gene, sim, sl, design, prioritize, transfer, abx, targets, validate, tumor, spatial, vessel, dfba, evolve, reset, setview, animStop, animResume, toggleO2, toggleEA, resolveSlash, runSlash, toggle, showOnMap, _geneChip, _simChip, _prodChip, _abxChip, _geneToSim, _geneToMap, _flagGene, koList: () => [...KO].map(t => _RID2G[t] || t) };
 })();   // regulator/abxMap/toggleO2/toggleEA 由 ic_map.js 注册后补挂到 CP（实现随 ic 视图搬移）

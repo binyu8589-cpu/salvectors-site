@@ -66,7 +66,7 @@ async function loadGrowthStrip() {
       return `<span class="chip${v < 1e-6 ? " zero" : (k === "rich" ? " rich" : "")}" ${extra || ""}>${zh}<b>${fmt(v, 3)}</b></span>`;
     };
     const strip = MEDIA.map(([k, zh]) => chip(k, zh)).join("")
-      + chip("M9_lactose", "Lactose M9", 'title="The LT2 genome has no lac operon (the classic lactose non-fermenting phenotype) — the GEM has no corresponding reaction, so the LP 0 is a true absence"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
+      + chip("M9_lactose", "Lactose M9", 'title="LT2 has no lac operon (classic lactose non-fermenting phenotype) — no corresponding GEM reaction, zero flux = a true absence"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
     $("growthStrip").innerHTML = strip;
   } catch (e) {
     $("growthStrip").innerHTML = `<span class="chip">Failed to load growth profiles: ${esc(e.message)}</span>`;
@@ -147,7 +147,7 @@ async function runValidate() {
         <div class="stat"><b>${d.n_model_genes}</b><span>Genes in the full GEM scan</span></div>
       </div>
       <div class="legend">
-        Ground-truth coverage 230 = <b>79 in the model</b> (the model-visible denominator) + 27 numbered but non-metabolic + 124 model blind spots (covered by the ESM sequence probe) ·
+        Ground-truth coverage 230 = <b>79 in the model</b> (the model-visible denominator) + 27 numbered but non-metabolic + 124 model model gaps (covered by the ESM sequence probe) ·
         rich medium (WT μ=${fmt(d.wt_growth, 3)}) · confusion TP${c.TP} / FP${c.FP} / TN${c.TN} / FN${c.FN} ·
         the model's coverage of all 230 essential genes = ${pct(d.coverage_of_deg)}
       </div>
@@ -157,7 +157,7 @@ async function runValidate() {
         <div class="cov-blind" style="width:${w(blind)}">${blind}</div>
       </div>
       <div class="note"><b>Key finding:</b> of the FP ${c.FP}, <b>${d.fp_cross_strain_corroborated}</b> are also listed as essential by name in the SL1344/Typhi/14028S screens
-        → the DEG1011 LT2 screen set is incomplete and the MCC underestimates the model; on the FN side, tRNA synthetases such as glnS/aspS are structural blind spots of the GEM (the ESM-2 sequence-probe territory).</div>
+        → the DEG1011 LT2 screen set is incomplete and the MCC underestimates the model; on the FN side, tRNA synthetases such as glnS/aspS are structural model gaps of the GEM (the ESM-2 sequence-probe territory).</div>
       <details><summary>FP examples (model calls essential · not listed by this screen) — corroborated by other strain screens or a candidate correction list</summary>
         <table><tr><th>Gene</th><th>locus tag</th><th class="num">KO growth</th><th>Cross-screen corroboration</th></tr>${fpRows}</table></details>
       <details><summary>FN examples (this screen calls essential · the model calls viable) — rich-medium bypass / non-metabolic genes</summary>
@@ -226,7 +226,7 @@ async function loadEsmStats() {
     const ci = p.auroc_ci_consensus, ci1 = p.auroc_ci_deg1011_only;
     const evo2Line = e ? `<div class="note">Evo2-7B comparison: consensus AUROC ${fmt(e.auroc_consensus, 3)}(covering ${e.matched}/${e.union_names} screen names, SL1344 namespace; the two probes are evaluated on different universes — directional reference only).</div>` : "";
     const sg = d.salfit_gate;
-    const salfitLine = sg ? `<div class="note">SalFit multi-task residual model: in-vitro lethality OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs the strongest baseline ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">cleared the gate · wired into the gene card</b>' : '<span style="color:var(--warn)">did not clear the gate · not wired into the gene card</span>'}${sg.att_best ? `; in-vivo attenuation head ${fmt(sg.att_best, 3)}(traDIS three hosts)` : ""}. <code>/sal/api/salfit</code> for the full table.</div>` : "";
+    const salfitLine = sg ? `<div class="note">SalFit multi-task residual model: in-vitro lethality OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs the strongest baseline ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">cleared the gate · wired into the gene card</b>' : '<span style="color:var(--warn)">did not clear the gate · not wired into the gene card</span>'}${sg.att_best ? `; in-vivo attenuation head ${fmt(sg.att_best, 3)}(traDIS three hosts)` : ""} — the full comparison table is in the technical documentation.</div>` : "";
     let baseRows = "";
     if (d.evalkit_baselines) {
       baseRows = d.evalkit_baselines.rows.map((r) =>
@@ -235,7 +235,7 @@ async function loadEsmStats() {
          <td class="num">${fmt(r.auprc, 3)}</td><td class="num">${_pFmt(r.null_p.p)}</td></tr>`).join("");
       baseRows = `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.8rem;color:var(--text-2);user-select:none">One-click four-baseline table (AUROC · stratified bootstrap 95% CI · label-permutation null p)</summary>
         <table style="margin-top:5px"><tr><th>Scorer</th><th class="num">n / positives</th><th class="num">AUROC</th><th class="num">95% CI</th><th class="num">AUPRC</th><th class="num">null p</th></tr>${baseRows}</table>
-        <div class="note">${esc(d.evalkit_baselines.note)} Comparison convention: each row's n = the genes that scorer has a voice over (the GEM only covers the 1,250 in-model genes); check the universe before comparing rows.</div></details>`;
+        <div class="note">${esc(d.evalkit_baselines.note)} comparison basis: per-row n = the number of genes that scorer covers (GEM covers only the 1,250 in-model genes); before comparing rows, confirm each row's coverage.</div></details>`;
     }
     box.innerHTML = `
       <div class="stat"><b>${fmt(p.auroc_consensus, 3)}</b><span>AUROC · multi-screen consensus truth${ci && ci.lo != null ? `<br>95% CI ${fmt(ci.lo, 2)}–${fmt(ci.hi, 2)} · ${_pFmt(p.null_p_consensus && p.null_p_consensus.p)}` : ""}</span></div>
@@ -292,7 +292,7 @@ async function runEsm() {
       <div class="verdict ${badgeCls}" style="font-size:0.85rem">${esc(d.badge_zh)}</div>
       ${d.model_note ? `<div class="note" style="color:#8a6d3b">Model boundary: ${esc(d.model_note)}</div>` : ""}
       <div class="nums">
-        <span class="n">metabolic model<b>${d.gem.in_gem ? "in the model" : "not in the model (blind spot)"}</b></span>
+        <span class="n">metabolic model<b>${d.gem.in_gem ? "in the model" : "not covered by the model"}</b></span>
         ${d.gem.in_gem ? `<span class="n">Model rich-medium KO<b>${fmt(d.gem.ko_growth, 2)}${d.gem.essential ? " (essential)" : ""}</b></span>` : ""}
         <span class="n">ground truth<b>${esc(truthBits)}</b></span>
       </div>
@@ -322,7 +322,7 @@ async function runRegulator() {
   const tf = $("regTf").value;
   if (!tf) return;
   $("regBtn").disabled = true;
-  $("regStatus").textContent = "Re-solving E-Flux…";
+  $("regStatus").textContent = "E-Flux flux recomputation…";
   try {
     const d = await api(`/sal/api/regulator?tf=${encodeURIComponent(tf)}&medium=${$("regMedium").value}`);
     const gr = d.growth_ratio;
@@ -336,7 +336,7 @@ async function runRegulator() {
     if (d.program) {
       const missing = (d.program.missing || []).length
         ? ` · not connected (${d.program.missing.length}): ${d.program.missing.slice(0, 6).map(esc).join(",")}` : "";
-      prog = `<div class="blindbox"><b>${esc(d.program.zh)}</b> — this program is mostly virulence genes outside the metabolic model; the SalCom measured TPM (median) is their only quantitative voice:
+      prog = `<div class="blindbox"><b>${esc(d.program.zh)}</b> — most genes of this program are virulence genes outside the metabolic model; the SalCom measured TPM (median) is their only quantitative evidence source:
         ${_condStrip(d.program.medians, d.program.sig_cond)}${missing}</div>`;
     }
     let inf = "";
@@ -353,12 +353,12 @@ async function runRegulator() {
       <div class="nums">
         <span class="n">regulon<b>${d.n_regulon}</b></span>
         <span class="n">metabolic targets (E-Flux)<b>${d.n_metabolic}</b></span>
-        <span class="n">GEM blind-spot targets<b>${d.n_blind}</b></span>
+        <span class="n">targets not covered by the metabolic model<b>${d.n_blind}</b></span>
         ${d.inferred ? `<span class="n">inferred candidates<b>${d.inferred.n_novel}</b></span>` : ""}
         <span class="n">WT μ<b>${fmt(d.wt_growth, 3)}</b></span>
       </div>
       ${reg ? `<div class="legend" style="margin:4px 0">Metabolic targets (<span style="color:var(--accent)">↓ activated</span>/<span style="color:#3c7a2a">↑ de-repressed</span>):</div><div style="line-height:1.9">${reg}</div>` : ""}
-      ${blind ? `<div class="blindbox">GEM blind spots (virulence/membrane proteins, invisible to STM_v1_0 → only the expression layer has a voice): ${blind}</div>` : ""}
+      ${blind ? `<div class="blindbox">not covered by the metabolic model (virulence/membrane-protein genes, invisible to STM_v1_0; only the expression layer provides evidence): ${blind}</div>` : ""}
       ${prog}
       ${inf}
       <div class="note">${esc(d.note)}</div>`;
@@ -417,7 +417,7 @@ async function salcomProg(key) {
     $("salcomProg").innerHTML = `
       <div class="nums"><span class="n">gene boxes<b>${d.n_joined}/${d.n_genes}</b></span></div>
       ${_strip(d.medians, d.sig_cond)}
-      ${top ? `<table style="margin-top:14px"><tr><th>Signature-condition top genes</th><th class="num">TPM (esp/anaerobic/Fe-limited/inspi2/macrophage)</th></tr>${top}</table>` : ""}
+      ${top ? `<table style="margin-top:14px"><tr><th>top genes of the signature conditions</th><th class="num">TPM (ESP secretion / anaerobic / iron-limited / InSPI2 acid induction / macrophage intracellular)</th></tr>${top}</table>` : ""}
       <div class="note">${esc(d.note)}${missing}</div>`;
   } catch (e) { $("salcomProg").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
@@ -445,7 +445,7 @@ async function runSalcomGene() {
       <div class="nums"><span class="n">Gene<b>${esc(d.gene)}</b></span><span class="n">SL1344 tag<b>${esc(d.tag)}</b></span>
         <span class="n">Peak condition<b>${esc(d.best_cond)}</b></span><span class="n">Peak value<b>${peak}</b></span></div>
       <div style="margin-top:8px">${rows}</div>
-      <div class="note">TPM = SalCom v2 measurements (${esc(d.how === "a" ? "direct SL1344 annotation name" : "joined by identical protein md5")}); P = genome-wide percentile under the same condition.</div>`;
+      <div class="note">TPM = SalCom v2 measurements (${esc(d.how === "a" ? "direct SL1344 annotation name" : "joined by identical protein sequence (same md5)")}); P = genome-wide percentile under the same condition.</div>`;
   } catch (e) { $("salcomOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   finally { $("salcomBtn").disabled = false; $("salcomStatus").textContent = ""; }
 }
@@ -555,7 +555,7 @@ function _miniNutrient(S, key, zh, w) {
 /* ── T-b 治疗窗口热图: dose × payload 设计空间, 点击任意格 → 滑块联动 + 重跑 ── */
 let _landScen = "engineered";
 async function runLandscape() {
-  $("landOut").innerHTML = '<span class="note">Scanning the design space (15×15 dose-kill grid × 3 scenarios; first run ~20 s — 675 trajectories interpolated cell by cell; identical parameters return instantly)…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
+  $("landOut").innerHTML = '<span class="note">scanning the design space (15×15 dose-kill grid × 3 scenarios; ~20 s on first run — 675 trajectories interpolated per cell; identical parameters return instantly)…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
   try {
     const d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`);
     const nD = d.dose.length, nK = d.kill.length, CW = 26, CH = 18, PX = 46, PY = 26;
@@ -850,7 +850,7 @@ async function runPrio() {
         <span class="n">robust disagreement<b>${d.n_robust}</b></span>
         <span class="n">measured by traDIS<b>${d.n_tnseq_annotated}</b></span>
       </div>
-      <table><tr><th>Gene</th><th>Class</th><th class="num">GEM poor/rich</th><th class="num">ESM p</th><th class="num" title="SalFit essentiality-head 5-fold ensemble variance (approximate posterior uncertainty); large fold disagreement = the model is genuinely uncertain">EIG</th><th>traDIS</th><th class="num">score</th></tr>${rows}</table>
+      <table><tr><th>gene</th><th>class</th><th class="num" title="GEM minimal / rich medium single-deletion growth">GEM minimal/rich</th><th class="num">ESM p</th><th class="num" title="SalFit essential-head 5-fold ensemble variance (approximate posterior uncertainty); large fold disagreement = genuine model uncertainty">EIG</th><th>traDIS</th><th class="num">score</th></tr>${rows}</table>
       <div class="note">${esc(d.note)}</div>
       ${_honestyBox(d.honesty)}`;
   } catch (e) { $("prioOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
@@ -895,13 +895,13 @@ async function runTnseq() {
       const fate = gc.orig_es_fate || {}, sat = gc.sat_of_ourside_by_origES_fate || {};
       const num = (x) => (x != null ? x : "—");
       glmHtml = `
-      <div class="nums">
-        <span class="n">original-table GLMVCD ES<b>${(gc.orig_counts || {}).ES ?? "—"}</b></span>
-        <span class="n">joined by name<b>${gc.n_joined_by_name ?? "—"}</b></span>
-        <span class="n">purity of the original table in our ES<b>${gc.our_es_purity_vs_origES != null ? pct(gc.our_es_purity_vs_origES) : "—"}</b></span>
+            <div class="nums">
+        <span class="n">original table (doi:10.57745/GLMVCD) ES<b>${(gc.orig_counts || {}).ES ?? "—"}</b></span>
+        <span class="n">joined by gene-name matching<b>${gc.n_joined_by_name ?? "—"}</b></span>
+        <span class="n">agreement of this site's ES with the original list<b>${gc.our_es_purity_vs_origES != null ? pct(gc.our_es_purity_vs_origES) : "—"}</b></span>
       </div>
-      <details><summary>Original table × re-analysis — closing the loop on "our ES 253 vs the original 495"</summary>
-        <table><tr><th>Where original-table ES (${Object.values(fate).reduce((a, b) => a + b, 0)} joined) ends up in ours</th><th class="num">n</th><th class="num">saturation on our side</th></tr>
+      <details><summary>original table × this site's re-analysis — quantified comparison of "ES 253 vs original 495"</summary>
+        <table><tr><th>original ES (${Object.values(fate).reduce((a, b) => a + b, 0)} joined) ends up on this site</th><th class="num">n</th><th class="num">saturation on this site</th></tr>
         <tr><td>still ES (clean empty segments kept)</td><td class="num">${fate.ES || 0}</td><td class="num">${num(sat.ES)}</td></tr>
         <tr><td>downgraded GD (mid-segment insertions partially filled)</td><td class="num">${fate.GD || 0}</td><td class="num">${num(sat.GD)}</td></tr>
         <tr><td>downgraded NE (heavily filled)</td><td class="num">${fate.NE || 0}</td><td class="num">${num(sat.NE)}</td></tr></table>
@@ -1019,9 +1019,10 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
   ensureTumor: () => {                                                 // W6 肿瘤 tab 首次进入 → 自动取真实 O₂ 场(缓存后零成本)
     if (!_VESSEL[_vesselWhich]) runVessel();
   },
-  jumpPai: () => {                                                     // W7: 肿瘤横幅/药物递送视图 → 基因组致病岛轨道
+  jumpPai: () => {                                                     // W7: 药物递送视图 → 基因组致病岛轨道
     if (window.SALPANEL && SALPANEL.switchMode) SALPANEL.switchMode("map");
     if (window.SCP && window.SCPX && SCPX.curView() !== "ic") SCP.setview("ic");
+    if (window.SALPANEL && SALPANEL.genomeFaceTo) SALPANEL.genomeFaceTo("tracks");   // 落点即轨道面(#cp-genome-panel 恒含 rect,bbox 恒非空,display:none 不影响)
     setTimeout(() => {
       const svg = $("cp-cellmap"), g = $("cp-genome-panel");
       if (!svg || !g) return;
@@ -1037,7 +1038,7 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
       flash.setAttribute("rx", 12); flash.setAttribute("class", "cp-pai-flash");
       svg.appendChild(flash);
       setTimeout(() => flash.remove(), 2400);
-    }, 160);
+    }, 260);
   },
 });
 

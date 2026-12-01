@@ -32,7 +32,7 @@
   const DESC = {
     pgi:["phosphoglucose isomerase","G6P ⇌ F6P","glycolysis step 2; if knocked out, carbon can reroute through the pentose-phosphate pathway"], pfkA:["phosphofructokinase","F6P → FBP","glycolysis's key rate-limiting, irreversible commitment step"], fbaA:["fructose-bisphosphate aldolase","FBP → G3P + DHAP","splits the 6-carbon sugar into two 3-carbon sugars"], tpiA:["triosephosphate isomerase","DHAP ⇌ G3P","lets both 3-carbon sugars enter downstream energy production"], gapA:["glyceraldehyde-3-phosphate dehydrogenase","G3P → 1,3-BPG","glycolysis's key and almost sole ATP/NADH-yielding step"], pgk:["phosphoglycerate kinase","1,3-BPG → 3PG","glycolysis's first ATP"], eno:["enolase","2PG → PEP","glycolysis's second-to-last step"], pykF:["pyruvate kinase","PEP → pyruvate","yields ATP; a pps bypass can route around it"], zwf:["glucose-6-phosphate dehydrogenase","G6P → 6PG","entry of the pentose-phosphate pathway; produces NADPH"], gltA:["citrate synthase","acetyl-CoA + OAA → citrate","first step of the TCA cycle"], icd:["isocitrate dehydrogenase","isocitrate → α-ketoglutarate","TCA; produces NADPH"], fumA:["fumarase","fumarate → malate","TCA"], mdh:["malate dehydrogenase","malate → OAA","TCA; regenerates oxaloacetate"], ppc:["phosphoenolpyruvate carboxylase","PEP → OAA","anaplerotic reaction; replenishes TCA intermediates"], glmS:["glutamine-F6P aminotransferase","F6P → glucosamine-6-P","diverts sugar into the amino-sugar precursors of the cell wall and LPS"], murA:["UDP-GlcNAc enolpyruvyl transferase","→ peptidoglycan precursor","step 1 of cell-wall synthesis (the fosfomycin target)"], murE:["UDP-MurNAc-tripeptide synthetase","peptidoglycan stem elongation","cell-wall synthesis"], lpxC:["lipid A deacetylase","→ lipid A","committed step of outer-membrane LPS synthesis; an antimicrobial drug target"], kdsA:["KDO-8-phosphate synthase","→ KDO","the LPS core oligosaccharide"], fabD:["malonyl-CoA-ACP transacylase","malonyl-CoA → malonyl-ACP","fatty-acid synthesis, feeding membrane phospholipids"], fabB:["β-ketoacyl-ACP synthase I","fatty-acid chain elongation","membrane fatty-acid synthesis"], prs:["PRPP synthetase","ribose-5-P → PRPP","the shared starting point of nucleotide synthesis"], purF:["glutamine PRPP amidotransferase","PRPP → purine precursor","committed step of purine synthesis"], pyrB:["aspartate transcarbamylase","aspartate → pyrimidine precursor","committed step of pyrimidine synthesis"],
     edd:["6-phosphogluconate dehydratase","6PG → KDPG","ED pathway: an alternative sugar-degradation entry (bacteria-specific)"], eda:["KDPG aldolase","KDPG → G3P + pyruvate","ED pathway: yields a 3-carbon sugar plus pyruvate directly"],
-    aceA:["isocitrate lyase","isocitrate → glyoxylate + succinate","glyoxylate shunt: lets the cell grow on acetate/fatty acids (bypassing TCA decarboxylation) · STM measured: the whole branch lights up on acetate/C₂ sources, ICL 4.63 / MALS 4.65; on glucose + air ICL = 0 and MALS = 0.024, a near-zero trickle"], aceB:["malate synthase","glyoxylate + acetyl-CoA → malate","second step of the glyoxylate shunt; replenishes TCA · STM measured: the whole branch lights up on acetate/C₂ sources, ICL 4.63 / MALS 4.65; on glucose + air ICL = 0 and MALS = 0.024, a near-zero trickle"],
+    aceA:["isocitrate lyase","isocitrate → glyoxylate + succinate","glyoxylate shunt: lets the cell grow on acetate/fatty acids (bypassing TCA decarboxylation) · STM measured: the whole branch is activated on acetate/C₂ sources, ICL 4.63 / MALS 4.65; on glucose + air ICL = 0 and MALS = 0.024, a near-zero trickle"], aceB:["malate synthase","glyoxylate + acetyl-CoA → malate","second step of the glyoxylate shunt; replenishes TCA · STM measured: the whole branch is activated on acetate/C₂ sources, ICL 4.63 / MALS 4.65; on glucose + air ICL = 0 and MALS = 0.024, a near-zero trickle"],
     pta:["phosphotransacetylase","acetyl-CoA ⇌ acetyl phosphate","reversible: under glucose it runs with the overflow toward acetate secretion; on acetate as carbon source it runs backwards to assimilate"], ackA:["acetate kinase","acetyl phosphate ⇌ acetate","reversible; during overflow AcP→Ac yields ATP"], ldhA:["lactate dehydrogenase","pyruvate + NADH → lactate","ferments lactate anaerobically and regenerates NAD⁺"], pflB:["pyruvate formate-lyase","pyruvate → formate + acetyl-CoA","cleaves pyruvate under anoxia (inactivated by O₂)"], adhE:["acetaldehyde/ethanol dehydrogenase","acetyl-CoA → ethanol","ferments ethanol and regenerates NAD⁺"],
     atpA:["F1F0 ATP synthase α subunit","ADP + Pi + H⁺ → ATP","makes ATP from the proton-motive force (inner membrane; the cell's main energy source) · STM measured: forward +37 on air; reversed to -1.6 under anoxia, hydrolyzing ATP to pump H⁺ and preserve PMF"], gdhA:["glutamate dehydrogenase","α-ketoglutarate + NH₃ → glutamate","nitrogen-assimilation hub"], aspC:["aspartate transaminase","OAA → aspartate","precursor of the aspartate-family amino acids"],
     glnA:["glutamine synthetase","Glu + NH₃ → Gln","the center of nitrogen assimilation"], asnA:["asparagine synthetase","Asp + NH₃ → Asn","asparagine synthesis (asnB isozyme)"], thrA:["aspartate kinase I (bifunctional)","Asp → aspartyl phosphate → Thr","committed step of threonine synthesis"], ilvA:["threonine dehydratase","Thr → Ile","entry point of isoleucine synthesis"], dapA:["dihydrodipicolinate synthase","aspartate semialdehyde → DHDP","committed step of lysine synthesis (bacteria-specific DAP pathway · antimicrobial target)"], metA:["homoserine succinyltransferase","Asp → homoserine → Met","committed step of methionine synthesis"],
@@ -58,7 +58,7 @@
 
   const DEFAULT_KPIS = [
     { l: "µ growth", g: true, more: "Specific growth rate 1/h (pFBA objective)" },
-    { l: "Glycolysis gapA", pick: ["gapA", "GAPD"], more: "gapA/GAPD flux = total downstream sugar-carbon flux" },
+    { l: "Glycolysis flux (gapA)", pick: ["gapA", "GAPD"], more: "gapA/GAPD flux = total downstream sugar-carbon flux" },
     { l: "TCA gltA", pick: ["gltA", "CS"], more: "Citrate synthase = TCA entry flux" },
     { l: "ATP synthase", pick: ["atpA", "ATPS4rpp"], more: "ATPS4rpp = oxidative phosphorylation ATP yield" },
     { l: med => med === "M9_acetate" ? "Acetate assimilation" : "Acetate overflow", pick: ["ackA", "pta", "ACKr", "PTAr"],
@@ -149,7 +149,7 @@
         parts.push('<span style="color:#8a6d1a">the two evidences disagree · the GEM stoichiometry prevails</span>');   // asd 型:GEM 必需 × ESM 探针 non-essential
       if (E.model_note) parts.push('<span style="color:#8a6d3b">Model boundary: ' + esc(E.model_note) + "</span>");   // F7-04: msbB 型假必需诚实注记(数据层 model_notes.py)
       if (E.n_screens != null && E.n_screens > 0) parts.push("DEG consensus " + E.n_screens + " screens");
-      if (E.gem_rich != null) parts.push("GEM rich SGD " + (E.gem_rich ? "lethal" : "viable"));
+      if (E.gem_rich != null) parts.push("GEM rich-medium single deletion (SGD)" + (E.gem_rich ? "Lethal" : "viable"));
     } else if (E === "pending") {
       parts.push('<span style="color:#8a958f">Querying the ESM probe…</span>');
     }
@@ -244,9 +244,9 @@
       const scv = _scvMode();
       st.o2 = scv ? "anoxic" : COND.o2;
       st.ea = (!scv && COND.o2 === "anoxic") ? COND.ea : "";
-      // 载药场景（spi 视图专属）:非默认 EU 才编码,缺省=pro
-      const SM = window.SCPVIEWS && SCPVIEWS.spi;
-      if (curView === "spi" && SM && SM.mode && SM.mode() === "eu") st.car = "eu";
+      // 载药场景(vec 视图专属;2026-12 前为 spi,旧链在 applyHashState 迁移):非默认 EU 才编码,缺省=pro
+      const SM = window.SCPVIEWS && SCPVIEWS[curView];
+      if (curView === "vec" && SM && SM.mode && SM.mode() === "eu") st.car = "eu";
       st.ko = [...KO];
     }
     const h = hashEncode(st);
@@ -259,9 +259,10 @@
   // KO 逐个 toggleIC(defer) 回填——沿用同一映射/DOM 类切换纪律，末尾一次 reloadView 刷通量（省 N-1 次求解）。
   function applyHashState(st) {
     const sel = el("cp-medium");
+    if (st.car && st.v === "spi") st.v = "vec";   // 旧深链迁移:载药场景已迁「治疗载体」视图(必须先迁再定视图,否则芯片/curView 留在 spi 而内容是 vec)
     const V = window.SCPVIEWS && SCPVIEWS[st.v];
     setview(V ? st.v : "ic", true, true);        // 不清 KO、暂缓 load（KO 回填后统一刷）
-    if (st.car && st.v === "spi" && window.SCPVIEWS && SCPVIEWS.spi && SCPVIEWS.spi.setMode) SCPVIEWS.spi.setMode(st.car);   // 仅恢复视图=spi 时回放(否则 curView=ic 却画 spi 图)   // 载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
+    if (st.car && st.v === "vec" && window.SCPVIEWS && SCPVIEWS.vec && SCPVIEWS.vec.setMode) SCPVIEWS.vec.setMode(st.car);   // 仅恢复视图=vec 时回放(否则 curView=ic 却画 vec 图);载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
     if (st.med && sel && sel.querySelector('option[value="' + st.med + '"]')) {
       if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); }   // 复用既有 listener 联动（SCV 自动无氧+清 ea 都在里面）
     }
@@ -362,7 +363,7 @@
     const sc = (0.4 + 0.6 * Math.max(0, Math.min(1, r))).toFixed(2);
     blob.setAttribute("transform", "translate(21 17) scale(" + sc + ") translate(-21 -17)");
     blob.setAttribute("fill", d.dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-    el("cp-glab").textContent = d.dead ? "💀 lethal" : "growth " + num(d.growth) + " (" + pc + "% of WT · this condition's baseline)";
+    el("cp-glab").textContent = d.dead ? "Lethal" : "growth " + num(d.growth) + " (" + pc + "% of wild type · this condition's baseline)";
     const mi = el("cp-minfo");
     if (lastAct) {
       const d0 = DESC[lastAct.g] || [lastAct.g, "", ""];
@@ -371,9 +372,9 @@
         ? "Knock out reaction step <b>" + esc(lastAct.rid) + "</b> (" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + " catalyzes)"
         : "Knock out gene <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? " (" + esc(d0[0]) + ")" : "");
       mi.innerHTML = lastAct.on
-        ? (hit + " → " + (d.dead ? '💀 <b style="color:var(--error)">lethal</b>' : pc >= 97 ? "<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)" : "Growth drops to <b>" + pc + "%</b>"))
+        ? (hit + " → " + (d.dead ?'<b style="color:var(--error)">lethal</b>' : pc >= 97 ? "<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)" : "Growth drops to <b>" + pc + "%</b>"))
         : ("Restored <b>" + esc(lastAct.rid || lastAct.g) + "</b>");
-      if (KO.size) mi.innerHTML += "  | knocked-out reaction(" + KO.size + ")：" + esc(_koNames());
+      if (KO.size) mi.innerHTML += " | knocked-out reactions (" + KO.size + ")：" + esc(_koNames());
     }
   }
 
@@ -383,9 +384,9 @@
     const fx = v => cof ? Number(v.toPrecision(3)).toExponential(1) : num(v);
     const bg = (hasBase && base.growth) || 0;
     const pc = bg > 0 ? Math.round(Math.max(0, Math.min(1, d.growth / bg)) * 100) : null;
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">lethal</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">lethal</b>'
       : (pc == null ? 'growth ' + num(d.growth)
-        : (KO.size ? (pc >= 97 ? '<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)' : 'growth ' + num(d.growth) + ' (' + pc + '% of WT)')
+        : (KO.size ? (pc >= 97 ? '<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)' : 'growth ' + num(d.growth) + ' (' + pc + '% of wild type)')
                    : 'growth ' + num(d.growth) + ' (WT baseline)'));
     let up = 0, dn = 0, broken = 0; const movers = [];
     for (const it of items) {
@@ -407,20 +408,20 @@
       const fluxTxt = (hasBase && KO.size) ? (fx(x.bf) + " → " + fx(x.kf)) : fx(x.kf);
       let t = "", col = "#9aa6a0";
       if (hasBase && KO.size) {
-        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ cut</b>'; col = "#c0392b"; }
+        if (x.kf < zth) { t = ' <b style="color:var(--error)">interrupted</b>'; col = "#c0392b"; }
         else if (x.delta > dth) { t = ' <span style="color:#0d7a5f">↑</span>'; col = "#0d7a5f"; }
         else if (x.delta < -dth) { t = ' <span style="color:#8a6d1a">↓</span>'; col = "#8a6d1a"; }
       }
       const bar = (hasBase && KO.size)
-        ? '<div class="cp-fbar" title="gray = WT · colored = after knockout"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
+        ? '<div class="cp-fbar" title="grey = wild type · colored = after knockout"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
         : "";
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b>' + enz(x) + "　" + fluxTxt + t + bar + '</div>';
     }).join("");
-    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('Perturbation summary · knocked-out reaction ' + esc(_koNames())) : 'WT baseline flux summary') + ' <small>STM_v1_0 live pFBA</small></div>';
+    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('Perturbation summary · knocked-out reactions ' + esc(_koNames())) : 'WT baseline flux summary') + ' <small>STM_v1_0 live pFBA</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:4px 0">' + verdict + '</div>';
-    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">Flux rerouting: <b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' cut</b>  <small>Bars below: gray = WT | colored = after knockout (green ↑ amber ↓ red ✕)</small></div>';
+    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">Flux rerouting: <b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' interrupted</b> <small>bars: grey = wild type | colored = after knockout (green = up, amber = down, red = interrupted)</small></div>';
     h += '<div class="k">' + (KO.size ? 'top rerouted' : 'most active steps') + '</div>' + (rows || '<div class="cp-muted">No notable flux.</div>');
-    h += '<div class="cp-muted">' + (KO.size ? 'numbers = absolute flux; arrows = change vs WT.' : 'Per-step fluxes at WT steady state (on the map, thickness/color = flow magnitude and direction).') + '</div></div>';
+    h += '<div class="cp-muted">' + (KO.size ? 'numbers are absolute fluxes; arrows show the change relative to wild type.' : 'Per-step fluxes at WT steady state (on the map, thickness/color = flow magnitude and direction).') + '</div></div>';
     return h;
   }
 
@@ -480,7 +481,6 @@
     fliI: "type III export ATPase", fliH: "type III export", flhA: "type III export", flhB: "type III export",
     fliP: "type III export", fliQ: "type III export", fliR: "type III export",
     tar: "chemoreceptor (attractants)", tsr: "chemoreceptor (serine)", trg: "chemoreceptor (ribose/galactose·Trg)",
-    ttr: "tetrathionate reductase ttrBCA (STM1383-85 · not a chemoreceptor; the trg-like name is easily confused; this is the Ttr badge on the anaerobic arm of the whole-cell map — the key receptor in inflamed gut)",
     cheA: "chemotaxis kinase", cheW: "adaptor protein", cheY: "response regulator → motor", cheZ: "CheY dephosphorylation", cheR: "receptor methylation", cheB: "receptor demethylation",
     flhD: "master switch class 1", flhC: "master switch class 1", fliA: "σ28", flgM: "anti-sigma factor (inhibits σ28)",
     hin: "site-specific recombinase · H-segment inversion (fliC ON/fljB OFF ⇄ fljB ON + fljA⊣fliC)"
@@ -497,7 +497,7 @@
     ssaC: "SPI-2 outer-membrane secretin", ssaG: "SPI-2 needle", sseB: "SPI-2 translocon tip", sseC: "SPI-2 translocon pore", sseD: "SPI-2 translocon pore chaperone", ssaN: "SPI-2 type III export ATPase",
     sseJ: "effector · phospholipase (remodels the SCV membrane)", sifA: "effector · SIF filaments (maintained by SIM · loss collapses the SCV)", spiC: "effector · SseJ secretion chaperone", sspH1: "effector · microtubule tethering (with SLR1/2 motifs)",
     phoP: "PhoP two-component response (Mg²⁺/acid pH · master switch of intracellular survival)", phoQ: "sensor kinase of PhoP", mgtA: "high-affinity Mg²⁺ uptake (PhoP-activated · response to SCV Mg²⁺ limitation)", mgtC: "virulence-related · survival under Mg²⁺ limitation",
-    iroN: "salmochelin receptor (iron scavenging · SCV lifestyle; drawn in the SCV band of the main map)", fieP: "FieF homolog · iron efflux (protects against intracellular iron overload)"
+    iroN: "salmochelin receptor (iron uptake · SCV lifestyle; drawn in the SCV band of the main map)", fieP: "FieF homolog · iron efflux (protects against intracellular iron overload)"
   };
 
   function setview(v, keepKO, deferLoad) {
@@ -507,9 +507,17 @@
     if (prev && prev.stop) prev.stop();
     hideTip();   // 整棵替换 SVG 不触发 mouseleave——旧 tooltip 会无限期停留（F2）
     document.querySelectorAll(".cp-viewchip").forEach(c => c.classList.toggle("on", c.dataset.v === v));
-    // 解剖类视图（鞭毛/SPI 药物递送）无代谢通量 → 隐藏条件 pills 与图例
-    const isAnatomy = (v === "flag" || v === "spi");
+    // 解剖类视图（鞭毛/注射装置/治疗载体）无代谢通量 → 隐藏条件 pills 与图例
+    const isAnatomy = (v === "flag" || v === "spi" || v === "vec");
     [["cp-condrow"], ["cp-maplegend"]].forEach(([id]) => { const n = el(id); if (n) n.style.display = isAnatomy ? "none" : ""; });
+    if (isAnatomy) {   // F1: 解剖视图不载代谢——前视图(ic)带来的生长徽标(KO 后缩小变色/致死红)是残留读数;
+                       // 复位为中性占位(切回 ic 由 updateGrowth 立即覆写,无闪损)
+      const gl = el("cp-glab"), bl = el("cp-cellblob");
+      if (gl) { const L = (window.CMCORE && CMCORE.t) ? CMCORE.t("sal.growth.na") : ""; gl.textContent = (L && L.indexOf("sal.growth.") !== 0) ? L : "Growth —"; }
+      if (bl) { bl.setAttribute("fill", "#63c47f"); bl.setAttribute("transform", "translate(21 17) scale(1) translate(-21 -17)"); }
+    }
+    // 读图指南随视图重写（原为 ic 专属静态文案，切到解剖视图后教的是另一视图的操作）
+    _applyHint(v);
     const svg = el("cp-cellmap");
     svg.style.aspectRatio = "";
     svg.setAttribute("aria-label", "Cell metabolic map · current view " + v);   // 键盘/读图锚（不给 role=img——会吞掉子元素的可聚焦性）
@@ -517,6 +525,27 @@
     if (V && V.render) V.render(v);
     if (!deferLoad && V && V.load) V.load();   // 两段式：render 建 DOM，load 拉数据刷样式;deferLoad=恢复路径 KO 回填后统一 reloadView
     if (!deferLoad) syncHash();                // 视图进深链
+  }
+
+  // 读图指南 + 页脚方法段随视图切换(原文案为 ic 专属静态 HTML,切到解剖视图后教的是另一视图的操作)。
+  // 文案单源 = i18n.js 的 {sal}.hint.{view}.{lead,body}(t() 取值,zh/en 同批);页面 .cp-hint 内 ic 两条为
+  // data-i18n 载体,其余视图的载体 hidden(对账门用)。页脚 data-vc-scope 段落:ic / tumor(模式) / spi / vec。
+  const _HINT_VIEW = { ic: "ic", flag: "flag", spi: "spi", vec: "vec" };
+  function _applyHint(v) {
+    const k = _HINT_VIEW[v] || "ic";
+    const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
+    const L = window.CMCORE && CMCORE.t("sal.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
+    if (lead && L && L.indexOf("sal.hint.") !== 0) lead.textContent = L;
+    if (body && Bd && Bd.indexOf("sal.hint.") !== 0) body.textContent = Bd;
+    applyFooterScope();
+  }
+  // 页脚「方法与数据来源」按作用域显隐:肿瘤模式 → tumor 段;细胞图 spi 视图 → 注射装置段;vec 视图 → 治疗载体段;其余 → ic 段。
+  // switchMode 另行调用(模式切换不经 setview)。
+  function applyFooterScope() {
+    const mode = (window.SALPANEL && SALPANEL._mode) || "map";
+    // 作用域段只在对应视图/模式显示:肿瘤模式 → tumor;spi 视图 → spi;vec 视图 → 治疗载体段;ic 视图 → ic(基因组面板);flag 视图无专属段 → 全隐(通用层恒显)
+    const scope = mode === "tumor" ? "tumor" : (curView === "spi" ? "spi" : (curView === "vec" ? "vec" : (curView === "ic" ? "ic" : "")));
+    document.querySelectorAll("[data-vc-scope]").forEach(n => { n.hidden = n.dataset.vcScope !== scope; });
   }
 
   function _flagTipHtml(g) {   // html 构造与 ev 解耦：键盘 focus 的 tipRect 通道复用（批5c）
@@ -527,7 +556,7 @@
   function flagTip(ev, g) { tip(ev, _flagTipHtml(g)); }
   function _spiTipHtml(g) {
     const d = SPI_DESC[g];
-    return d ? ("<b>" + esc(g) + "</b> · T3SS injection apparatus (drug delivery) · " + esc(d) + "<br><span style='color:#6b6b6b'>click = check ESM protein essentiality → (virulence genes are not in the GEM — ESM is the only essentiality signal)</span>")
+    return d ? ("<b>" + esc(g) + "</b> · T3SS injection apparatus · " + esc(d) + "<br><span style='color:#6b6b6b'>click = check ESM protein essentiality → (virulence genes are not in the GEM — ESM is the only essentiality signal)</span>")
              : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>click = check ESM protein essentiality →</span>");
   }
   function spiTip(ev, g) { tip(ev, _spiTipHtml(g)); }
@@ -589,7 +618,7 @@
     COND, setCond, toggleO2, toggleEA, DEFAULT_KPIS,
     curView: () => curView, setLastAct: (g, on, rid) => { lastAct = { g, on, rid: rid || null }; },   // rid=反应级令牌（图上点击）；缺省=基因级（扰动面板/基因回退）
     _lastAct: () => lastAct,   // 读端:sal_map loadCircuit 判「无敲除态」以回写介绍长文
-    _mkDefs, FDESC, SPI_DESC, flagTip, _flagTipHtml, spiTip, _spiTipHtml, _flagGene, jumpEsm,
+    _mkDefs, FDESC, SPI_DESC, flagTip, _flagTipHtml, spiTip, _spiTipHtml, _flagGene, jumpEsm, applyFooterScope, applyHint: _applyHint,
     _orthoPath, _curveBus, _fanBow, _fanBowPt, _declashLabels,
     hashEncode, hashParse, syncHash, applyHashState
   };

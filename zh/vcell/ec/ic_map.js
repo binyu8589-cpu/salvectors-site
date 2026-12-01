@@ -10,7 +10,7 @@
           KO, fetchMapGenes, updateGrowth, renderKpis, renderFluxStats,
           _refreshEssLabels, _lensTip, _isEss, _flagGene, tip, moveTip, hideTip, focusable,
           _curveBus, _fanBow, _fanBowPt, _declashLabels, FDESC, flagTip, _flagTipHtml, jumpBtn,
-          setLastAct, setview, toggleO2, toggleEA, syncHash } = window.CPX;   // O₂/EA 开关=核心全局条件(批1)
+          setLastAct, setview, toggleO2, toggleEA, syncHash, _lastAct } = window.CPX;   // O₂/EA 开关=核心全局条件(批1)
   const COND = window.CPX.COND;
   const CV = window.CPX.curView;
 
@@ -531,7 +531,7 @@
     { y:240, gene:"kdpA", rg:"kdpABC / trkH", rid:"EX_k_e",   col:"#3a7ca5", ion:"K⁺",     note:"K⁺ 摄取：高亲和 Kdp ABC 泵（低 K⁺ 必需）/ 低亲和 TrkH" },
     { y:290, gene:"corA", rg:"corA / mgtA",   rid:"EX_mg2_e", col:"#3a7ca5", ion:"Mg²⁺",   note:"Mg²⁺ 内流：CorA 通道 + MgtA P 型 ATPase" },
     { y:340, gene:"pstA", rg:"pstSCAB",       rid:"EX_pi_e",  col:"#3a7ca5", ion:"Pi",     note:"磷酸 ABC 转运（必需：ATP/核苷酸/PG 都需要 Pi）" },
-    { y:390, gene:"zupT", rg:"zupT / zntA",   rid:"COBALT2tpp", col:"#5a8f3a", ion:"Zn²⁺", note:"Zn²⁺/Co²⁺ 摄取（zupT=ZIP 家族）——辅因子供给；KO 致死是模型接线所致：iML1515 把 zupT 记成 Fe²⁺/Mn²⁺/Cu²⁺/Zn²⁺ 等多种二价金属入胞步的唯一基因、biomass 又计微量金属（Zn²⁺/Co²⁺），敲一个「锌转运」即断多种金属入胞——慎读为生物学必需（真实细胞另有多套金属转运体）" },
+    { y:390, gene:"zupT", rg:"zupT / zntA",   rid:"COBALT2tpp", col:"#5a8f3a", ion:"Zn²⁺", note:"Zn²⁺/Co²⁺ 摄取（zupT=ZIP 家族）——辅因子供给；KO 致死源于模型的结构设定：iML1515 把 zupT 记成 Fe²⁺/Mn²⁺/Cu²⁺/Zn²⁺ 等多种二价金属入胞步的唯一基因、biomass 又计微量金属（Zn²⁺/Co²⁺），敲一个「锌转运」即断多种金属入胞——解读为生物学必需时需谨慎（真实细胞另有多套金属转运体）" },
     { y:440, gene:"fepA", rg:"fepA · tonB",   rid:"EX_fe3_e", col:"#c0392b", ion:"Fe³⁺",   note:"Fe³⁺-肠杆菌素铁载体摄取（OM TonB 依赖）·缺铁存活/毒力；M9 有氧下不摄取、无氧微量" },
     { y:490, gene:"nhaA", rg:"nhaA / nhaB",   rid:"EX_na1_e", col:"#8a6d3b", ion:"Na⁺/H⁺", note:"Na⁺/H⁺ 反向转运体 · pH 与 Na⁺ 稳态（M9 无 Na⁺ 负荷·结构性保留）" },
     { y:540, gene:"yrbG", rg:"yrbG / chaA",   rid:"CAt6pp",  col:"#7a3b9c", ion:"Ca²⁺",   note:"Ca²⁺/Na⁺ 阳离子反向转运体（稳态·微量）" },
@@ -723,9 +723,9 @@
     nadE:["NAD 合成酶","NaAD + NH₃ → NAD","★必需：NAD 收尾酰胺化——NAD/NADH 驱动全部脱氢/呼吸"],
     // —— 2026-08-20 O₂ 调控主题批：呼吸链真实承运者 + 交替受体 + D-Ala 支路 + 转氨网络 ——
     cyoB:["细胞色素 bo3 氧化酶","QH₂ + ½O₂ + 4H⁺(胞质) → Q + H₂O + 4H⁺(周质)","有氧呼吸主末端氧化酶（泵 4H⁺）——air 下真实通量 44（iML1515 pFBA）；O₂ 充足时主导"],
-    cydA:["细胞色素 bd 氧化酶","泛醌醇 + O₂ → H₂O","微氧/低 O₂ 下主导的高亲和备用氧化酶（O₂ <空气饱和时切换）；葡萄糖充足 pFBA 下由 bo3 承运"],
+    cydA:["细胞色素 bd 氧化酶","泛醌醇 + O₂ → H₂O","微氧/低 O₂ 下主导的高亲和备用氧化酶（O₂ <空气饱和时切换）；葡萄糖充足 pFBA 下该通量主要由 bo3 承担"],
     narG:["硝酸盐还原酶 NarGHI","QH₂ + NO₃⁻ + 2H⁺(胞质) → Q + NO₂⁻ + H₂O + 2H⁺(周质)","厌氧呼吸①（泵 2H⁺）：无氧+NO₃⁻ 时通量 10、µ 0.16→0.54、ATPase 回正 +31（FNR 激活；nap/narZ 同工）；模型画泛醌醇型 NO3R1pp（同酶 MQ 型=NO3R2pp）·钼酶（Moco 辅基 moa/mobA 装配·见辅酶带）"],
-    torA:["TMAO 还原酶 TorA","MQH₂ + TMAO(周质) → MQ + TMA(周质) + H₂O","厌氧呼吸②（周质面反应·不泵 H⁺）：无氧+TMAO 时通量 10、µ→0.27、ATPase 仅 +0.8（TorS/TorR 双组分调控；能量来自 NADH→MQ 再氧化）；MQ 醌醇专属承运 + Moco 钼辅因子（TorD 伴侣递呈·moa/mobA 装配见辅酶带）"],
+    torA:["TMAO 还原酶 TorA","MQH₂ + TMAO(周质) → MQ + TMA(周质) + H₂O","厌氧呼吸②（周质面反应·不泵 H⁺）：无氧+TMAO 时通量 10、µ→0.27、ATPase 仅 +0.8（TorS/TorR 双组分调控；能量来自 NADH→MQ 再氧化）；电子经 MQ 醌醇传递 + Moco 钼辅因子（TorD 伴侣递呈·moa/mobA 装配见辅酶带）"],
     alr:["丙氨酸消旋酶","L-Ala ⇌ D-Ala","★细胞壁 D-Ala 来源——D-环丝氨酸(D-cycloserine)靶点（结核/尿路感染老药）；dadX 同工"],
     ddlB:["D-Ala:D-Ala 连接酶","2 D-Ala + ATP → D-Ala-D-Ala","★壁五肽末段供料——D-环丝氨酸第二靶点；β-内酰胺协同靶（竞争性抑制让交联底物枯竭）"],
     alaC:["丙氨酸转氨酶（同工）","Ala + αKG ⇄ Pyr + Glu","PLP 依赖转氨网——氮在氨基酸与 αKG/Glu 池间流转（alaA/alaC 同工互为备份）"],
@@ -735,7 +735,7 @@
     glsA:["谷氨酰胺酶","Gln + H₂O → Glu + NH₃","氮回收——氮富裕时把 Gln 的氮还给 Glu 池（glsA/glsB 同工；与 glnA 合成方向相反而非其逆反应）"],
     // —— 2026-08-24 无氧呼吸辅件批：MQ 载体 + Moco 钼辅因子 ——
     menA:["DHNA 异戊二烯转移酶","DHNA + 八异戊二烯-PP → 去甲基甲萘醌醇","甲萘醌(MQ)装配步——无氧呼吸的膜电子载体（Tor/Dms/FRD 用）；octdp 侧链与 UQ/C55 共用 MEP/ispB 泳道；体内 FNR 无氧诱导、menF/C/E/B 自分支酸造萘醌环（缩入）"],
-    ubiE:["2-去甲基甲萘醌醇甲基转移酶","2dmmql8 + SAM → 甲萘醌醇 mql8","MQ 末步甲基化（兼 UQ 环修饰·双功能）——缺最后一个甲基就只有去甲基甲萘醌可承运"],
+    ubiE:["2-去甲基甲萘醌醇甲基转移酶","2dmmql8 + SAM → 甲萘醌醇 mql8","MQ 末步甲基化（兼 UQ 环修饰·双功能）——缺最后一个甲基就只有去甲基甲萘醌可参与电子传递"],
     moaA:["cPMP 合成酶（SAM 自由基）","GTP → cPMP（环吡喃蝶呤磷酸）","钼辅因子(Moco)起点——Nar/Tor/Dms 钼酶辅基的前体（moaC 共催化·[3Fe-4S]）；人同源突变=钼辅因子缺乏症（罕见遗传病）"],
     mobA:["Moco 鸟苷酸转移酶","Moco + GTP → Mo-GDP(mocogdp)","★钼酶装载末步——TorA/Dms 经 TorD/DmsD 伴侣递呈 Mo-辅因子；钼酸经 modABC 摄取（M9 下 6e-6 真通量·辅酶带 Moco 簇）"],
   };
@@ -797,7 +797,7 @@
   async function abxMap() {
     const name = el("cp-abx") ? el("cp-abx").value : "磷霉素 Fosfomycin";
     const mi = el("cp-minfo");
-    mi.innerHTML = '<span class="cp-spin">下药中…敲掉分子靶点、重解代谢…</span>';
+    mi.innerHTML = '<span class="cp-spin">给药模拟中…敲除分子靶点、重算通量…</span>';
     try {
       const d = (await api("/api/antibiotic?name=" + encodeURIComponent(name))).data;
       const gr = d.growth_ratio == null ? 0 : d.growth_ratio, pc = Math.round(Math.max(0, Math.min(1, gr)) * 100);
@@ -806,13 +806,13 @@
       const blob = el("cp-cellblob");
       blob.setAttribute("transform", "translate(21 17) scale(" + (0.4 + 0.6 * Math.max(0, Math.min(1, gr))).toFixed(2) + ") translate(-21 -17)");
       blob.setAttribute("fill", dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-      el("cp-glab").textContent = "💊 " + name.split(" ")[0] + " → 生长比 " + num(gr) + (dead ? "（细胞死亡）" : "（" + pc + "%）");
-      let h = '<div class="cp-card"><b>💊 ' + esc(name) + '</b> → 分子靶点 <b>' + esc((d.targets || []).join(" / ")) + '</b>' +
+      el("cp-glab").textContent = name.split(" ")[0] + " → 生长比 " + num(gr) + (dead ? "（细胞死亡）" : "（" + pc + "%）");
+      let h = '<div class="cp-card"><b>' + esc(name) + '</b> → 分子靶点 <b>' + esc((d.targets || []).join(" / ")) + '</b>' +
               '<div class="cp-muted">作用机制：' + esc(d.moa) + '</div>' +
               '<div style="font-size:1.15rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' +
-              (dead ? '☠️ 细胞死亡' : '⚠️ 生长比 ' + num(gr)) + '</div>';
+              (dead ? '细胞死亡（生长比 <5%）' : '生长比 ' + num(gr)) + '</div>';
       if (ood) h += '<div class="cp-muted" style="color:var(--warning)">⚠ ' + esc(d.unresolved.join(", ")) + ' 不在 GEM（DNA/转录层靶点）——代谢模型看不到这一层，此为 OOD 诚实报告。</div>';
-      if (d.flux_rerouting && d.flux_rerouting.length) h += '<div class="cp-muted">垂死重排：' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + '</div>';
+      if (d.flux_rerouting && d.flux_rerouting.length) h += '<div class="cp-muted">致死胁迫下的通量重排：' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + '</div>';
       h += '</div>';
       mi.innerHTML = h;
       // ic 图上把靶基因的边标药伤红（.ko 同款视觉，但不进 KO 集——点复原即清）
@@ -829,7 +829,7 @@
         });
       });
       const ms = el("cp-mapstats"); if (ms) ms.innerHTML = h;   // 摘要卡同步到统计区
-    } catch (e) { mi.innerHTML = "下药出错：" + esc(String(e)); }
+    } catch (e) { mi.innerHTML = "给药模拟出错：" + esc(String(e)); }
   }
   // ==================================================================
   // 🔌 集成电路图渲染（view = "ic"）—— 复用 /api/map 通量 + 共享 KO + .glabel 镜头 + 粒子。
@@ -1056,7 +1056,7 @@
     // 标题（y22）+ 被膜说明（y36）整体左移让位给右上呼吸模式横幅（x668-1008·y44-80）。
     // 必须画在被膜三 rect 之后：SVG 无 z-index、同组按文档序后画盖前画——先前放在 rect 前导致标题/说明被底色盖住不可见。
     const ti = svgEl("text", { x: 340, y: 22, fill: "#2c5fa8", "font-size": 11.5, "font-weight": 500, "text-anchor": "middle" });
-    ti.textContent = "E. coli 全细胞代谢总图 · 通路=模块 · 通量沿线流动 · 点酶名=敲除该反应步";
+    ti.textContent = "E. coli 代谢总览 · 各通路以色块模块表示 · 通量沿线流动 · 点酶名可敲除该反应步";
     B.appendChild(ti);
     // 被膜说明（画布外说明带，细胞 OM 之前）——原 y84/102 两行内嵌说明外移至此
     _fitTitleBand(ti); _fitTitleBand(lb(340, 36, "外膜 OM(外叶=LPS·嵌孔蛋白) → 周质(肽聚糖) → 内膜 IM(呼吸链·ATP合酶·PTS) → 胞质(TCA·合成) — 革兰阴性双层被膜·原核无线粒体", "#5a6b6b", "middle"));
@@ -1286,7 +1286,7 @@
         const bd = svgEl("text", { x: c[0], y: c[1] + 36, fill: "#7a3b9c", "font-size": 12.5, "font-weight": 800, "text-anchor": "middle", id: "cp-ico2", style: "cursor:pointer" }); bd.textContent = COND.o2 === "anoxic" ? "无氧" : "有氧"; o2w.appendChild(bd);
         const hint = svgEl("text", { x: c[0], y: c[1] + 48, fill: "#5a6b6b", "font-size": 8, "text-anchor": "middle", style: "cursor:pointer" }); hint.textContent = "点切换呼吸模式"; o2w.appendChild(hint);
         const h = svgEl("circle", { cx: c[0], cy: c[1], r: 26, fill: "transparent", style: "cursor:pointer" });
-        const _o2Tip = "<b>O₂ · 氧气调控（全图总开关）</b><br><span class='rx'>点节点切换 有氧 ↔ 无氧（实时重解 pFBA）</span><br><span style='color:#6b6b6b'>有氧：Cyo bo3 氧化酶 44 通量、ATP 合酶正转 70 供 ATP、µ=0.88。<br>无氧：呼吸链熄火、ATP 合酶<b style='color:#c0392b'>反转 -6 耗 ATP</b>维持质子动力、TCA 塌缩(CS 6.9→0.2)、发酵飙升(PFL/乙醇/乙酸)、µ=0.16、必需性重排（gapA/eno 变必需）。<br>无氧下点顶部呼吸链行的 <b>NO₃⁻/TMAO</b> 徽标 → 交替电子受体呼吸，µ 回升 0.54/0.27（FNR 调控）。乙酸/琥珀酸+无氧 = 不可生长——但供 <b>NO₃⁻</b> 可救活（0.16/0.33；TMAO 平衡不了 C₂/C₄ 源的氧化还原，仍不可生长）。</span>";
+        const _o2Tip = "<b>O₂ · 氧气调控（全图总开关）</b><br><span class='rx'>点节点切换 有氧 ↔ 无氧（重算 pFBA 通量）</span><br><span style='color:#6b6b6b'>有氧：Cyo bo3 氧化酶 44 通量、ATP 合酶正转 70 供 ATP、µ=0.88。<br>无氧：呼吸链通量归零、ATP 合酶<b style='color:#c0392b'>反转 -6 耗 ATP</b>维持质子动力、TCA 塌缩(CS 6.9→0.2)、发酵飙升(PFL/乙醇/乙酸)、µ=0.16、必需性重排（gapA/eno 变必需）。<br>无氧下点顶部呼吸链行的 <b>NO₃⁻/TMAO</b> 徽标 → 交替电子受体呼吸，µ 回升 0.54/0.27（FNR 调控）。乙酸/琥珀酸+无氧 = 不可生长——但供 <b>NO₃⁻</b> 可救活（0.16/0.33；TMAO 平衡不了 C₂/C₄ 源的氧化还原，仍不可生长）。</span>";
         h.addEventListener("mouseenter", (ev) => tip(ev, _o2Tip));
         focusable(h, "O₂ 氧 · 呼吸模式切换（有氧/无氧）", toggleO2, _o2Tip);
         h.addEventListener("mousemove", moveTip); h.addEventListener("mouseleave", hideTip);
@@ -1330,14 +1330,18 @@
     // 分层图内的 🌐 chip / 衔接 chip 反向跳回 ic 仍保留。
    // 渲染后防碰撞：可点标签贪心微调（消 O₂/离子泵/壁链/扇形标签最后残余重叠）
 
-    el("cp-minfo").innerHTML = "<b>🌐 E. coli 全细胞代谢总图</b>：一颗革兰阴性杆菌——外膜(孔蛋白/LPS)·周质(肽聚糖)·内膜(呼吸链/ATP合酶/PTS)<b>环绕整个细胞</b>。" +
+    const _introHtml = "<b>E. coli 代谢总览</b>：区室解剖框架 + 带通量的通路模块（示意分区，非组织学）。一颗革兰阴性杆菌——外膜(孔蛋白/LPS)·周质(肽聚糖)·内膜(呼吸链/ATP合酶/PTS)<b>环绕整个细胞</b>。" +
       "代谢物严格按亚细胞位置：胞外碳源/O₂ → 孔蛋白+PTS 穿膜入胞质 → 糖酵解/TCA(胞质) → 氨基酸/核苷酸/脂肪酸；" +
       "发酵产物跨膜分泌出胞；肽聚糖(UDP-GlcNAc→murA-F→D-Ala₂→脂质I/II→MurJ翻转)/LPS 经翻转酶装配到膜壁；拟核 DNA 在胞质内。" +
-      "<b>重点交互</b>：① <b>点右上 O₂ 节点</b>切换有氧↔无氧（实时重解）：顶部呼吸链 NuoⅠ/Cyo 熄火、ATP 合酶<b>反转耗 ATP</b>、TCA 塌缩、发酵飙升；无氧下点呼吸链行的 <b>NO₃⁻/TMAO</b> 徽标 → 厌氧呼吸、µ 回升（FNR 调控）；" +
+      "<b>重点交互</b>：① <b>点右上 O₂ 节点</b>切换有氧↔无氧（重算 pFBA 通量）：顶部呼吸链 NuoⅠ/Cyo 通量归零、ATP 合酶<b>反转耗 ATP</b>、TCA 塌缩、发酵飙升；无氧下点呼吸链行的 <b>NO₃⁻/TMAO</b> 徽标 → 厌氧呼吸、µ 回升（FNR 调控）；" +
       "② <b>asd</b>·必需（ASA→Lys/Met/Thr + 细胞壁 mDAP 唯一来源）；③ 细胞壁装配链（murA-F + D-Ala 支路 alr/ddlB·抗生素靶富集）；" +
       "④ 氨基酸区 <b>转氨网络</b>（Glu=氮枢纽，aspC/tyrB/ilvE 把氮转给各氨基酸——边宽=真实通量）；" +
-      "⑤ 左下 <b>离子泵</b>（K⁺/Mg²⁺/Pi/Fe³⁺/Na⁺）；⑥ <b>琥珀酶名</b>=敲除致死酶（GEM 真值·<b>随碳源/O₂条件变</b>），悬停看必需性；⑦ 底部 <b>🌀 鞭毛</b>+动态调控（转速∝PMF）。<b>点酶名=敲除该反应步</b>看通量重排（🧪 扰动面板=敲单个基因，同工酶可补偿）。";
+      "⑤ 左下 <b>离子泵</b>（K⁺/Mg²⁺/Pi/Fe³⁺/Na⁺）；⑥ 琥珀色酶名为敲除后致死酶（GEM 真值，随碳源/O₂ 条件变化），悬停看必需性；⑦ 底部为鞭毛+动态调控（转速∝PMF）。<b>点酶名可敲除该反应步</b>查看通量重排（扰动面板敲除单个基因，同工酶可补偿）。";
+    el("cp-minfo").innerHTML = _introHtml;
+    IC_INTRO = _introHtml;   // 存介绍长文:复原/换条件回到无敲除态时回写(防旧 KO 摘要残留,见 loadCircuit)
   }
+
+  let IC_INTRO = "";   // renderCircuit 写入的介绍长文:复原/换条件(KO 清空)后回写,防旧敲除摘要残留
 
   let _lcSeq = 0;   // F3(体检): 竞态守卫——快速连点 KO/换条件时,旧回包按序号丢弃
   // P4a 快照注记: 快照地板只含单 token KO bundle——组合敲除不求解不冒充(图保留 WT 通量+红 KO 标),
@@ -1379,7 +1383,7 @@
       const mi = el("cp-minfo");
       if (mi && !mi.dataset.busyNote) {
         mi.dataset.busyNote = "1";
-        mi.innerHTML = '<span style="color:#b8860b">⚠ 代谢求解忙（计算锁等待超时）——通量粒子暂缺，5 秒后自动重试。</span>';
+        mi.innerHTML = '<span style="color:#b8860b">⚠ 代谢求解繁忙，通量粒子暂缺，5 秒后自动重试。</span>';
       }
       setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; loadCircuit(); }, 5000);
       return;
@@ -1459,7 +1463,7 @@
       _rb.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
       _rb.setAttribute("stroke", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
       _rm.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
-      _rm.textContent = air ? "有氧呼吸 · 呼吸链主导" : (eaTxt ? "无氧 " + eaTxt : "无氧发酵 · 呼吸链熄火");
+      _rm.textContent = air ? "有氧呼吸 · 呼吸链主导" : (eaTxt ? "无氧 " + eaTxt : "无氧发酵 · 呼吸链通量归零");
       const atpF = F.ATPS4rpp || 0;
       _rs.textContent = air ? "O₂→Cyo bo3 氧化 · ATP 合酶正转 +" + atpF.toFixed(0) + " 产 ATP"
         : _eaSub ? _eaSub + atpF.toFixed(0)
@@ -1491,6 +1495,8 @@
     el("cp-mapstats").innerHTML = renderFluxStats(items, d, base);
     _syncIcParticles(d);
     _refreshEssLabels();
+    { const m = el("cp-minfo");   // 复原/换条件后 KO 已清 → 回写介绍长文,否则上一轮「已敲(N)」摘要残留、与 WT 图/KPI 自相矛盾
+      if (m && !KO.size && !_lastAct() && IC_INTRO) m.innerHTML = IC_INTRO; }
   }
 
   function _styleIons(F) {        // 离子泵：内流路径宽度/不透明度 ∝ |EX 通量|；记录 _ionFlux 供游走粒子生成率
@@ -1689,21 +1695,21 @@
     const rows = movers.slice(0, 6).map(x => {
       let tag;
       if (!hasBase) tag = x.kf < 0.05 ? ' <b style="color:var(--error)">✕</b>' : "";
-      else if (x.kf < 0.05) tag = ' <b style="color:var(--error)">✕ 断</b>';
+      else if (x.kf < 0.05) tag = ' <b style="color:var(--error)">✕ 已中断</b>';
       else if (x.delta > 0.3) tag = ' <span style="color:#0d7a5f">↑</span>';
       else if (x.delta < -0.3) tag = ' <span style="color:#8a6d1a">↓</span>';
       else tag = "";
       const fluxTxt = hasBase ? (num(x.bf) + " → " + num(x.kf)) : num(x.kf);
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b> · ' + esc(enz(x.g)) + "　" + fluxTxt + tag + '</div>';
     }).join("");
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">致死</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">致死</b>'
       : pc == null ? '生长 ' + num(d.growth)
       : pc >= 97 ? '<b>生长几乎不变</b>（旁路/同工酶补偿）'
-      : '生长 ' + num(d.growth) + '（' + pc + '% of WT）';
+      : '生长 ' + num(d.growth) + '（野生型的 ' + pc + '%）';
     let h = '<div class="cp-card"><div class="gh">扰动 · 敲 ' + esc(ko) + ' <small>M9 葡萄糖 · 通量摘要</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:6px 0">' + verdict + '</div>';
     h += '<div class="k">' + (hasBase ? '通量重排 top' : '主要通量') + '</div>' + (rows || '<div class="cp-muted">无明显通量。</div>');
-    h += '<div class="cp-muted">↑ iML1515 实时重解；' + (hasBase ? '数字=绝对通量，箭头=相对 WT 变化。' : '数字=绝对通量（WT 基线暂不可用）。') + '</div></div>';
+    h += '<div class="cp-muted">↑ iML1515 pFBA 重算；' + (hasBase ? '数字为绝对通量，箭头为相对野生型的变化。' : '数字为绝对通量（野生型基线暂不可用）。') + '</div></div>';
     return h;
   }
 
@@ -1724,13 +1730,13 @@
   // ic 的 6 项 KPI（与拆分前全局六项等价：GAPD/CS/ATPS4rpp rid 键 + 乙酸培养基改"乙酸同化"）
   const IC_KPIS = [
     { l: "µ 生长", g: true, more: "比生长速率 1/h（pFBA 目标）" },
-    { l: "糖酵解 GAPD", pick: ["GAPD", "gapA"], more: "GAPD 通量 = 下游糖碳总通量", gene: "gapA" },
+    { l: "糖酵解 GAPD", pick: ["GAPD", "gapA"], more: "GAPD 通量代表下游糖碳的总通量", gene: "gapA" },
     { l: "TCA CS", pick: ["CS", "gltA"], more: "柠檬酸合酶 = TCA 入口通量", gene: "gltA" },
     { l: "ATP 合酶", pick: ["ATPS4rpp", "atpA"], more: "ATPS4rpp = 氧化磷酸化产 ATP", gene: "atpA" },
     // 乙酸 tile 直绑 EX_ac_e 单键（EX 在 IC_RIDS 内）：旧 pick ["ACKr","PTAr",…] 走 _kpiPick 首个非零，
     // 葡萄糖态无分泌时落空续取 ACKr≈0.51 的循环通量冒充「溢流」；EX_ac_e=0 时如实显示 0.00。
     { l: med => med === "M9_acetate" ? "乙酸同化" : "乙酸溢流", pick: ["EX_ac_e"],
-      more: med => med === "M9_acetate" ? "EX_ac_e<0 = 摄取乙酸→乙酰CoA（ackA/pta 反向承运·碳源入流）" : "EX_ac_e = 乙酸出胞净通量（0 = 无溢流）；无分泌时 ackA/pta 走 ACK/PTA 循环——循环通量≠分泌，看酶卡", gene: ["ackA", "pta"] },
+      more: med => med === "M9_acetate" ? "EX_ac_e<0 = 摄取乙酸→乙酰CoA（逆向摄取乙酸 · 碳源入流）" : "EX_ac_e = 乙酸出胞净通量（0 = 无溢流）；无分泌时 ackA/pta 走 ACK/PTA 循环——循环通量≠分泌，看酶卡", gene: ["ackA", "pta"] },
     { l: "PPP zwf", pick: ["G6PDH2r", "zwf"], more: "G6PDH2r = 戊糖磷酸支路 · 产 NADPH", gene: "zwf" }
   ];
   window.CPVIEWS.ic = ICVIEW;

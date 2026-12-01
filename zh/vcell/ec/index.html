@@ -317,11 +317,11 @@
   <!-- 顶部模式标签：计算视图切换；本地模式另有 chat 视图（公开模式剥离） -->
   <div class="mode-tabs">
     <button class="mode-tab"     data-mode="map"   onclick="switchMode('map')" data-i18n="ec.tab.map">细胞图</button>
-    <button class="mode-tab"     data-mode="sim"   onclick="switchMode('sim')" data-i18n="ec.tab.sim">扰动·文字</button>
+    <button class="mode-tab"     data-mode="sim"   onclick="switchMode('sim')" data-i18n="ec.tab.sim">扰动模拟</button>
     <button class="mode-tab"     data-mode="drug"  onclick="switchMode('drug')" data-i18n="ec.tab.drug">药物靶点</button>
     <button class="mode-tab"     data-mode="design" onclick="switchMode('design')" data-i18n="ec.tab.design">产物设计</button>
     <button class="mode-tab"     data-mode="gene"  onclick="switchMode('gene')" data-i18n="ec.tab.gene">档案</button>
-    <span class="tabs-hint">链接携带当前视图/条件/已敲反应，可直接分享</span>
+    <span class="tabs-hint">链接携带当前视图/条件/已敲除反应，可直接分享</span>
     <!-- S1/WP5(D2 折叠): 物种交叉链接 + 语言镜像 pills 移到标签行右端——站点头在场时
          整条 app bar 隐藏(#vcSiteHeader ~ header.vc-appbar),这两件必须活在标签行里。
          本地态同样在此渲染;id/href/data-i18n 载体原样保留。 -->
@@ -359,11 +359,10 @@
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
             <span id="cp-glab">生长 —</span>
-            <span class="vc-evchip" data-i18n="ec.chip.ref">计算产物 · 研究参考</span>
-            <span class="vc-evchip" data-vc-snap-only hidden data-i18n="ec.chip.snap">静态快照</span>
+            <span class="vc-refnote" data-i18n="ec.chip.ref">计算产物 · 研究参考</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">碳源</label>
-          <select id="cp-medium" title="切换培养基碳源 → 实时重解 pFBA，通量/必需性随之重排">
+          <select id="cp-medium" title="切换培养基碳源后重算 pFBA 通量，通量与必需性随之重排">
             <option value="M9_glucose">葡萄糖</option>
             <option value="M9_acetate">乙酸</option>
             <option value="M9_glycerol">甘油</option>
@@ -376,7 +375,7 @@
         </div>
         <div class="cp-condrow" id="cp-condrow">
           <span class="cp-condlab" data-i18n="ec.cond">条件</span>
-          <button id="cp-o2pill" class="cp-condpill" onclick="CP.toggleO2()" title="有氧↔无氧（驱动 EX_o2_e 重解；ic 图内 O₂ 节点同效）"><span class="cp-pill-v">有氧</span></button>
+          <button id="cp-o2pill" class="cp-condpill" onclick="CP.toggleO2()" title="有氧↔无氧（驱动 EX_o2_e 重算；ic 图内 O₂ 节点同效）"><span class="cp-pill-v">有氧</span></button>
           <button id="cp-ea-no3" class="cp-condpill ea" onclick="CP.toggleEA('no3')" title="无氧下供硝酸盐 → Nar 呼吸">NO₃⁻</button>
           <button id="cp-ea-tmao" class="cp-condpill ea" onclick="CP.toggleEA('tmao')" title="无氧下供 TMAO → Tor 呼吸">TMAO</button>
           <span class="cp-condhint" data-i18n="ec.condHint">无氧下可开交替电子受体</span>
@@ -386,11 +385,16 @@
         <div id="cp-kpis"></div>
       </div>
       <div class="cp-hint">
-        <span class="cp-hint-lead">点线上的<b>酶名</b> = 敲掉这步反应 → 看通量重排、生长变化。</span>
+        <span class="cp-hint-lead" data-i18n="ec.hint.ic.lead">点线上的酶名可敲除该步反应，查看通量重排与生长变化。</span>
         <details class="vc-guide">
           <summary data-i18n="ec.guide">读图指南</summary>
-          <div class="cp-hint-body">线越粗通量越大；<span style="color:var(--error)">红=已敲</span>、灰=没通量。<b>全细胞代谢总图</b>把细胞分层（胞外/外膜/周质/内膜/胞质/拟核），通路=彩条模块，模块间走曲线、TCA 画成环，内膜嵌呼吸链/ATP合酶，右侧离子泵。</div>
+          <div class="cp-hint-body" data-i18n="ec.hint.ic.body">线越粗通量越大；红色表示已敲除，灰色表示当前条件下无通量。代谢总览把细胞分层（胞外 / 外膜 / 周质 / 内膜 / 胞质 / 拟核），各通路以彩条模块表示，模块间走曲线，TCA 画成环，内膜嵌呼吸链与 ATP 合酶，右侧为离子泵。</div>
         </details>
+        <!-- flag/tiles 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
+        <span data-i18n="ec.hint.flag.lead" hidden>点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。</span>
+        <span data-i18n="ec.hint.flag.body" hidden>本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源与氧条件为全局设置，切回代谢总览后生效。</span>
+        <span data-i18n="ec.hint.tiles.lead" hidden>点击酶名可敲除该步反应，查看通量重排与生长变化；悬停酶名可看反应方程与辅因子记账。</span>
+        <span data-i18n="ec.hint.tiles.body" hidden>分层通路图：边色表示所属分区，线宽表示通量大小，反向箭头表示通量为负（反应按相反方向进行），角标为 ATP / NADH 等辅因子的逐反应记账；灰线表示当前条件下无通量。</span>
       </div>
       <div class="cp-regrow">
         <div class="toolgroup">
@@ -416,11 +420,11 @@
             <option value="利福平 Rifampicin">利福平 · RNA聚合酶</option>
             <option value="磷霉素+氨苄 联用">磷霉素+氨苄 · 联用</option>
           </select>
-          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">下药</button>
+          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">给药</button>
         </div>
       </div>
       <div class="cp-chips cp-viewrow" id="cp-viewchips">
-        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">全细胞代谢总图</button>
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">代谢总览</button>
         <button class="cp-chip cp-viewchip" data-v="flag" onclick="CP.setview('flag')" data-i18n="ec.view.flag">鞭毛装置</button>
         <button class="cp-chip cp-viewchip" data-v="carb" onclick="CP.setview('carb')" data-i18n="ec.view.carb">糖代谢</button>
         <button class="cp-chip cp-viewchip" data-v="energy" onclick="CP.setview('energy')" data-i18n="ec.view.energy">能量·TCA</button>
@@ -442,37 +446,39 @@
         <span class="lg"><span class="sw" style="background:#2a7f62"></span>稳态通量</span>
         <span class="lg"><span class="sw" style="background:#0d7a5f"></span>上调</span>
         <span class="lg"><span class="sw" style="background:#8a6d1a"></span>下调</span>
-        <span class="lg"><span class="sw" style="background:var(--error)"></span>已敲/断</span>
-        <span class="lg"><span class="dot" style="background:#c0392b"></span>逆流粒子/反向箭头 = 通量为负（红点沿边反向走）</span>
-        <span class="lg" data-i18n="ec.legend.dash">虚线 = 反向流动（糖异生等）或已敲除</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>已敲除/中断</span>
+        <span class="lg"><span class="dot" style="background:#c0392b"></span>逆流粒子/反向箭头表示通量为负</span>
+        <span class="lg lg-ic">（红点沿边反向走）</span>
+        <span class="lg" data-i18n="ec.legend.dash">虚线表示反向流动（糖异生等）或已敲除</span>
         <span class="lgsep"></span>
-        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>零通量（当前条件不走的备用路线·敲除可活）</span>
-        <span class="lg">离子泵带灰线 = 通量低于显示阈值（Zn²⁺ 泵 10⁻⁵ 级），≠ 敲除可活——Zn²⁺ 泵灰线敲除仍致死</span>
-        <span class="lg"><span class="sw" style="background:#9aa6a0"></span>结构连接（辅酶服务线/穿膜·不载碳流）</span>
-        <span class="lg">呼吸化学粒子：<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>醌池 MQ（空心圈=醌池承运）</span>
-        <span class="lg">线越粗=通量越大 · 细到几乎看不见的线=辅酶/维生素级微量通量(10⁻⁶·仍必需) · 悬停节点/酶看详情 · 点酶名 = 敲掉它催化的那一步反应（同工酶/复合体一起失活）</span>
+        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>零通量（当前条件下未使用的备用途径·敲除后仍可生长）</span>
+        <span class="lg lg-ic">离子泵带灰线表示通量低于显示阈值（Zn²⁺ 泵 10⁻⁵ 量级），灰线不代表敲除后可活——Zn²⁺ 泵灰线敲除仍致死</span>
+        <span class="lg lg-ic"><span class="sw" style="background:#9aa6a0"></span>结构连接（辅酶服务线/穿膜·不载碳流）</span>
+        <span class="lg">呼吸化学粒子：<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="background:#5a8f3a;width:5px;height:5px"></span>醌池 MQ</span>
+        <span class="lg lg-ic"><span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>空心圈 = 醌池承运（与 e⁻ 红以形状区分）</span>
+        <span class="lg">线越粗通量越大 · 几乎不可见的细线表示辅酶/维生素级微量通量（10⁻⁶ 量级·仍必需） · 悬停节点/酶看详情 · 点酶名可敲除其催化的反应步（同工酶/复合体一起失活）</span>
       </div>
-      <div id="cp-minfo" class="cp-minfo">悬停酶名看它是干什么的；点酶名 = 敲掉它催化的那步反应（可连点多个 = 批量敲）；扰动面板 = 敲单个基因（同工酶可补偿）。</div>
+      <div id="cp-minfo" class="cp-minfo">悬停酶名查看其功能；点酶名可敲除其催化的反应步（可连点多个批量敲除）；扰动面板敲除单个基因（同工酶可补偿）。</div>
       <div id="cp-mapstats"></div>
     </section>
 
-    <!-- 扰动·文字 -->
+    <!-- 扰动模拟 -->
     <section class="cpanel" id="cp-sim" style="display:none">
-      <div class="cp-title">扰动模拟 — 敲单个基因（同工酶可补偿；细胞图点击=敲反应步），看细胞怎么重排代谢、生长怎么变（iML1515 实时重解）</div>
+      <div class="cp-title">扰动模拟 — 敲单个基因（同工酶可补偿；细胞图点击=敲反应步），观察细胞如何重排代谢、生长如何变化（由 iML1515 重算 pFBA）</div>
       <div class="cp-input"><input id="cp-ko" placeholder="敲除基因（逗号分隔），如 pfkA 或 acnA,acnB" onkeydown="if(event.key=='Enter')CP.sim()"><button id="cp-sim-btn" class="cp-btn" onclick="CP.sim()">模拟</button></div>
       <div class="cp-chips" id="cp-simchips"></div>
       <div id="cp-simout"></div>
       <div class="cp-divider"></div>
-      <div class="cp-subtitle">合成致死检测 — 两基因单敲都能活、双敲是否致死（涌现，字典查不到）</div>
+      <div class="cp-subtitle">合成致死检测 — 两基因单敲都能活、双敲是否致死（组合效应，无法由单基因数据推得）</div>
       <div class="cp-input"><input id="cp-sla" placeholder="基因 A，如 acnA" onkeydown="if(event.key=='Enter')CP.sl()"><input id="cp-slb" placeholder="基因 B，如 acnB" onkeydown="if(event.key=='Enter')CP.sl()"><button id="cp-sl-btn" class="cp-btn" onclick="CP.sl()">检测</button></div>
       <div id="cp-slout"></div>
     </section>
 
     <!-- 🎯 药物靶点 -->
     <section class="cpanel" id="cp-drug" style="display:none">
-      <div class="cp-title">抗菌药物靶点发现 — 必需 × 序列佐证 × 已知药（第一性原理，非查表）</div>
+      <div class="cp-title">抗菌药物靶点发现 — 必需 × 序列佐证 × 已知药（基于模型推导，非数据库检索）</div>
       <div class="cp-subtitle">抗菌靶点发现 · 必需 × 序列佐证 × 已知药<button class="cp-btn toggle" onclick="CP.toggle('cp-tgtout',CP.targets,this)">找靶点</button></div>
-      <div id="cp-tgtout" class="cp-muted">虚拟细胞自动找出「离了就活不了」的基因 = 候选抗菌靶点。</div>
+      <div id="cp-tgtout" class="cp-muted">虚拟细胞自动找出细菌存活必需的基因 = 候选抗菌靶点。</div>
       <div class="cp-divider"></div>
       <div class="cp-subtitle">✓ 验证 · 对标真实敲除实验（DEG Keio）<button class="cp-btn toggle" onclick="CP.toggle('cp-valout',CP.validate,this)">看准确率</button></div>
       <div id="cp-valout" class="cp-muted"></div>
@@ -481,7 +487,7 @@
 
     <!-- 产物设计 -->
     <section class="cpanel" id="cp-design" style="display:none">
-      <div class="cp-title">产物过产设计 — FSEOF 过表达靶点 + OptKnock 生长偶联 KO（iML1515 化学计量）</div>
+      <div class="cp-title">产物过量合成设计 — FSEOF 过表达靶点 + OptKnock 生长偶联 KO（iML1515 化学计量）</div>
       <div class="cp-input"><input id="cp-prod" placeholder="产物交换反应 id，如 EX_succ_e / EX_lac__D_e" onkeydown="if(event.key=='Enter')CP.design()"><button id="cp-design-btn" class="cp-btn" onclick="CP.design()">设计</button></div>
       <div class="cp-chips" id="cp-prodchips"></div>
       <div id="cp-designout"></div>
@@ -495,11 +501,19 @@
 
     <!-- 档案 -->
     <section class="cpanel" id="cp-gene" style="display:none">
-      <div class="cp-title">基因档案 — 编排全模块：必需性 / 可成药口袋 / 定位 / 互作 / 靶点判读</div>
+      <div class="cp-title">基因档案 — 汇总各模块证据：必需性 / 可成药口袋 / 亚细胞定位 / 互作 / 靶点判读</div>
       <div class="cp-input"><input id="cp-gene" placeholder="基因名或 b-number，如 lpxC / gapA / ompA" onkeydown="if(event.key=='Enter')CP.gene()"><button id="cp-gene-btn" class="cp-btn" onclick="CP.gene()">查询</button></div>
       <div class="cp-chips" id="cp-genechips"></div>
       <div id="cp-geneout"></div>
     </section>
+
+    <!-- 方法与数据来源:三句版页脚(沙门 lab 页 footer.vc-essay 全量版先例),样式 site_skin.css §13
+         通用零新增;与注入的站点页脚同一容器层。en 导出:/docs 链接由 build_site_export SHELL_OVERRIDES
+         摘链接留文字(导出面无 docs 子树)。 -->
+    <footer class="vc-essay">
+      <b data-i18n="ec.methods">方法与数据来源</b> —
+      代谢层：基因组尺度代谢模型 iML1515（K-12 MG1655，1516 基因 / 2712 反应）；生长、基因敲除与必需性均为化学计量推断（aggregate-only，不含序列/位点级数据）。蛋白层：ESM-2 序列探针补足代谢模型覆盖之外基因的必需性预测（与 Keio 单基因删除集一致性约 95%）。本页全部数字为模型推断或文献转录，非直接实验测量，方向性解读需实验验证。完整方法、公式与数据管线见 技术文档。
+    </footer>
     <div id="vcSiteFooter">
 <footer><div class=wrap>
   <img src="../../../assets/logo-white.png" alt="" style="height:40px">
@@ -646,6 +660,8 @@ function runComputeAction(a) {
 document.addEventListener("DOMContentLoaded", () => {
   initPublic();
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // en 树:i18nBoot 会把 .cp-hint 回写成 ic 文案——深链已先定视图,翻译后按当前视图重写一次
+  if (window.CPX && CPX.applyHint) CPX.applyHint(CPX.curView());
   // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
   // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
   // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。

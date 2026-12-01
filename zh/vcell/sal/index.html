@@ -290,7 +290,7 @@
   <div class="mode-tabs">
     <button class="mode-tab on" data-m="map" onclick="SALPANEL.switchMode('map')" data-i18n="sal.tab.map">细胞图</button>
     <button class="mode-tab" data-m="panels" onclick="SALPANEL.switchMode('panels')" data-i18n="sal.tab.panels">计算面板</button>
-    <span class="tabs-hint">深链 /sal/lab#map · #panels · 链接携带当前视图/条件/已敲反应，可直接分享</span>
+    <span class="tabs-hint">深链 /sal/lab#map · #panels · 链接携带当前视图/条件/已敲除反应，可直接分享</span>
     <!-- S1/WP5(D2 折叠): 模型元信息行 + 物种交叉链接 + 语言镜像 pills 移到标签行右端——
          站点头在场时整条 app bar 隐藏(#vcSiteHeader ~ header.vc-appbar),这三件必须活在
          标签行里。本地态同样在此渲染;id/href/data-i18n 载体原样保留。 -->
@@ -326,12 +326,11 @@
         <div class="cp-toolbar">
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
-            <span id="cp-glab">生长 —</span>
-            <span class="vc-evchip" data-i18n="sal.chip.ref">计算产物 · 研究参考</span>
-            <span class="vc-evchip" data-vc-snap-only hidden data-i18n="sal.chip.snap">静态快照</span>
+            <span id="cp-glab" data-i18n="sal.growth.na">生长 —</span>
+            <span class="vc-refnote" data-i18n="sal.chip.ref">计算产物 · 研究参考</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-2)" data-i18n="sal.carbon">碳源</label>
-          <select id="cp-medium" title="切换培养基碳源 → 实时重解 pFBA，通量/必需性随之重排">
+          <select id="cp-medium" title="切换培养基碳源后重算 pFBA 通量，通量与必需性随之重排">
             <option value="M9_glucose">葡萄糖</option>
             <option value="M9_acetate">乙酸</option>
             <option value="M9_glycerol">甘油</option>
@@ -339,32 +338,39 @@
             <option value="M9_maltose">麦芽糖（肠道）</option>
             <option value="M9_galactose">半乳糖（肠道）</option>
             <option value="M9_etha">乙醇胺（肠道·eut·B12 依赖）</option>
-            <option value="M9_SCV">SCV 胞内（厌氧+宿主底物）</option>
+            <option value="M9_SCV">小菌落变异体 SCV 胞内（厌氧+宿主底物）</option>
           </select>
           <button class="cp-btn ghost" onclick="SCP.reset()" data-i18n="sal.reset">复原</button>
         </div>
         <div class="cp-condrow" id="cp-condrow">
           <span class="cp-condlab" data-i18n="sal.cond">条件</span>
-          <button id="cp-o2pill" class="cp-condpill" onclick="SCP.toggleO2()" title="有氧↔无氧（驱动 EX_o2_e 重解；ic 图内 O₂ 节点同效）"><span class="cp-pill-v">有氧</span></button>
+          <button id="cp-o2pill" class="cp-condpill" onclick="SCP.toggleO2()" title="有氧↔无氧（驱动 EX_o2_e 重算；ic 图内 O₂ 节点同效）"><span class="cp-pill-v">有氧</span></button>
           <button id="cp-ea-no3" class="cp-condpill ea" onclick="SCP.toggleEA('no3')" title="无氧下供硝酸盐 → Nar(Z) 呼吸（肠道炎症表型）">NO₃⁻</button>
           <button id="cp-ea-tmao" class="cp-condpill ea" onclick="SCP.toggleEA('tmao')" title="无氧下供 TMAO → Tor 呼吸">TMAO</button>
           <button id="cp-ea-tet" class="cp-condpill ea" onclick="SCP.toggleEA('tet')" title="无氧下供四硫酸盐 S₄O₆²⁻ → Ttr 呼吸（炎症肠道:ROS 氧化硫代硫酸产 S₄O₆²⁻,沙门氏菌特有受体——E. coli K12 无 ttr;1,2-PD 利用的天然耦联受体）">S₄O₆²⁻</button>
-          <button id="cp-ea-dmso" class="cp-condpill ea" onclick="SCP.toggleEA('dmso')" title="无氧下供二甲基亚砜 DMSO → Dms 呼吸（dmsABC·STM0964-66,DMQ 醌醇型·周质反应不泵 H⁺;µ 0.052→0.161 与 TMAO 同档;DMSOR1pp/2pp 本就在 STM_v1_0——图上代表支画 DMQ 醌醇型）">DMSO</button>
+          <button id="cp-ea-dmso" class="cp-condpill ea" onclick="SCP.toggleEA('dmso')" title="无氧下供二甲基亚砜 DMSO → Dms 呼吸（dmsABC·STM0964-66，周质反应，经 DMQ 醌醇型传递电子、不泵质子；无氧+DMSO µ 0.052→0.161，与 TMAO 相当；模型收录 DMSOR1pp/2pp 醌型变体，图上绘制 DMQ 醌醇型代表支）">DMSO</button>
           <span class="cp-condhint" data-i18n="sal.condHint">无氧下可开交替电子受体</span>
         </div>
         <div id="cp-kpis"></div>
       </div>
       <div class="cp-hint">
-        <span class="cp-hint-lead">点击线上的<b>酶名</b> = 敲掉该步反应 → 观察通量重排与生长变化。</span>
+        <span class="cp-hint-lead" data-i18n="sal.hint.ic.lead">点击线上的酶名可敲除该步反应，观察通量重排与生长变化。</span>
         <details class="vc-guide">
           <summary data-i18n="sal.guide">读图指南</summary>
-          <div class="cp-hint-body">线越粗通量越大；<span style="color:var(--error)">红色 = 已敲除</span>，灰色 = 当前条件下无通量（底部「胞内生存带」的带色细虚线 = 通路在模型中、但当前培养基不供相应底物）。
-          <b>两层读图</b>：<b style="color:#a35242">彩色加粗 = 沙门氏菌专属</b>（肠道营养入口 · 无氧呼吸臂 Nar/Tor/Ttr/Frd/Dms · 胞内生存带）；<b style="color:#6b7670">细线 = 肠杆菌共有核心（沿用各通路色）</b>（与 E. coli 同构，只保留代表边——完整版见 E.coli 细胞图）。</div>
+          <div class="cp-hint-body" data-i18n="sal.hint.ic.body">线越粗通量越大；红色表示已敲除，灰色表示当前条件下无通量（底部「胞内生存带」的带色细虚线表示通路在模型中、但当前培养基不供相应底物）。两层读图：彩色加粗边为沙门氏菌专属（肠道营养入口 · 无氧呼吸臂 Nar/Tor/Ttr/Frd/Dms · 胞内生存带）；细线为肠杆菌共有核心，沿用各通路色（与 E. coli 同构，只保留代表边，完整版见 E. coli 细胞图）。</div>
         </details>
+        <!-- flag/spi 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
+        <span data-i18n="sal.hint.flag.lead" hidden>点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。</span>
+        <span data-i18n="sal.hint.flag.body" hidden>本视图为鞭毛装置的结构与调控解剖图，不显示代谢通量；鞭毛基因不在代谢模型中，因此不参与敲除模拟。上方碳源与氧条件为全局设置，切回代谢总览后生效。</span>
+        <span data-i18n="sal.hint.spi.lead" hidden>点击基因名可查看该基因的蛋白必需性预测卡（ESM 探针）。</span>
+        <span data-i18n="sal.hint.spi.body" hidden>本视图为 SPI-1 / SPI-2 三型分泌系统（T3SS）注射装置的解剖图（含调控级联），附体外入侵验证、治疗时程与感染菌载模型曲线；不显示代谢通量，毒力基因不在代谢模型中。图内「致病岛」链接跳转代谢总览的基因组坐标面板。</span>
+        <span data-i18n="sal.hint.vec.lead" hidden>右上「方案 A / 方案 B」可切换载药系统；悬停量级徽标可查看剂量 / 选择性 / 瘤内活菌口径。</span>
+        <span data-i18n="sal.hint.vec.body" hidden>本视图为治疗载体的载药原理示意：载药六步场景（方案 A/B）与宿主（肿瘤）细胞响应机制带（文献整理示意，默认收起，点击标题条展开）。工程载荷与宿主侧通路蛋白不在代谢模型中，机制带成员只提供悬停注记。</span>
       </div>
       <div class="cp-chips cp-viewrow" id="cp-viewchips">
-        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="SCP.setview('ic')" data-i18n="sal.view.ic">全细胞代谢总图</button>
-        <button class="cp-chip cp-viewchip" data-v="spi" onclick="SCP.setview('spi')" data-i18n="sal.view.spi">药物递送（SPI-1/2）</button>
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="SCP.setview('ic')" data-i18n="sal.view.ic">代谢总览</button>
+        <button class="cp-chip cp-viewchip" data-v="spi" onclick="SCP.setview('spi')" data-i18n="sal.view.spi">注射装置（SPI-1/2）</button>
+        <button class="cp-chip cp-viewchip" data-v="vec" onclick="SCP.setview('vec')" data-i18n="sal.view.vec">治疗载体（载药机制）</button>
         <button class="cp-chip cp-viewchip" data-v="flag" onclick="SCP.setview('flag')" data-i18n="sal.view.flag">鞭毛装置</button>
       </div>
       <!-- S1/WP8 手机 1:1 平移提示: ≤700px 由皮肤显示(display 切换,勿用 hidden——
@@ -374,7 +380,7 @@
       <div class="cp-maplegend" id="cp-maplegend">
         <span class="lg"><span class="sw" style="background:#a35242;height:6px"></span><b>彩色加粗=沙门氏菌专属</b>（肠道营养入口 · 无氧呼吸臂 · 胞内生存带）</span>
         <span class="lg"><span class="sw" style="background:linear-gradient(90deg,#2a7f62 0 30%,#2c5fa8 30% 60%,#8a6d3b 60% 100%);height:2.4px"></span>共有核心 = 沿用各通路色（细线 · 同构详见 E.coli 图）</span>
-        <span class="lg"><span class="sw" style="background:#7a3b9c"></span>基因组面板=染色体定位图 + to-scale 岛轨道 + <b>表达中位条</b>（随场景切换 · 点基因看表达与必需性）</span>
+        <span class="lg"><span class="sw" style="background:#7a3b9c"></span>基因组面板：表达态摘要页（常驻 · <b>表达中位条</b>随场景切换）· 基因组轨道页（右上角切换 · 点基因看表达与必需性）</span>
         <span class="lgsep"></span>
         <span class="lg"><span class="dot" style="border:1.6px solid #c9a028;background:transparent"></span>生物量前体</span>
         <span class="lg"><span class="dot" style="border:1.4px dashed #b8860b;background:transparent"></span>分泌产物</span>
@@ -383,12 +389,12 @@
         <span class="lg"><span class="sw" style="background:#2a7f62"></span>稳态通量</span>
         <span class="lg"><span class="sw" style="background:#0d7a5f"></span>上调</span>
         <span class="lg"><span class="sw" style="background:#8a6d1a"></span>下调</span>
-        <span class="lg"><span class="sw" style="background:var(--error)"></span>已敲/断</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>已敲除/中断</span>
         <span class="lgsep"></span>
-        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>零通量（当前条件不走的备用路线·敲除可活）</span>
-        <span class="lg"><span class="sw" style="background:transparent;height:2px;border-top:2.4px dashed #a35242;opacity:.85"></span>沙门专属边零通量 = 保持带色虚线（底物不供/未点亮，非断路）</span>
-        <span class="lg"><span class="sw" style="background:#9aa6a0"></span>灰线=结构/模型缺口/底物不供</span>
-        <span class="lg">线越粗=通量越大（专属边再 +0.9px）· 细到几乎看不见的线=辅酶/维生素级微量通量(10⁻⁶·仍必需) · 点酶名 = 敲掉它催化的那一步反应 · 悬停节点/酶看详情</span>
+        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>零通量（当前条件下未使用的备用途径·敲除后仍可生长）</span>
+        <span class="lg"><span class="sw" style="background:transparent;height:2px;border-top:2.4px dashed #a35242;opacity:.85"></span>沙门专属边零通量时保持带色虚线（底物未供给/通路未激活，并非反应缺失）</span>
+        <span class="lg"><span class="sw" style="background:#9aa6a0"></span>灰线表示结构连接/模型未覆盖/底物未供给</span>
+        <span class="lg">线越粗通量越大（沙门专属边更粗）· 几乎不可见的细线表示辅酶/维生素级微量通量（10⁻⁶ 量级·仍必需）· 点酶名可敲除其催化的反应步 · 悬停节点/酶看详情</span>
       </div>
       <div id="cp-minfo"></div>
       <div id="cp-mapstats"></div>
@@ -409,7 +415,7 @@
           <select id="simMedium"></select>
           <button id="simBtn">敲除模拟</button>
         </div>
-        <div id="simOut" class="note">输入基因后运行。STM_v1_0 全部 1271 个代谢基因可敲。</div>
+        <div id="simOut" class="note">输入基因后运行。STM_v1_0 全部 1271 个代谢基因可敲除。</div>
       </section>
 
       <!-- ② 合成致死 -->
@@ -455,19 +461,19 @@
           <button id="esmBtn">探针查询</button>
           <span id="esmStatus" class="note"></span>
         </div>
-        <div id="esmOut" class="note">蛋白组全量可查（含 GEM 盲区与 SPI/鞭毛毒力基因）；结果 = 探针概率 + ESM 近邻 + GEM 一致性。</div>
+        <div id="esmOut" class="note">蛋白组全量可查（含代谢模型未覆盖基因与 SPI/鞭毛毒力基因）；结果 = 探针概率 + ESM 近邻 + GEM 一致性。</div>
       </section>
 
       <!-- ⑥ 调控级联 (W4) -->
       <section class="panel" style="grid-column: 1 / -1;">
-        <h2>⑥ 调控级联 <span class="hint">TF KO → regulon 表达移变 → E-Flux (STM_v1_0) · 18 文献调控子 + SalCom 推断候选靶 + 本地 TRN</span></h2>
+        <h2>⑥ 调控级联 <span class="hint">转录因子敲除（TF KO）→ 调控子表达变化 → E-Flux 通量约束（STM_v1_0）· 18 个文献整理调控子 + SalCom 推断候选 + 本地转录调控网络</span></h2>
         <div class="row">
           <select id="regTf" style="min-width:210px"></select>
           <select id="regMedium"></select>
           <button id="regBtn">调控▶</button>
           <span id="regStatus" class="note"></span>
         </div>
-        <div id="regOut" class="note">curated 文献调控子 18 个（SPI-1 链 hilA/hilD/sirA · SPI-2 ssrB · SCV phoP · 厌氧 fnr/arcA/narL · 铁 fur · 分解代谢 crp · 氧化·NO oxyR/soxS · 渗透压 ompR · 平台期 rpoS · 多药外排 ramA（沙门特有）· 包膜应激 cpxR · 磷饥饿 phoB · 鞭毛 flhD）+ SalCom 推断候选靶 + 本地 Salmonella TRN。级联语义：激活靶 ↓0.3×、去抑制靶 ↑2.5× → E-Flux 重解；推断候选靶仅展示（[计算] 档），不进 E-Flux。</div>
+        <div id="regOut" class="note">curated 文献调控子 18 个（SPI-1 链 hilA/hilD/sirA · SPI-2 ssrB · SCV phoP · 厌氧 fnr/arcA/narL · 铁 fur · 分解代谢 crp · 氧化·NO oxyR/soxS · 渗透压 ompR · 平台期 rpoS · 多药外排 ramA（沙门特有）· 包膜应激 cpxR · 磷饥饿 phoB · 鞭毛 flhD）+ SalCom 推断候选靶 + 本地 Salmonella TRN。级联语义：激活靶 ↓0.3×、去抑制靶 ↑2.5× → E-Flux 通量重算；推断候选靶仅作展示（标注为「计算推断」），不参与通量计算。</div>
       </section>
 
       <!-- ⑦ 胞内生存 · SalCom (W4) -->
@@ -491,7 +497,7 @@
           <button id="tgtBtn">筛选抗菌靶点</button>
           <span id="tgtStatus" class="note"></span>
         </div>
-        <div id="tgtOut" class="note">在虚拟细胞中逐个敲除全部代谢基因找出致死靶点，按蛋白序列探针置信度与「是否已有已知药物」排序；再在胞内压力态（M9_SCV：无氧 + 宿主铁禁运）下复测每个靶点，区分「内外皆必需」与「只在胞内存活时才必需」的沙门特色靶。</div>
+        <div id="tgtOut" class="note">在虚拟细胞中逐个敲除全部代谢基因找出致死靶点，按蛋白序列探针置信度与「是否已有已知药物」排序；再在胞内压力态（M9_SCV：无氧 + 宿主限铁）下复测每个靶点，区分「内外皆必需」与「只在胞内存活时才必需」的沙门氏菌特异靶点。</div>
       </section>
 
       <!-- ⑨ 闭环 · 主动学习 × traDIS 互验 (W5) -->
@@ -502,7 +508,7 @@
           <button id="tnBtn" style="background:var(--surface);color:var(--accent);border:1px solid var(--accent-dim)">traDIS 互验</button>
           <span id="loopStatus" class="note"></span>
         </div>
-        <div id="prioOut" class="note">排序口径：跨模块分歧（GEM 贫/富 × ESM）× 效应量 × 序列置信；traDIS 已测过的基因自动降权 —— 预算指向既不确定又没人测的基因。</div>
+        <div id="prioOut" class="note">排序依据：跨模块分歧（GEM 最小/丰富培养基 × ESM）× 效应量 × 序列置信；traDIS 已测过的基因自动降权 —— 预算指向既不确定又缺乏实验数据的基因。</div>
         <div id="tnOut"></div>
       </section>
     </div>
@@ -512,23 +518,25 @@
 </main>
 
 <footer class="vc-essay">
+  <!-- 方法与数据来源:通用层恒显;带 data-vc-scope 的段落随当前视图/模式显隐(sal_core._applyHint 同一调度)——
+       基因组面板段只在代谢总览图(ic)、注射装置段只在 spi 视图、治疗载体段只在 vec 视图、肿瘤互作段只在肿瘤模式。 -->
   <b data-i18n="sal.methods">方法与数据来源</b> —
   代谢层：基因组尺度代谢模型 STM_v1_0（LT2 底盘，1271 基因 / 2547 反应，含 B12 补丁计量）；生长、敲除与必需性预测均为化学计量推断
-  （aggregate-only，不含序列/位点级数据）。蛋白层：ESM-2 序列探针覆盖 4439/4554 条 LT2 蛋白——代谢模型 1271 基因之外的 3168 条（≈97%）由探针补足（含毒力基因），
+  （仅聚合层面结果，不含序列/位点级数据）。蛋白层：ESM-2 序列探针覆盖 4439/4554 条 LT2 蛋白——代谢模型 1271 基因之外的 3168 条（≈97%）由探针补足（含毒力基因），
   必需性真值 = 5 个独立实验筛查的共识并集映射到 LT2。表达层：SalCom v2 全基因组 TPM（17 个感染相关条件，
   SL1344 实测、映射至 LT2 基因名）。体内互验：traDIS 宿主定植筛选（鸡/猪/牛）与富培养 Tn-seq 必需基因筛查。
-  调控级联 = 18 个文献整理的调控子 + SalCom 条件对比推断候选靶（仅展示，不进通量计算）+ 本地转录调控网络，E-Flux 表达约束为软约束（旁路可部分补偿）。
-  基因组面板 = RefSeq LT2 注释实坐标（SPI-1/SPI-2 致病岛轨道 + pSLT 毒性质粒环；质粒基因
-  不在代谢模型与蛋白组探针内，为定位展示）。
-  <b>肿瘤互作</b> — 血管 O₂ 场 = 活体成像实测数据（Frontiers Immunol 2025）；FNR 缺氧门、空间定植与共培养
+  调控级联由 18 个文献整理的调控子 + SalCom 条件对比推断候选靶（仅展示，不进通量计算）+ 本地转录调控网络构成，E-Flux 表达约束为软约束（旁路可部分补偿）。
+  <span data-vc-scope="ic">基因组面板 = RefSeq LT2 注释实坐标（SPI-1/SPI-2 致病岛轨道 + pSLT 毒性质粒环；质粒基因
+  不在代谢模型与蛋白组探针内，为定位展示）。</span>
+  <span data-vc-scope="tumor"><b>肿瘤互作</b> — 血管 O₂ 场 = 活体成像实测数据（Frontiers Immunol 2025）；FNR 缺氧门、空间定植与共培养
   为本站模拟（STM 代谢模型 × 现象学肿瘤模型）；血管视图的逐像素生长率场 = STM 代谢模型在该实测几何上的
-  逐点解（O₂ 取真实场，营养取均匀假设值——无逐像素营养测量）。药物递送视图的治疗时程 = 临床前实测锚点
-  （D2/D7/D14 载量）+ 本站感染状态机模型曲线（三室 ODE × 各状态代谢模型生长率 × SalCom 程序活性；
-  D2 为定标点、D7/D14 为留出检验——曲线为方向性预测，转移时刻无逐小时定位数据）。载体底盘的 VNP20009 减毒背景与 LLO/DTA 载荷不在模型内 ——
+  逐点解（O₂ 取真实场，营养取均匀假设值——无逐像素营养测量）。载体底盘的 VNP20009 减毒背景与 LLO/DTA 载荷不在模型内 ——
   载荷以现象学杀伤参数进入；靶向性/药效验证图为临床前实验报告的目测读数（log 轴，±半数量级，仅量级可信），
-  PD-1 联用矩阵为定性示意。方向性预测，需湿实验验证。
-  <b>预测可信度口径</b> — 序列探针/药靶/主动学习等预测端点统一附「来源与置信档」标注
-  （文献/数据库/计算/查表/假设五档，逐条主张可溯源）；头版判别指标一律带置信区间与
+  PD-1 联用矩阵为定性示意。方向性预测，需湿实验验证。</span>
+  <span data-vc-scope="spi"><b>注射装置视图</b> — 体外入侵验证为荧光显微实拍转录；治疗时程 = 临床前实测锚点（D2/D7/D14 载量）+ 本站感染状态机模型曲线（三室 ODE × 各状态代谢模型生长率 × SalCom 程序活性；D2 为定标点、D7/D14 为留出检验——曲线为方向性预测，转移时刻无逐小时定位数据）。</span>
+  <span data-vc-scope="vec"><b>治疗载体视图</b> — 载药六步与宿主响应机制为载体平台资料的学术重绘（示意，非本站实测）；剂量/选择性/药效量级为临床前实验报告读数（log 轴，±半数量级，仅量级可信）。方向性预测，需湿实验验证。</span>
+  <b>预测可信度说明</b> — 序列探针/药靶/主动学习等预测结果统一附「来源与置信等级」标注
+  （文献/数据库/计算/查表/假设五档，逐条主张可溯源；「查表」指读取预计算数据表，非现算）；头版判别指标一律带置信区间与
   随机置换检验，四基线对照表随统计卡提供（单点 AUROC 不单报）。
   <b>局限</b> — 所有数字为模型推断或文献/报告转录，非本站实测；膜蛋白与调控、毒力层只走表达与序列证据；
   体外入侵显微图为载体平台验证报告的转录。完整方法、公式与数据管线见 技术文档。
@@ -557,6 +565,7 @@
 <script src="sal_core.js"></script>
 <script src="sal_map.js"></script>
 <script src="sal_spi.js"></script>
+<script src="sal_vec.js"></script>
 <script src="sal_flag.js"></script>
 <script>
   // ---- mode-tabs + 深链（sal_core 的 jumpEsm 经 window.SALPANEL 回到面板 tab）----
@@ -572,6 +581,7 @@
       if (window.SCP && typeof SCP.animStop === 'function') { mode === 'map' ? SCP.animResume() : SCP.animStop(); }
       if (window.SCPX && SCPX.hideTip) SCPX.hideTip();   // 悬浮框不随 mouseleave 消失（图被切走时同款残留）
       if (window.SCPX && SCPX.syncHash) SCPX.syncHash(mode);   // mode 进深链（replaceState,不污染历史栈）
+      if (window.SCPX && SCPX.applyFooterScope) SCPX.applyFooterScope();   // 页脚方法段随模式切换(tumor 段只在肿瘤模式显示)
     }
   });
   // 页面隐藏（切 tab/最小化）兜底暂停；恢复可见且正停在细胞图 → 续走（不补帧，相位冻结后原地续画）
@@ -595,6 +605,8 @@
   })();
   // i18nBoot(P-E0)：zh 默认零 DOM 改动；非 zh 替换 data-i18n 文案 + 显示语言切换 stub
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // en 树:i18nBoot 会把 .cp-hint 的 data-i18n 节点回写成 ic 文案——深链已先定视图,故翻译后按当前视图重写一次
+  if (window.SCPX && SCPX.applyHint) SCPX.applyHint(SCPX.curView());
 </script>
 </body>
 </html>

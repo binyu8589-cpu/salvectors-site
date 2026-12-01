@@ -102,11 +102,11 @@
       const iz = z.icz || null;   // zone 级跳转：→ ic 对应分区（无映射则不显示）
       if (iz) {
         const c = svgEl("text", { x: z.x + z.w - 9, y: z.y + 15, "text-anchor": "end", fill: z.col, "font-size": 10, "font-weight": 600, class: "cp-tile-chip" });
-        c.textContent = "whole-cell map"; c.style.cursor = "pointer";   // 学术图不加 emoji：emoji 徽记改文字（语义不变）
-        const _chTip = "See this zone's position and upstream/downstream links in the <b>whole-cell metabolic map</b>";
+        c.textContent = "Overview"; c.style.cursor = "pointer";   // 学术图不加 emoji：emoji 徽记改文字（语义不变）
+        const _chTip = "See this zone's position and upstream/downstream links in the <b>metabolic overview</b>";
         c.addEventListener("mouseenter", ev => tip(ev, _chTip));
         c.addEventListener("mousemove", moveTip); c.addEventListener("mouseleave", hideTip);
-        focusable(c, z.label + " — jump to the matching zone of the whole-cell map", () => CPX.jumpTo("ic", iz), _chTip);
+        focusable(c, z.label + " — jump to the matching zone of the metabolic overview", () => CPX.jumpTo("ic", iz), _chTip);
         G.appendChild(c);
       }
     });
@@ -192,7 +192,7 @@
       t.textContent = V.nlab[met] || met;
       h.appendChild(t);
       const hit = svgEl("circle", { cx: c[0], cy: c[1], r: 12, fill: "transparent", class: "hit" });
-      if (vid === "energy" && met === "O2") { hit.style.cursor = "pointer"; focusable(hit, "O₂ oxygen · respiration mode switch (aerobic/anaerobic)", () => CPX.toggleO2(), "<b>O₂ · oxygen regulation</b><br><span class='rx'>click = aerobic ↔ anaerobic (pFBA re-solved live)</span>"); }
+      if (vid === "energy" && met === "O2") { hit.style.cursor = "pointer"; focusable(hit, "O₂ oxygen · respiration mode switch (aerobic/anaerobic)", () => CPX.toggleO2(), "<b>O₂ · oxygen regulation</b><br><span class='rx'>click to toggle aerobic ↔ anaerobic (pFBA recomputed)</span>"); }
       hit.addEventListener("mouseenter", ev => tileTipNode(ev, k, V));
       hit.addEventListener("mousemove", moveTip); hit.addEventListener("mouseleave", hideTip);
       h.appendChild(hit);
@@ -219,7 +219,7 @@
       const w = svgEl("text", { id: "pool_w_" + pl.id, x: 0, y: 24, "text-anchor": "middle", fill: "#5a635c", "font-size": 7.5 });
       w.textContent = "";
       g.appendChild(l); g.appendChild(v); g.appendChild(w);
-      g.addEventListener("mouseenter", ev => tip(ev, "<b>" + pl.label + "</b> = Σ (per-step stoichiometric coefficient × live pFBA flux)<br><span style='color:#6b6b6b'>Large number = current (including knockouts), small = WT baseline. Signs flip automatically when a reversible reaction runs backwards.</span>"));
+      g.addEventListener("mouseenter", ev => tip(ev, "<b>" + pl.label + "</b> is the reaction steps' pFBA fluxes summed with their stoichiometric coefficients<br><span style='color:#6b6b6b'>large number = current value (including knockouts), small = wild-type baseline. Reversible reactions flip sign automatically when flow reverses.</span>"));
       g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
       D.appendChild(g);
     });
@@ -304,7 +304,7 @@
       const t = svgEl("text", { x: 0, y: 3, "text-anchor": "middle", fill: "#47792f", "font-size": 8.5, "font-weight": 700 });
       t.textContent = a[2];
       g.appendChild(r); g.appendChild(t); D.appendChild(g);
-      const _eaTip = "click = " + (a[0] === "no3" ? "supply nitrate (Nar respiration lights up)" : "supply TMAO (Tor respiration lights up)") + "<br><span style='color:#6b6b6b'>only active under anoxia; click again to switch off</span>";
+      const _eaTip = "Click " + (a[0] === "no3" ? "supply nitrate (enabling Nar respiration)" : "supply TMAO (enabling Tor respiration)") + "<br><span style='color:#6b6b6b'>only active under anoxia; click again to switch off</span>";
       g.addEventListener("mouseenter", ev => tip(ev, _eaTip));
       g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
       focusable(g, a[2] + " — alternate electron acceptor (supply/cut off under anoxia)", () => CPX.toggleEA(a[0]), _eaTip);
@@ -470,6 +470,7 @@
 
   let _ltSeq = 0;   // F3(体检): 竞态守卫
   async function loadTile(vid) {
+    if (CPX.curView() !== vid) return;   // W7: 已切走的视图不回写(setview 竞态——慢回包会盖掉当前视图的 KPI/注记)
     const V = T[vid]; if (!V) return;
     const seq = ++_ltSeq;
     const medium = el("cp-medium").value;
@@ -480,14 +481,14 @@
     let base = null, d = null;
     try {
       if (!BASE_TILES[key]) BASE_TILES[key] = await fetchMapGenes("", rids, medium, o2v, eav);
-      if (seq !== _ltSeq) return;
+      if (seq !== _ltSeq || CPX.curView() !== vid) return;   // await 期间可能已切视图/已发新请求
       base = BASE_TILES[key];
       // P4a: 快照仅单 token KO bundle——组合敲除不求解(保留 WT 通量+红 KO 标),由 loadCircuit 同款注记兜底
       d = (KO.size && !(KO.size > 1 && window.CMCORE && CMCORE.snapState && CMCORE.snapState() === "snapshot")) ? await fetchMapGenes([...KO].join(","), rids, medium, o2v, eav) : base;
-      if (seq !== _ltSeq) return;
+      if (seq !== _ltSeq || CPX.curView() !== vid) return;
     } catch (e) {
       // F1/F2 契约: 失败保留当前显示 + 红字提示 + 自动重试,不回退 WT 冒充结果
-      if (seq !== _ltSeq) return;
+      if (seq !== _ltSeq || CPX.curView() !== vid) return;
       const rawMsg = String((e && e.message) || e);
       if (rawMsg.indexOf("snapshot_unavailable") === 0) {   // P4a: 快照不含此条件/敲除 → 注记,不空转重试
         const mi = el("cp-minfo");
@@ -500,16 +501,16 @@
         mi.innerHTML = '<span style="color:var(--error)">✕ solve failed (' + esc(String((e && e.message) || e)) +
           ') — keeping the current display; retrying automatically in 5 s.</span>';
       }
-      setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; loadTile(vid); }, 5000);
+      setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; if (CPX.curView() === vid) loadTile(vid); }, 5000);
       return;
     }
     if (!base || !base.fluxes || !d || !d.fluxes) {
       const mi = el("cp-minfo");
       if (mi && !mi.dataset.busyNote) {
         mi.dataset.busyNote = "1";
-        mi.innerHTML = '<span style="color:#b8860b">⚠ Metabolic solver busy (compute-lock wait timed out) — retrying automatically in 5 s.</span>';
+        mi.innerHTML = '<span style="color:#b8860b">the metabolic solve is busy; please wait — retrying in 5 s.</span>';
       }
-      setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; loadTile(vid); }, 5000);
+      setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; if (CPX.curView() === vid) loadTile(vid); }, 5000);
       return;
     }
     const F = d.fluxes || {}, B = base.fluxes || {};

@@ -15,6 +15,10 @@
     const ti = svgEl("text", { x: 16, y: 17, fill: "#a35242", "font-size": 10.5, "font-weight": 500 });
     ti.textContent = "鞭毛 · 运动装置（基体+钩+丝+马达+趋化）· FliC/FljB 相变异 · 点基因名查 ESM";
     D.appendChild(ti);
+    // 诚实档水印:随裁剪截图走;次级承载(主承载=轨内 vc-refnote),非交互不进 focusable。
+    // 位置=画布右下角(y480 实测零文本相交):右上 y17 的题带在 en 树标题更长,实测相交。
+    const wm = svgEl("text", { x: 764, y: 480, "text-anchor": "end", "font-size": 9, fill: "#7a8580" });
+    wm.textContent = "计算产物 · 研究参考"; D.appendChild(wm);
     const gl = (x, y, g, anc) => {
       // 无 id:fliC/fljB 在丝侧与相变异盒各挂一次,重复 DOM id 非法且未来 getElementById 只会命中其一
       const t = svgEl("text", { x, y, "text-anchor": anc || "middle", class: "glabel" });

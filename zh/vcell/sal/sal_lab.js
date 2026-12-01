@@ -66,7 +66,7 @@ async function loadGrowthStrip() {
       return `<span class="chip${v < 1e-6 ? " zero" : (k === "rich" ? " rich" : "")}" ${extra || ""}>${zh}<b>${fmt(v, 3)}</b></span>`;
     };
     const strip = MEDIA.map(([k, zh]) => chip(k, zh)).join("")
-      + chip("M9_lactose", "乳糖 M9", 'title="LT2 基因组无 lac 操纵子(经典乳糖不发酵表型)——GEM 无对应反应,LP 0 为真缺"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
+      + chip("M9_lactose", "乳糖 M9", 'title="LT2 基因组无 lac 操纵子(经典乳糖不发酵表型)——GEM 无对应反应，通量为 0 属真实缺失"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
     $("growthStrip").innerHTML = strip;
   } catch (e) {
     $("growthStrip").innerHTML = `<span class="chip">生长谱加载失败: ${esc(e.message)}</span>`;
@@ -147,7 +147,7 @@ async function runValidate() {
         <div class="stat"><b>${d.n_model_genes}</b><span>GEM 全扫描基因</span></div>
       </div>
       <div class="legend">
-        真值覆盖 230 = <b>79 在模型内</b>（模型可见分母）+ 27 有编号非代谢 + 124 模型盲区（由 ESM 序列探针补充）·
+        真值覆盖 230 = <b>79 在模型内</b>（模型可见分母）+ 27 有编号非代谢 + 124 个模型未覆盖基因（由 ESM 序列探针补充）·
         rich 培养基 (WT μ=${fmt(d.wt_growth, 3)}) · 混淆 TP${c.TP} / FP${c.FP} / TN${c.TN} / FN${c.FN} ·
         模型对全部 230 个必需基因的覆盖 = ${pct(d.coverage_of_deg)}
       </div>
@@ -172,7 +172,7 @@ async function runValidate() {
 /* ── ④ 条件必需 ───────────────────────────────────────────── */
 async function runCond(scan) {
   const gene = scan ? "" : $("condGene").value.trim();
-  if (!scan && !gene) { $("condOut").innerHTML = '<span class="note">输入基因逐条件检查，或点「核心 vs 条件性」跑全基因组扫描。</span>'; return; }
+  if (!scan && !gene) { $("condOut").innerHTML = '<span class="note">输入基因逐条件检查，或点「核心 vs 条件性」运行全基因组扫描。</span>'; return; }
   const btn = scan ? $("condScanBtn") : $("condBtn"); btn.disabled = true;
   $("condOut").innerHTML = '<span class="note">求解中…</span>';
   try {
@@ -224,9 +224,9 @@ async function loadEsmStats() {
     }
     const p = d.probe, c = d.complementarity, e = d.evo2;
     const ci = p.auroc_ci_consensus, ci1 = p.auroc_ci_deg1011_only;
-    const evo2Line = e ? `<div class="note">Evo2-7B 对照：consensus AUROC ${fmt(e.auroc_consensus, 3)}（覆盖 ${e.matched}/${e.union_names} 个屏幕名，SL1344 命名空间；两探针评估宇宙不同，仅方向性参照）。</div>` : "";
+    const evo2Line = e ? `<div class="note">Evo2-7B 对照：consensus AUROC ${fmt(e.auroc_consensus, 3)}（覆盖 ${e.matched}/${e.union_names} 个筛查基因名，SL1344 命名空间；两探针评估宇宙不同，仅方向性参照）。</div>` : "";
     const sg = d.salfit_gate;
-    const salfitLine = sg ? `<div class="note">SalFit 多任务残差模型：体外判死 OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs 最强基线 ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">过门槛 · 已接入基因卡</b>' : '<span style="color:var(--warn)">未过门槛 · 基因卡不接入</span>'}${sg.att_best ? `；体内衰减头 ${fmt(sg.att_best, 3)}（traDIS 三宿主）` : ""}。<code>/sal/api/salfit</code> 看全表。</div>` : "";
+    const salfitLine = sg ? `<div class="note">SalFit 多任务残差模型：体外判死 OOF AUROC <b>${fmt(sg.salfit_auroc, 3)}</b> vs 最强基线 ${esc(sg.best_baseline)} ${fmt(sg.best_baseline_auroc, 3)} → ${sg.pass ? '<b style="color:var(--ok)">达到预设门槛 · 已接入基因卡</b>' : '<span style="color:var(--warn)">未达门槛 · 基因卡不接入</span>'}${sg.att_best ? `；体内衰减头 ${fmt(sg.att_best, 3)}（traDIS 三宿主）` : ""}。完整对照表见技术文档。</div>` : "";
     let baseRows = "";
     if (d.evalkit_baselines) {
       baseRows = d.evalkit_baselines.rows.map((r) =>
@@ -235,7 +235,7 @@ async function loadEsmStats() {
          <td class="num">${fmt(r.auprc, 3)}</td><td class="num">${_pFmt(r.null_p.p)}</td></tr>`).join("");
       baseRows = `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.8rem;color:var(--text-2);user-select:none">四基线一键表（AUROC 口径 · 分层 bootstrap 95% CI · 标签置换 null p）</summary>
         <table style="margin-top:5px"><tr><th>打分器</th><th class="num">n / 正例</th><th class="num">AUROC</th><th class="num">95% CI</th><th class="num">AUPRC</th><th class="num">null p</th></tr>${baseRows}</table>
-        <div class="note">${esc(d.evalkit_baselines.note)} 比较口径：各行 n = 该打分器有话语权的基因数（GEM 只覆盖模型内 1250 基因），跨行比较先看宇宙。</div></details>`;
+        <div class="note">${esc(d.evalkit_baselines.note)} 比较基准说明：各行 n 为该打分器覆盖的基因数（GEM 只覆盖模型内 1250 基因），跨行比较先确认各行覆盖范围。</div></details>`;
     }
     box.innerHTML = `
       <div class="stat"><b>${fmt(p.auroc_consensus, 3)}</b><span>AUROC · 多屏共识真值${ci && ci.lo != null ? `<br>95% CI ${fmt(ci.lo, 2)}–${fmt(ci.hi, 2)} · ${_pFmt(p.null_p_consensus && p.null_p_consensus.p)}` : ""}</span></div>
@@ -292,7 +292,7 @@ async function runEsm() {
       <div class="verdict ${badgeCls}" style="font-size:0.85rem">${esc(d.badge_zh)}</div>
       ${d.model_note ? `<div class="note" style="color:#8a6d3b">模型边界：${esc(d.model_note)}</div>` : ""}
       <div class="nums">
-        <span class="n">代谢模型<b>${d.gem.in_gem ? "在" : "不在(盲区)"}</b></span>
+        <span class="n">代谢模型<b>${d.gem.in_gem ? "在" : "模型未覆盖"}</b></span>
         ${d.gem.in_gem ? `<span class="n">模型富培 KO<b>${fmt(d.gem.ko_growth, 2)}${d.gem.essential ? " (必需)" : ""}</b></span>` : ""}
         <span class="n">真值<b>${esc(truthBits)}</b></span>
       </div>
@@ -322,7 +322,7 @@ async function runRegulator() {
   const tf = $("regTf").value;
   if (!tf) return;
   $("regBtn").disabled = true;
-  $("regStatus").textContent = "E-Flux 重解中…";
+  $("regStatus").textContent = "E-Flux 通量重算中…";
   try {
     const d = await api(`/sal/api/regulator?tf=${encodeURIComponent(tf)}&medium=${$("regMedium").value}`);
     const gr = d.growth_ratio;
@@ -336,7 +336,7 @@ async function runRegulator() {
     if (d.program) {
       const missing = (d.program.missing || []).length
         ? ` · 未联上(${d.program.missing.length}): ${d.program.missing.slice(0, 6).map(esc).join(",")}` : "";
-      prog = `<div class="blindbox"><b>${esc(d.program.zh)}</b> — 该程序多为代谢模型外的毒力基因,SalCom 实测 TPM(中位)是它们唯一的定量话语权：
+      prog = `<div class="blindbox"><b>${esc(d.program.zh)}</b> — 该程序多为代谢模型外的毒力基因,SalCom 实测 TPM(中位)是它们唯一的定量证据来源：
         ${_condStrip(d.program.medians, d.program.sig_cond)}${missing}</div>`;
     }
     let inf = "";
@@ -353,12 +353,12 @@ async function runRegulator() {
       <div class="nums">
         <span class="n">regulon<b>${d.n_regulon}</b></span>
         <span class="n">代谢靶(E-Flux)<b>${d.n_metabolic}</b></span>
-        <span class="n">GEM 盲区靶<b>${d.n_blind}</b></span>
+        <span class="n">模型未覆盖靶点<b>${d.n_blind}</b></span>
         ${d.inferred ? `<span class="n">推断候选<b>${d.inferred.n_novel}</b></span>` : ""}
         <span class="n">WT μ<b>${fmt(d.wt_growth, 3)}</b></span>
       </div>
       ${reg ? `<div class="legend" style="margin:4px 0">代谢靶(<span style="color:var(--accent)">↓激活靶</span>/<span style="color:#3c7a2a">↑去抑靶</span>)：</div><div style="line-height:1.9">${reg}</div>` : ""}
-      ${blind ? `<div class="blindbox">GEM 盲区(毒力/膜蛋白,STM_v1_0 不可见 → 表达层才有话语权): ${blind}</div>` : ""}
+      ${blind ? `<div class="blindbox">代谢模型未覆盖（毒力/膜蛋白基因，STM_v1_0 不可见；仅表达层提供证据）: ${blind}</div>` : ""}
       ${prog}
       ${inf}
       <div class="note">${esc(d.note)}</div>`;
@@ -417,7 +417,7 @@ async function salcomProg(key) {
     $("salcomProg").innerHTML = `
       <div class="nums"><span class="n">基因盒<b>${d.n_joined}/${d.n_genes}</b></span></div>
       ${_strip(d.medians, d.sig_cond)}
-      ${top ? `<table style="margin-top:14px"><tr><th>签名条件 top 基因</th><th class="num">TPM（esp/厌氧/铁限/inspi2/巨噬）</th></tr>${top}</table>` : ""}
+      ${top ? `<table style="margin-top:14px"><tr><th>签名条件 top 基因</th><th class="num">TPM（ESP 分泌态/厌氧/铁限制/InSPI2 酸诱导/巨噬细胞胞内）</th></tr>${top}</table>` : ""}
       <div class="note">${esc(d.note)}${missing}</div>`;
   } catch (e) { $("salcomProg").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
@@ -445,7 +445,7 @@ async function runSalcomGene() {
       <div class="nums"><span class="n">基因<b>${esc(d.gene)}</b></span><span class="n">SL1344 号<b>${esc(d.tag)}</b></span>
         <span class="n">峰条件<b>${esc(d.best_cond)}</b></span><span class="n">峰值<b>${peak}</b></span></div>
       <div style="margin-top:8px">${rows}</div>
-      <div class="note">TPM=SalCom v2 实测（${esc(d.how === "a" ? "SL1344 直接注释名" : "同蛋白 md5 联join")}）；P=同条件全基因组百分位。</div>`;
+      <div class="note">TPM=SalCom v2 实测（${esc(d.how === "a" ? "SL1344 直接注释名" : "同一条蛋白序列（md5 一致）联接")}）；P=同条件全基因组百分位。</div>`;
   } catch (e) { $("salcomOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   finally { $("salcomBtn").disabled = false; $("salcomStatus").textContent = ""; }
 }
@@ -555,7 +555,7 @@ function _miniNutrient(S, key, zh, w) {
 /* ── T-b 治疗窗口热图: dose × payload 设计空间, 点击任意格 → 滑块联动 + 重跑 ── */
 let _landScen = "engineered";
 async function runLandscape() {
-  $("landOut").innerHTML = '<span class="note">扫描设计空间（15×15 剂量-杀伤网格 × 3 情景；首次约 20 s——675 条轨迹逐格插值，同参数秒回）…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
+  $("landOut").innerHTML = '<span class="note">扫描设计空间（15×15 剂量-杀伤网格 × 3 情景；首次约 20 s——675 条轨迹逐格插值，相同参数即时返回）…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
   try {
     const d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`);
     const nD = d.dose.length, nK = d.kill.length, CW = 26, CH = 18, PX = 46, PY = 26;
@@ -795,7 +795,7 @@ function _renderVessel() {
    ══════════════════════════════════════════════════════════════ */
 async function runTargets() {
   $("tgtBtn").disabled = true;
-  $("tgtStatus").textContent = "全基因组敲除扫描 + 胞内压力态批扫中（首次约 3 s）…";
+  $("tgtStatus").textContent = "全基因组敲除扫描 + 胞内压力态批量扫描中（首次约 3 s）…";
   try {
     const d = await api("/sal/api/drugtargets");
     const cls = (c) => c === "内外皆必需" ? "var(--warn)" : c === "无碍" ? "#6d7873" : "#7c3aed";
@@ -850,7 +850,7 @@ async function runPrio() {
         <span class="n">稳健分歧<b>${d.n_robust}</b></span>
         <span class="n">traDIS 已测<b>${d.n_tnseq_annotated}</b></span>
       </div>
-      <table><tr><th>基因</th><th>类别</th><th class="num">GEM 贫/富</th><th class="num">ESM p</th><th class="num" title="SalFit 必需头 5 折集成方差(近似后验不确定性),折间分歧大=模型真不确定">EIG</th><th>traDIS</th><th class="num">score</th></tr>${rows}</table>
+      <table><tr><th>基因</th><th>类别</th><th class="num" title="GEM 最小培养基/丰富培养基单敲生长">GEM 最小/丰富</th><th class="num">ESM p</th><th class="num" title="SalFit 必需头 5 折集成方差(近似后验不确定性),折间分歧大=模型真不确定">EIG</th><th>traDIS</th><th class="num">score</th></tr>${rows}</table>
       <div class="note">${esc(d.note)}</div>
       ${_honestyBox(d.honesty)}`;
   } catch (e) { $("prioOut").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
@@ -896,12 +896,12 @@ async function runTnseq() {
       const num = (x) => (x != null ? x : "—");
       glmHtml = `
       <div class="nums">
-        <span class="n">原文表 GLMVCD ES<b>${(gc.orig_counts || {}).ES ?? "—"}</b></span>
-        <span class="n">按名联上<b>${gc.n_joined_by_name ?? "—"}</b></span>
-        <span class="n">我们 ES 的原文纯度<b>${gc.our_es_purity_vs_origES != null ? pct(gc.our_es_purity_vs_origES) : "—"}</b></span>
+        <span class="n">原文表（doi:10.57745/GLMVCD）ES<b>${(gc.orig_counts || {}).ES ?? "—"}</b></span>
+        <span class="n">按基因名匹配联接<b>${gc.n_joined_by_name ?? "—"}</b></span>
+        <span class="n">本站 ES 与原文清单一致率<b>${gc.our_es_purity_vs_origES != null ? pct(gc.our_es_purity_vs_origES) : "—"}</b></span>
       </div>
-      <details><summary>原文表 × 自重分析 —「ES 253 vs 原文 495」量化闭环</summary>
-        <table><tr><th>原文 ES（联上 ${Object.values(fate).reduce((a, b) => a + b, 0)} 个）在我们这的去向</th><th class="num">n</th><th class="num">我们侧饱和度</th></tr>
+      <details><summary>原文表 × 本站重分析 —「ES 253 vs 原文 495」量化对照</summary>
+        <table><tr><th>原文 ES（联上 ${Object.values(fate).reduce((a, b) => a + b, 0)} 个）在本站的去向</th><th class="num">n</th><th class="num">本站侧饱和度</th></tr>
         <tr><td>仍 ES（干净空段保持）</td><td class="num">${fate.ES || 0}</td><td class="num">${num(sat.ES)}</td></tr>
         <tr><td>降级 GD（中部插入部分填补）</td><td class="num">${fate.GD || 0}</td><td class="num">${num(sat.GD)}</td></tr>
         <tr><td>降级 NE（重度填补）</td><td class="num">${fate.NE || 0}</td><td class="num">${num(sat.NE)}</td></tr></table>
@@ -1019,9 +1019,10 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
   ensureTumor: () => {                                                 // W6 肿瘤 tab 首次进入 → 自动取真实 O₂ 场(缓存后零成本)
     if (!_VESSEL[_vesselWhich]) runVessel();
   },
-  jumpPai: () => {                                                     // W7: 肿瘤横幅/药物递送视图 → 基因组致病岛轨道
+  jumpPai: () => {                                                     // W7: 药物递送视图 → 基因组致病岛轨道
     if (window.SALPANEL && SALPANEL.switchMode) SALPANEL.switchMode("map");
     if (window.SCP && window.SCPX && SCPX.curView() !== "ic") SCP.setview("ic");
+    if (window.SALPANEL && SALPANEL.genomeFaceTo) SALPANEL.genomeFaceTo("tracks");   // 落点即轨道面(#cp-genome-panel 恒含 rect,bbox 恒非空,display:none 不影响)
     setTimeout(() => {
       const svg = $("cp-cellmap"), g = $("cp-genome-panel");
       if (!svg || !g) return;
@@ -1037,7 +1038,7 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
       flash.setAttribute("rx", 12); flash.setAttribute("class", "cp-pai-flash");
       svg.appendChild(flash);
       setTimeout(() => flash.remove(), 2400);
-    }, 160);
+    }, 260);
   },
 });
 

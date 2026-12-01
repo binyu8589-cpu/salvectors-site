@@ -76,7 +76,7 @@
     gl(108, 178, "fliA", "end"); sl(142, 178, "σ28", "start", "#7a8580"); gl(210, 178, "flgM", "start"); sl(210, 190, "⊣ anti-σ", "start");
     E.appendChild(svgEl("line", { x1: 132, y1: 194, x2: 132, y2: 212, stroke: "#7a8580", "stroke-width": 1.5, "marker-end": "url(#cparrow)" }));
     sl(132, 226, "class3：丝 / 马达 / 趋化", "middle", "#5a635c");
-    el("cp-minfo").innerHTML = "<b>🌀 鞭毛 · 运动装置</b>：调控级联 FlhDC(总开关)→σ28(FliA)→丝/马达/趋化。" +
+    el("cp-minfo").innerHTML = "<b>鞭毛 · 运动装置</b>：调控级联 FlhDC(总开关)→σ28(FliA)→丝/马达/趋化。" +
       "结构基因不在代谢 FBA 里——此图=解剖+调控。马达靠<b>质子动力势(PMF)</b>转动；fliC 是最丰富蛋白之一（巨大蛋白质组负担）。" +
       ' <span style="color:var(--accent)">点基因名 → 看档案</span>。';
   }
@@ -88,7 +88,7 @@
       svg.style.aspectRatio = "";
       svg.setAttribute("viewBox", "0 0 780 495");
       const ms = el("cp-mapstats"); if (ms) ms.innerHTML = "";
-      const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">🌀 鞭毛装置为结构 + 调控图 · 不载代谢通量</div>';
+      const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">鞭毛装置为结构 + 调控图 · 不载代谢通量</div>';
       renderflagella();
     }
   };   // 无 load/reload/stop：解剖图，不载通量、无动画循环

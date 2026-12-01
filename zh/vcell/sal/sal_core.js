@@ -30,9 +30,9 @@
 
   // 基因/代谢物 tooltip 中文表（E. coli DESC 的超集保留——sal_map 的 IC_DESC 会按基因覆盖/补全）
   const DESC = {
-    pgi:["磷酸葡萄糖异构酶","G6P ⇌ F6P","糖酵解第2步；敲了碳可改走戊糖磷酸支路"], pfkA:["磷酸果糖激酶","F6P → FBP","糖酵解关键限速、不可逆承诺步"], fbaA:["果糖二磷酸醛缩酶","FBP → G3P + DHAP","把6碳糖劈成两个3碳"], tpiA:["丙糖磷酸异构酶","DHAP ⇌ G3P","让两个3碳都进下游产能"], gapA:["甘油醛3磷酸脱氢酶","G3P → 1,3-BPG","糖酵解产能/NADH关键步、几乎唯一"], pgk:["磷酸甘油酸激酶","1,3-BPG → 3PG","糖酵解产第一个 ATP"], eno:["烯醇化酶","2PG → PEP","糖酵解倒数第二步"], pykF:["丙酮酸激酶","PEP → 丙酮酸","产 ATP；有 pps 旁路可绕"], zwf:["葡萄糖6磷酸脱氢酶","G6P → 6PG","戊糖磷酸支路入口、产 NADPH"], gltA:["柠檬酸合酶","乙酰CoA + OAA → 柠檬酸","TCA 循环第一步"], icd:["异柠檬酸脱氢酶","异柠檬酸 → αKG","TCA、产 NADPH"], fumA:["延胡索酸酶","延胡索酸 → 苹果酸","TCA"], mdh:["苹果酸脱氢酶","苹果酸 → OAA","TCA、再生草酰乙酸"], ppc:["磷酸烯醇丙酮酸羧化酶","PEP → OAA","回补反应、给 TCA 补中间体"], glmS:["谷氨酰胺-F6P 转氨酶","F6P → 氨基葡萄糖6P","把糖引向细胞壁 + LPS 的氨基糖前体"], murA:["UDP-GlcNAc 烯醇丙酮酸转移酶","→ 肽聚糖前体","细胞壁合成第1步（磷霉素 fosfomycin 靶点）"], murE:["UDP-MurNAc-三肽合成酶","肽聚糖肽链延伸","细胞壁合成"], lpxC:["脂质A 去乙酰酶","→ 脂质A","外膜 LPS 合成承诺步、抗菌药靶点"], kdsA:["KDO-8-磷酸合成酶","→ KDO","LPS 核心糖"], fabD:["丙二酰CoA-ACP 转酰酶","丙二酰CoA → 丙二酰ACP","脂肪酸合成，供膜磷脂"], fabB:["β-酮脂酰ACP 合成酶I","脂肪酸链延伸","膜脂肪酸合成"], prs:["PRPP 合成酶","核糖5P → PRPP","核苷酸合成总起点"], purF:["谷氨酰胺 PRPP 转氨酶","PRPP → 嘌呤前体","嘌呤合成承诺步"], pyrB:["天冬氨酸转氨甲酰酶","天冬氨酸 → 嘧啶前体","嘧啶合成承诺步"],
+    pgi:["磷酸葡萄糖异构酶","G6P ⇌ F6P","糖酵解第2步；敲除后碳流可改经戊糖磷酸通路"], pfkA:["磷酸果糖激酶","F6P → FBP","糖酵解关键限速、不可逆承诺步"], fbaA:["果糖二磷酸醛缩酶","FBP → G3P + DHAP","将六碳糖裂解为两个三碳糖"], tpiA:["丙糖磷酸异构酶","DHAP ⇌ G3P","让两个3碳都进下游产能"], gapA:["甘油醛3磷酸脱氢酶","G3P → 1,3-BPG","糖酵解产能/NADH关键步、几乎唯一"], pgk:["磷酸甘油酸激酶","1,3-BPG → 3PG","糖酵解产第一个 ATP"], eno:["烯醇化酶","2PG → PEP","糖酵解倒数第二步"], pykF:["丙酮酸激酶","PEP → 丙酮酸","产生 ATP；存在 pps 替代途径"], zwf:["葡萄糖6磷酸脱氢酶","G6P → 6PG","戊糖磷酸支路入口、产 NADPH"], gltA:["柠檬酸合酶","乙酰CoA + OAA → 柠檬酸","TCA 循环第一步"], icd:["异柠檬酸脱氢酶","异柠檬酸 → αKG","TCA、产 NADPH"], fumA:["延胡索酸酶","延胡索酸 → 苹果酸","TCA"], mdh:["苹果酸脱氢酶","苹果酸 → OAA","TCA、再生草酰乙酸"], ppc:["磷酸烯醇丙酮酸羧化酶","PEP → OAA","回补反应、给 TCA 补中间体"], glmS:["谷氨酰胺-F6P 转氨酶","F6P → 氨基葡萄糖6P","把糖引向细胞壁 + LPS 的氨基糖前体"], murA:["UDP-GlcNAc 烯醇丙酮酸转移酶","→ 肽聚糖前体","细胞壁合成第1步（磷霉素 fosfomycin 靶点）"], murE:["UDP-MurNAc-三肽合成酶","肽聚糖肽链延伸","细胞壁合成"], lpxC:["脂质A 去乙酰酶","→ 脂质A","外膜 LPS 合成承诺步、抗菌药靶点"], kdsA:["KDO-8-磷酸合成酶","→ KDO","LPS 核心糖"], fabD:["丙二酰CoA-ACP 转酰酶","丙二酰CoA → 丙二酰ACP","脂肪酸合成，供膜磷脂"], fabB:["β-酮脂酰ACP 合成酶I","脂肪酸链延伸","膜脂肪酸合成"], prs:["PRPP 合成酶","核糖5P → PRPP","核苷酸合成总起点"], purF:["谷氨酰胺 PRPP 转氨酶","PRPP → 嘌呤前体","嘌呤合成承诺步"], pyrB:["天冬氨酸转氨甲酰酶","天冬氨酸 → 嘧啶前体","嘧啶合成承诺步"],
     edd:["6磷酸葡萄糖酸脱水酶","6PG → KDPG","ED 通路：替代糖降解入口（细菌特有）"], eda:["KDPG 醛缩酶","KDPG → G3P + 丙酮酸","ED 通路：直接产 3 碳 + 丙酮酸"],
-    aceA:["异柠檬酸裂合酶","ICit → 乙醛酸 + 琥珀酸","乙醛酸支路：让菌在乙酸/脂肪酸上生长（绕过 TCA 脱羧）· STM 实测：乙酸/C₂ 源整支点亮 ICL 4.63/MALS 4.65；葡萄糖+有氧 ICL=0/MALS=0.024 近零微流"], aceB:["苹果酸合酶","乙醛酸 + 乙酰CoA → 苹果酸","乙醛酸支路第二步、回补 TCA · STM 实测：乙酸/C₂ 源整支点亮 ICL 4.63/MALS 4.65；葡萄糖+有氧 ICL=0/MALS=0.024 近零微流"],
+    aceA:["异柠檬酸裂合酶","ICit → 乙醛酸 + 琥珀酸","乙醛酸支路：让菌在乙酸/脂肪酸上生长（绕过 TCA 脱羧）· STM 实测：乙酸/C₂ 源上整支有通量（ICL 4.63/MALS 4.65）；葡萄糖+有氧 ICL=0/MALS=0.024 近零微流"], aceB:["苹果酸合酶","乙醛酸 + 乙酰CoA → 苹果酸","乙醛酸支路第二步、回补 TCA · STM 实测：乙酸/C₂ 源上整支有通量（ICL 4.63/MALS 4.65）；葡萄糖+有氧 ICL=0/MALS=0.024 近零微流"],
     pta:["磷酸转乙酰酶","乙酰CoA ⇌ 乙酰磷酸","可逆：葡萄糖下随溢流向分泌乙酸；乙酸为碳源时反向同化"], ackA:["乙酸激酶","乙酰磷酸 ⇌ 乙酸","可逆；溢流时 AcP→Ac 产 ATP"], ldhA:["乳酸脱氢酶","丙酮酸 + NADH → 乳酸","无氧发酵产乳酸、再生 NAD⁺"], pflB:["丙酮酸甲酸裂解酶","丙酮酸 → 甲酸 + 乙酰CoA","无氧下裂解丙酮酸（遇 O₂ 失活）"], adhE:["乙醛/乙醇脱氢酶","乙酰CoA → 乙醇","发酵产乙醇、再生 NAD⁺"],
     atpA:["F1F0 ATP 合酶 α 亚基","ADP + Pi + H⁺ → ATP","质子动力势驱动合成 ATP（内膜，能量主来源）· STM 实测：air 下正向 +37，无氧反转 -1.6 水解 ATP 泵 H⁺ 保 PMF"], gdhA:["谷氨酸脱氢酶","αKG + NH₃ → 谷氨酸","氮同化枢纽"], aspC:["天冬氨酸转氨酶","OAA → 天冬氨酸","天冬氨酸族氨基酸前体"],
     glnA:["谷氨酰胺合成酶","Glu + NH₃ → Gln","氮同化中心"], asnA:["天冬酰胺合成酶","Asp + NH₃ → Asn","天冬酰胺合成（asnB 同工）"], thrA:["天冬氨酸激酶 I（双功能）","Asp → 天冬氨酰磷酸 → Thr","苏氨酸合成承诺步"], ilvA:["苏氨酸脱水酶","Thr → Ile","异亮氨酸合成入口"], dapA:["二氢吡啶二羧酸合酶","Asp 半醛 → DHDP","赖氨酸合成承诺步（细菌特有 DAP 通路 · 抗菌靶点）"], metA:["高丝氨酸转琥珀酰酶","Asp → 高丝氨酸 → Met","甲硫氨酸合成承诺步"],
@@ -58,7 +58,7 @@
 
   const DEFAULT_KPIS = [
     { l: "µ 生长", g: true, more: "比生长速率 1/h（pFBA 目标）" },
-    { l: "糖酵解 gapA", pick: ["gapA", "GAPD"], more: "gapA/GAPD 通量 = 下游糖碳总通量" },
+    { l: "糖酵解通量（gapA）", pick: ["gapA", "GAPD"], more: "gapA/GAPD 通量代表下游糖碳的总通量" },
     { l: "TCA gltA", pick: ["gltA", "CS"], more: "柠檬酸合酶 = TCA 入口通量" },
     { l: "ATP 合酶", pick: ["atpA", "ATPS4rpp"], more: "ATPS4rpp = 氧化磷酸化产 ATP" },
     { l: med => med === "M9_acetate" ? "乙酸同化" : "乙酸溢流", pick: ["ackA", "pta", "ACKr", "PTAr"],
@@ -149,7 +149,7 @@
         parts.push('<span style="color:#8a6d1a">两证据分歧·以 GEM 计量为准</span>');   // asd 型:GEM 必需 × ESM 探针 non-essential
       if (E.model_note) parts.push('<span style="color:#8a6d3b">模型边界：' + esc(E.model_note) + "</span>");   // F7-04: msbB 型假必需诚实注记(数据层 model_notes.py)
       if (E.n_screens != null && E.n_screens > 0) parts.push("DEG 共识 " + E.n_screens + " 屏");
-      if (E.gem_rich != null) parts.push("GEM rich SGD " + (E.gem_rich ? "致死" : "可活"));
+      if (E.gem_rich != null) parts.push("GEM 富培养基单敲（SGD）" + (E.gem_rich ? "致死" : "可活"));
     } else if (E === "pending") {
       parts.push('<span style="color:#8a958f">ESM 探针查询中…</span>');
     }
@@ -192,7 +192,7 @@
     if (_scvMode()) {   // W8: SCV 胞内=无氧刚性（培养基锁 EX_o2_e=0,宿主吞噬体腔没有自由氧）——
       // 不加护栏会出现"横幅显示有氧而 LP 实际仍无氧"的状态错位(老 bug)。
       const mi = el("cp-minfo");
-      if (mi) mi.innerHTML = '<span style="color:#b8860b">⚠ SCV 胞内为无氧刚性——宿主吞噬体腔没有自由氧（培养基锁 EX_o2_e=0），O₂ 开关在本场景不可用；碳源切回肠腔培养基即恢复。</span>';
+      if (mi) mi.innerHTML = '<span style="color:#b8860b">⚠ SCV 胞内为强制无氧——宿主吞噬体腔无游离氧（培养基中 O₂ 交换反应 EX_o2_e 固定为 0），O₂ 开关在本场景不可用；碳源切回肠腔培养基即恢复。</span>';
       return;
     }
     setCond(COND.o2 === "air" ? "anoxic" : "air", "");
@@ -244,9 +244,9 @@
       const scv = _scvMode();
       st.o2 = scv ? "anoxic" : COND.o2;
       st.ea = (!scv && COND.o2 === "anoxic") ? COND.ea : "";
-      // 载药场景（spi 视图专属）:非默认 EU 才编码,缺省=pro
-      const SM = window.SCPVIEWS && SCPVIEWS.spi;
-      if (curView === "spi" && SM && SM.mode && SM.mode() === "eu") st.car = "eu";
+      // 载药场景(vec 视图专属;2026-12 前为 spi,旧链在 applyHashState 迁移):非默认 EU 才编码,缺省=pro
+      const SM = window.SCPVIEWS && SCPVIEWS[curView];
+      if (curView === "vec" && SM && SM.mode && SM.mode() === "eu") st.car = "eu";
       st.ko = [...KO];
     }
     const h = hashEncode(st);
@@ -259,9 +259,10 @@
   // KO 逐个 toggleIC(defer) 回填——沿用同一映射/DOM 类切换纪律，末尾一次 reloadView 刷通量（省 N-1 次求解）。
   function applyHashState(st) {
     const sel = el("cp-medium");
+    if (st.car && st.v === "spi") st.v = "vec";   // 旧深链迁移:载药场景已迁「治疗载体」视图(必须先迁再定视图,否则芯片/curView 留在 spi 而内容是 vec)
     const V = window.SCPVIEWS && SCPVIEWS[st.v];
     setview(V ? st.v : "ic", true, true);        // 不清 KO、暂缓 load（KO 回填后统一刷）
-    if (st.car && st.v === "spi" && window.SCPVIEWS && SCPVIEWS.spi && SCPVIEWS.spi.setMode) SCPVIEWS.spi.setMode(st.car);   // 仅恢复视图=spi 时回放(否则 curView=ic 却画 spi 图)   // 载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
+    if (st.car && st.v === "vec" && window.SCPVIEWS && SCPVIEWS.vec && SCPVIEWS.vec.setMode) SCPVIEWS.vec.setMode(st.car);   // 仅恢复视图=vec 时回放(否则 curView=ic 却画 vec 图);载药场景回放（render 已在 setview 跑过,setMode 只在变化时重绘）
     if (st.med && sel && sel.querySelector('option[value="' + st.med + '"]')) {
       if (sel.value !== st.med) { sel.value = st.med; sel.dispatchEvent(new Event("change")); }   // 复用既有 listener 联动（SCV 自动无氧+清 ea 都在里面）
     }
@@ -362,18 +363,18 @@
     const sc = (0.4 + 0.6 * Math.max(0, Math.min(1, r))).toFixed(2);
     blob.setAttribute("transform", "translate(21 17) scale(" + sc + ") translate(-21 -17)");
     blob.setAttribute("fill", d.dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-    el("cp-glab").textContent = d.dead ? "💀 致死" : "生长 " + num(d.growth) + "（" + pc + "% of WT·本条件基线）";
+    el("cp-glab").textContent = d.dead ? "致死" : "生长 " + num(d.growth) + "（野生型的 " + pc + "%·本条件基线）";
     const mi = el("cp-minfo");
     if (lastAct) {
       const d0 = DESC[lastAct.g] || [lastAct.g, "", ""];
       // KO 语义明示：rid 路径(图上点击)=敲反应步——同工酶/复合体一起失活；无 rid(基因令牌)=敲单个基因，同工酶可补偿
       const hit = lastAct.rid
-        ? "敲掉反应步 <b>" + esc(lastAct.rid) + "</b>（" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + "催化）"
-        : "敲掉基因 <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? "（" + esc(d0[0]) + "）" : "");
+        ? "敲除反应步 <b>" + esc(lastAct.rid) + "</b>（" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + "催化）"
+        : "敲除基因 <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? "（" + esc(d0[0]) + "）" : "");
       mi.innerHTML = lastAct.on
-        ? (hit + " → " + (d.dead ? '💀 <b style="color:var(--error)">致死</b>' : pc >= 97 ? "<b>生长几乎不变</b>（旁路/同工酶补偿）" : "生长掉到 <b>" + pc + "%</b>"))
+        ? (hit + " → " + (d.dead ?'<b style="color:var(--error)">致死</b>' : pc >= 97 ? "<b>生长几乎不变</b>（旁路/同工酶补偿）" : "生长掉到 <b>" + pc + "%</b>"))
         : ("恢复了 <b>" + esc(lastAct.rid || lastAct.g) + "</b>");
-      if (KO.size) mi.innerHTML += "　｜已敲反应(" + KO.size + ")：" + esc(_koNames());
+      if (KO.size) mi.innerHTML += "　｜已敲除反应(" + KO.size + ")：" + esc(_koNames());
     }
   }
 
@@ -383,9 +384,9 @@
     const fx = v => cof ? Number(v.toPrecision(3)).toExponential(1) : num(v);
     const bg = (hasBase && base.growth) || 0;
     const pc = bg > 0 ? Math.round(Math.max(0, Math.min(1, d.growth / bg)) * 100) : null;
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">致死</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">致死</b>'
       : (pc == null ? '生长 ' + num(d.growth)
-        : (KO.size ? (pc >= 97 ? '<b>生长几乎不变</b>（旁路/同工酶补偿）' : '生长 ' + num(d.growth) + '（' + pc + '% of WT）')
+        : (KO.size ? (pc >= 97 ? '<b>生长几乎不变</b>（旁路/同工酶补偿）' : '生长 ' + num(d.growth) + '（野生型的 ' + pc + '%）')
                    : '生长 ' + num(d.growth) + '（WT 基线）'));
     let up = 0, dn = 0, broken = 0; const movers = [];
     for (const it of items) {
@@ -407,20 +408,20 @@
       const fluxTxt = (hasBase && KO.size) ? (fx(x.bf) + " → " + fx(x.kf)) : fx(x.kf);
       let t = "", col = "#9aa6a0";
       if (hasBase && KO.size) {
-        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ 断</b>'; col = "#c0392b"; }
+        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ 已中断</b>'; col = "#c0392b"; }
         else if (x.delta > dth) { t = ' <span style="color:#0d7a5f">↑</span>'; col = "#0d7a5f"; }
         else if (x.delta < -dth) { t = ' <span style="color:#8a6d1a">↓</span>'; col = "#8a6d1a"; }
       }
       const bar = (hasBase && KO.size)
-        ? '<div class="cp-fbar" title="灰=WT · 色=敲除后"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
+        ? '<div class="cp-fbar" title="灰色为野生型 · 彩色为敲除后"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
         : "";
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b>' + enz(x) + "　" + fluxTxt + t + bar + '</div>';
     }).join("");
-    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('扰动摘要 · 已敲反应 ' + esc(_koNames())) : 'WT 基线通量摘要') + ' <small>STM_v1_0 实时 pFBA</small></div>';
+    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('扰动摘要 · 已敲除反应 ' + esc(_koNames())) : 'WT 基线通量摘要') + ' <small>STM_v1_0 pFBA 重算</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:4px 0">' + verdict + '</div>';
-    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">通量重排：<b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' 断</b>　<small>下方条形：灰=WT ｜ 色=敲除后（绿↑ 琥珀↓ 红✕）</small></div>';
+    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">通量重排：<b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' 已中断</b>　<small>下方条形：灰色为野生型 ｜ 彩色为敲除后（绿=上调·琥珀=下调·红=中断）</small></div>';
     h += '<div class="k">' + (KO.size ? '重排 top' : '最活跃步骤') + '</div>' + (rows || '<div class="cp-muted">无明显通量。</div>');
-    h += '<div class="cp-muted">' + (KO.size ? '数字=绝对通量，箭头=相对 WT 变化。' : 'WT 稳态下各步通量（图上的粗细/颜色=流量大小与方向）。') + '</div></div>';
+    h += '<div class="cp-muted">' + (KO.size ? '数字为绝对通量，箭头为相对野生型的变化。' : 'WT 稳态下各步通量（图上的粗细/颜色=流量大小与方向）。') + '</div></div>';
     return h;
   }
 
@@ -480,7 +481,6 @@
     fliI: "III型输出 ATP 酶", fliH: "III型输出", flhA: "III型输出", flhB: "III型输出",
     fliP: "III型输出", fliQ: "III型输出", fliR: "III型输出",
     tar: "趋化受体（吸引物）", tsr: "趋化受体（丝氨酸）", trg: "趋化受体（核糖/半乳糖·Trg）",
-    ttr: "四硫酸盐还原酶 ttrBCA（STM1383-85·非趋化受体,与 trg 同名易混;总图无氧臂 Ttr 徽标=它,炎症肠道的关键受体）",
     cheA: "趋化激酶", cheW: "适配蛋白", cheY: "响应调控子→马达", cheZ: "CheY 去磷酸化", cheR: "受体甲基化", cheB: "受体去甲基化",
     flhD: "总开关 class1", flhC: "总开关 class1", fliA: "σ28", flgM: "anti-σ（抑制 σ28）",
     hin: "位点重组酶·H 区段倒位（fliC ON/fljB OFF ⇄ fljB ON+fljA⊣fliC）"
@@ -489,7 +489,7 @@
   const SPI_DESC = {
     hilD: "SPI-1 主转录激活子（去阻遏起始）", hilC: "SPI-1 激活子（HilD 同族反馈环）", rtsA: "SPI-1 激活子（AraC 族）",
     hilA: "SPI-1 中心激活子（class2·OmpR/EnvZ 整合）", invF: "SPI-1 class3 调控（效应基因转录）", invR: "InvF 抗阻遏",
-    prgH: "内膜基座环（PrgH/K/L）", prgK: "内膜基座环", prgI: "针状体亚基（ Needle·~80nm）", prgJ: "内杆（针-基座接头；LT2 注记无 prgL——旧文献 prgL 约指针体组分）",
+    prgH: "内膜基座环（PrgH/K/L）", prgK: "内膜基座环", prgI: "针状体亚基（Needle·~80nm）", prgJ: "内杆（针-基座接头；LT2 注记无 prgL——旧文献 prgL 约指针体组分）",
     invG: "外膜 secretin 环（InvG·分泌通道出口）", invC: "III型输出 ATP 酶（Push 力）", sicA: "转位子伴侣（InvF 共表达）",
     sipB: "转位子孔（宿主膜插入）", sipC: "转位子孔（双叉效应）", sipD: "针尖转位开关",
     sopE: "效应·GEF（Rac/Cdc42 激活·膜皱褶内吞）", sopE2: "效应·GEF（SopE 同族·宿主谱更广）", sipA: "效应·肌动蛋白稳定/聚合（结合 F-actin 降临界浓度·拮抗 cofilin 解聚·与 SipC 协同成束 → 膜皱褶）", sptP: "效应·GAP（Rac 关闭·炎症回落）",
@@ -497,7 +497,7 @@
     ssaC: "SPI-2 外膜 secretin", ssaG: "SPI-2 针状体", sseB: "SPI-2 转位子尖端", sseC: "SPI-2 转位子孔", sseD: "SPI-2 转位子孔伴侣", ssaN: "SPI-2 III型输出 ATP 酶",
     sseJ: "效应·磷脂酶（SCV 膜修饰）", sifA: "效应·SIF 丝状体（SIM 维持·缺失→SCV 溃散）", spiC: "效应·SseJ 分泌伴侣", sspH1: "效应·微管束缚（含 SLR1/2 基序）",
     phoP: "PhoP 双组分响应（Mg²⁺/酸 pH·胞内生存总开关）", phoQ: "PhoP 的 Sensor 激酶", mgtA: "Mg²⁺ 高亲和摄取（PhoP 激活·SCV Mg²⁺ 限制响应）", mgtC: "毒力相关·Mg²⁺ 限制存活",
-    iroN: "Salmochelin 受体（铁争夺·SCV 生活方式入图主图 SCV 带）", fieP: "FieF 同族·铁外排（胞内铁过载保护）"
+    iroN: "Salmochelin 受体（铁摄取·SCV 生活方式入图主图 SCV 带）", fieP: "FieF 同族·铁外排（胞内铁过载保护）"
   };
 
   function setview(v, keepKO, deferLoad) {
@@ -507,9 +507,17 @@
     if (prev && prev.stop) prev.stop();
     hideTip();   // 整棵替换 SVG 不触发 mouseleave——旧 tooltip 会无限期停留（F2）
     document.querySelectorAll(".cp-viewchip").forEach(c => c.classList.toggle("on", c.dataset.v === v));
-    // 解剖类视图（鞭毛/SPI 药物递送）无代谢通量 → 隐藏条件 pills 与图例
-    const isAnatomy = (v === "flag" || v === "spi");
+    // 解剖类视图（鞭毛/注射装置/治疗载体）无代谢通量 → 隐藏条件 pills 与图例
+    const isAnatomy = (v === "flag" || v === "spi" || v === "vec");
     [["cp-condrow"], ["cp-maplegend"]].forEach(([id]) => { const n = el(id); if (n) n.style.display = isAnatomy ? "none" : ""; });
+    if (isAnatomy) {   // F1: 解剖视图不载代谢——前视图(ic)带来的生长徽标(KO 后缩小变色/致死红)是残留读数;
+                       // 复位为中性占位(切回 ic 由 updateGrowth 立即覆写,无闪损)
+      const gl = el("cp-glab"), bl = el("cp-cellblob");
+      if (gl) { const L = (window.CMCORE && CMCORE.t) ? CMCORE.t("sal.growth.na") : ""; gl.textContent = (L && L.indexOf("sal.growth.") !== 0) ? L : "生长 —"; }
+      if (bl) { bl.setAttribute("fill", "#63c47f"); bl.setAttribute("transform", "translate(21 17) scale(1) translate(-21 -17)"); }
+    }
+    // 读图指南随视图重写（原为 ic 专属静态文案，切到解剖视图后教的是另一视图的操作）
+    _applyHint(v);
     const svg = el("cp-cellmap");
     svg.style.aspectRatio = "";
     svg.setAttribute("aria-label", "细胞代谢图 · 当前视图 " + v);   // 键盘/读图锚（不给 role=img——会吞掉子元素的可聚焦性）
@@ -517,6 +525,27 @@
     if (V && V.render) V.render(v);
     if (!deferLoad && V && V.load) V.load();   // 两段式：render 建 DOM，load 拉数据刷样式;deferLoad=恢复路径 KO 回填后统一 reloadView
     if (!deferLoad) syncHash();                // 视图进深链
+  }
+
+  // 读图指南 + 页脚方法段随视图切换(原文案为 ic 专属静态 HTML,切到解剖视图后教的是另一视图的操作)。
+  // 文案单源 = i18n.js 的 {sal}.hint.{view}.{lead,body}(t() 取值,zh/en 同批);页面 .cp-hint 内 ic 两条为
+  // data-i18n 载体,其余视图的载体 hidden(对账门用)。页脚 data-vc-scope 段落:ic / tumor(模式) / spi / vec。
+  const _HINT_VIEW = { ic: "ic", flag: "flag", spi: "spi", vec: "vec" };
+  function _applyHint(v) {
+    const k = _HINT_VIEW[v] || "ic";
+    const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
+    const L = window.CMCORE && CMCORE.t("sal.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
+    if (lead && L && L.indexOf("sal.hint.") !== 0) lead.textContent = L;
+    if (body && Bd && Bd.indexOf("sal.hint.") !== 0) body.textContent = Bd;
+    applyFooterScope();
+  }
+  // 页脚「方法与数据来源」按作用域显隐:肿瘤模式 → tumor 段;细胞图 spi 视图 → 注射装置段;vec 视图 → 治疗载体段;其余 → ic 段。
+  // switchMode 另行调用(模式切换不经 setview)。
+  function applyFooterScope() {
+    const mode = (window.SALPANEL && SALPANEL._mode) || "map";
+    // 作用域段只在对应视图/模式显示:肿瘤模式 → tumor;spi 视图 → spi;vec 视图 → 治疗载体段;ic 视图 → ic(基因组面板);flag 视图无专属段 → 全隐(通用层恒显)
+    const scope = mode === "tumor" ? "tumor" : (curView === "spi" ? "spi" : (curView === "vec" ? "vec" : (curView === "ic" ? "ic" : "")));
+    document.querySelectorAll("[data-vc-scope]").forEach(n => { n.hidden = n.dataset.vcScope !== scope; });
   }
 
   function _flagTipHtml(g) {   // html 构造与 ev 解耦：键盘 focus 的 tipRect 通道复用（批5c）
@@ -527,7 +556,7 @@
   function flagTip(ev, g) { tip(ev, _flagTipHtml(g)); }
   function _spiTipHtml(g) {
     const d = SPI_DESC[g];
-    return d ? ("<b>" + esc(g) + "</b> · T3SS 注射装置（药物递送） · " + esc(d) + "<br><span style='color:#6b6b6b'>点 = 查 ESM 蛋白必需性 →（毒力基因不在 GEM——ESM 是唯一的必需性信号）</span>")
+    return d ? ("<b>" + esc(g) + "</b> · T3SS 注射装置 · " + esc(d) + "<br><span style='color:#6b6b6b'>点 = 查 ESM 蛋白必需性 →（毒力基因不在 GEM——ESM 是唯一的必需性信号）</span>")
              : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>点 = 查 ESM 蛋白必需性 →</span>");
   }
   function spiTip(ev, g) { tip(ev, _spiTipHtml(g)); }
@@ -589,7 +618,7 @@
     COND, setCond, toggleO2, toggleEA, DEFAULT_KPIS,
     curView: () => curView, setLastAct: (g, on, rid) => { lastAct = { g, on, rid: rid || null }; },   // rid=反应级令牌（图上点击）；缺省=基因级（扰动面板/基因回退）
     _lastAct: () => lastAct,   // 读端:sal_map loadCircuit 判「无敲除态」以回写介绍长文
-    _mkDefs, FDESC, SPI_DESC, flagTip, _flagTipHtml, spiTip, _spiTipHtml, _flagGene, jumpEsm,
+    _mkDefs, FDESC, SPI_DESC, flagTip, _flagTipHtml, spiTip, _spiTipHtml, _flagGene, jumpEsm, applyFooterScope, applyHint: _applyHint,
     _orthoPath, _curveBus, _fanBow, _fanBowPt, _declashLabels,
     hashEncode, hashParse, syncHash, applyHashState
   };

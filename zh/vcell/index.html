@@ -58,25 +58,25 @@ a.vc-lab:hover { border-color: var(--blue); }
 
 <section class=soft><div class=wrap>
   <div class=sec-head><div class=eyebrow>Interactive Labs</div><h2>选择一个物种</h2></div>
-  <p>同一套框架、两个物种：同一张可点击的全细胞代谢图，同一套证据分层。点击卡片即在本站内打开对应的细胞实验室。</p>
+  <p>同一套框架、两个物种：同一张可点击的代谢总览，同一套证据分层。点击卡片即在本站内打开对应的细胞实验室。</p>
   <div class="cards vc-two" style="margin-top:32px">
     <a class="card vc-lab" id=vc-ecoli href="ec/">
-      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-ec-preview.png" alt="E. coli 全细胞代谢图预览"></div>
+      <div class=vc-plate></div>
       <div class=dot></div>
       <h3>E. coli 虚拟细胞</h3>
-      <p>基因组尺度代谢模型 iML1515（1516 基因 / 2712 反应 / 1877 代谢物，Monk 2017，BiGG 收录）与 ESM-2 蛋白语言模型探针联合驱动：全细胞代谢图、基因敲除、4 种碳源 × 有氧 / 无氧 × 硝酸盐 / TMAO 条件切换；必需性预测与 Keio 单基因删除集一致性约 95%。</p>
+      <p>基因组尺度代谢模型 iML1515（1516 基因 / 2712 反应 / 1877 代谢物，Monk 2017，BiGG 收录）与 ESM-2 蛋白语言模型探针联合驱动：代谢总览、基因敲除、4 种碳源 × 有氧 / 无氧 × 硝酸盐 / TMAO 条件切换；必需性预测与 Keio 单基因删除集一致性约 95%。</p>
       <div class=vc-spec><b>模型</b>iML1515（K-12 MG1655）</div>
       <div class=vc-spec><b>预计算</b>7 张视图 × 16 组条件</div>
       <div class=vc-spec><b>互验</b>Keio 单基因删除集 ≈95%</div>
       <span class=vc-go>进入实验室 →</span>
     </a>
     <a class="card vc-lab" id=vc-sal href="sal/">
-      <div class=vc-plate><img loading="lazy" width="1200" height="750" src="../../assets/vcell-sal-preview.png" alt="沙门氏菌全细胞代谢图预览"></div>
+      <div class=vc-plate></div>
       <div class=dot></div>
       <h3>沙门氏菌虚拟细胞</h3>
       <p>同一框架下的鼠伤寒沙门氏菌 LT2 物种包：代谢模型 STM_v1_0（Thiele 2011，BiGG 收录；1271 基因 / 2547 反应，含 B12 补丁计量），ESM-2 探针覆盖 4439 / 4554 条 LT2 蛋白；宿主感染场景、条件必需性、药物递送（SPI-1/2）与药靶扫描。</p>
       <div class=vc-spec><b>模型</b>STM_v1_0（LT2）</div>
-      <div class=vc-spec><b>预计算</b>48 组条件的默认总图</div>
+      <div class=vc-spec><b>预计算</b>48 组条件的默认总览</div>
       <div class=vc-spec><b>互验</b>5 个实验筛查共识 + traDIS</div>
       <span class=vc-go>进入实验室 →</span>
     </a>
@@ -89,13 +89,13 @@ a.vc-lab:hover { border-color: var(--blue); }
   <div class=cards style="margin-top:32px">
     <div class=card><div class=dot></div><h3>看颜色</h3>
       <div class=vc-swrow><span class=vc-sw style="background:#2a7f62"></span><span class=vc-sw style="background:#0d7a5f"></span><span class=vc-sw style="background:#8a6d1a"></span><span class="vc-sw dash"></span><span class=vc-sw style="background:#d3d8d2"></span></div>
-      <p>绿色实线＝稳态通量；深绿＝上调；土黄＝下调；红色＝已敲除；灰色＝该条件下不走的备用路线。</p></div>
+      <p>绿色实线为稳态通量；深绿为上调；土黄为下调；红色为已敲除；灰色为该条件下未使用的备用途径。</p></div>
     <div class=card><div class=dot></div><h3>看粗细</h3>
       <div class=vc-bars><span class=vc-sw style="width:44px;height:6px;background:#2a7f62"></span><span class=vc-sw style="width:44px;height:1px;background:#2a7f62"></span></div>
       <p>线越粗，通量越大。细到几乎看不见的线是辅酶与维生素级微量通量（10⁻⁶ 量级）——细，不等于可省。</p></div>
     <div class=card><div class=dot></div><h3>动手点</h3>
       <div class=vc-amber>●</div>
-      <p>点击线上的酶名＝敲掉那步反应，看通量重排与生长变化；琥珀色标记当前条件下敲除致死的酶。换碳源、关氧气、供给硝酸盐或 TMAO，必需基因随条件改变。</p></div>
+      <p>点击线上的酶名可敲除该步反应，观察通量重排与生长变化；琥珀色标记当前条件下敲除致死的酶。换碳源、关氧气、供给硝酸盐或 TMAO，必需基因随条件改变。</p></div>
   </div>
   <p class=note>完整图例（必需酶标记、离子泵、呼吸化学粒子）印在每张图下方。</p>
 </div></section>

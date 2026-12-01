@@ -76,7 +76,7 @@
     gl(108, 178, "fliA", "end"); sl(142, 178, "σ28", "start", "#7a8580"); gl(210, 178, "flgM", "start"); sl(210, 190, "⊣ anti-σ", "start");
     E.appendChild(svgEl("line", { x1: 132, y1: 194, x2: 132, y2: 212, stroke: "#7a8580", "stroke-width": 1.5, "marker-end": "url(#cparrow)" }));
     sl(132, 226, "class 3: filament / motor / chemotaxis", "middle", "#5a635c");
-    el("cp-minfo").innerHTML = "<b>🌀 Flagellum · motility apparatus</b>: regulation cascade FlhDC (master switch) → σ28 (FliA) → filament/motor/chemotaxis." +
+    el("cp-minfo").innerHTML = "<b>Flagellum · motility apparatus</b>: regulatory cascade FlhDC (master switch) → σ28 (FliA) → filament/motor/chemotaxis." +
       "Structural genes are not in the metabolic FBA — this view is anatomy + regulation. The motor is driven by the <b>proton-motive force (PMF)</b>; fliC is among the most abundant proteins (a large proteome burden)." +
       ' <span style="color:var(--accent)">click a gene name → open its dossier</span>.';
   }
@@ -88,7 +88,7 @@
       svg.style.aspectRatio = "";
       svg.setAttribute("viewBox", "0 0 780 495");
       const ms = el("cp-mapstats"); if (ms) ms.innerHTML = "";
-      const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">🌀 The flagellar apparatus view is structure + regulation · carries no metabolic flux</div>';
+      const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">flagellar apparatus: a structure + regulation map · carries no metabolic flux</div>';
       renderflagella();
     }
   };   // 无 load/reload/stop：解剖图，不载通量、无动画循环

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-27T17:54:35+00:00",
-  "git_rev": "75c90e7fad52b7aaae31e4247dccd7eb425eff44",
+  "generated_at": "2026-12-01T06:57:51+00:00",
+  "git_rev": "f345c0069b86fa0db5712e083237a9d93227e3fa",
   "dest": "prod",
   "flavor": "prod",
   "langs": [
@@ -9,14 +9,14 @@
   ],
   "snapshot": "build/public_snapshot",
   "snapshot_manifest": {
-    "generated_at": "2026-11-27T17:54:06+00:00",
-    "git_rev": "75c90e7fad52b7aaae31e4247dccd7eb425eff44",
+    "generated_at": "2026-12-01T06:57:48+00:00",
+    "git_rev": "f345c0069b86fa0db5712e083237a9d93227e3fa",
     "files": 342
   },
   "gates": {
     "freshness": {
       "ok": true,
-      "detail": "manifest generated_at=2026-11-27T17:54:06+00:00 git_rev=75c90e7f"
+      "detail": "manifest generated_at=2026-12-01T06:57:48+00:00 git_rev=f345c006"
     },
     "dumps_en": {
       "ok": true,
@@ -50,6 +50,10 @@
       "ok": true,
       "detail": "无根绝对 href/src"
     },
+    "js_assets": {
+      "ok": true,
+      "detail": "JS 内媒体资产字面量全部落到产出"
+    },
     "tiles_order": {
       "ok": true,
       "detail": "tiles_data.js 先于 tiles.js"
@@ -62,19 +66,19 @@
   "ok": true,
   "totals": {
     "files": 418,
-    "bytes": 34568641,
-    "gzip_bytes": 5402839
+    "bytes": 32623672,
+    "gzip_bytes": 3416114
   },
   "dirs": {
     "zh": {
-      "files": 26,
-      "bytes": 1091696,
-      "gzip_bytes": 387128
+      "files": 27,
+      "bytes": 1132569,
+      "gzip_bytes": 402991
     },
     "en": {
-      "files": 26,
-      "bytes": 1137377,
-      "gzip_bytes": 401337
+      "files": 27,
+      "bytes": 1178781,
+      "gzip_bytes": 417285
     },
     "(root)": {
       "files": 2,
@@ -83,13 +87,13 @@
     },
     "snap": {
       "files": 353,
-      "bytes": 28974356,
-      "gzip_bytes": 1282096
+      "bytes": 28974546,
+      "gzip_bytes": 1282136
     },
     "assets": {
-      "files": 11,
-      "bytes": 3360862,
-      "gzip_bytes": 3330978
+      "files": 9,
+      "bytes": 1333426,
+      "gzip_bytes": 1312402
     }
   },
   "previews": {

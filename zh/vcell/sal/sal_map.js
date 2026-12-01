@@ -354,12 +354,12 @@
   // 腾空的直壁下半段 y535+ 右缘有 aa1.HSer/Lys2/Orn 链节点 x880-900，泵下移会撞，故向上疏散）。
   // 排序=活性优先：K⁺/Mg²⁺/Pi(M9 常载)在前，air 下零通量的 Fe³⁺(无氧才摄取)/Na⁺(稳态备用)殿后。
   const IC_ION = [
-    { y:240, gene:"kdpA", rg:"kdpABC / trkH", rid:"EX_k_e",   col:"#3a7ca5", ion:"K⁺",     note:"K⁺ 摄取：高亲和 Kdp ABC 泵（低 K⁺ 必需）/ 低亲和 TrkH；KO 实测全条件致死（EX_k_e 是唯一 K⁺ 入口·基因级 kdp/trk 任一承运）" },
+    { y:240, gene:"kdpA", rg:"kdpABC / trkH", rid:"EX_k_e",   col:"#3a7ca5", ion:"K⁺",     note:"K⁺ 摄取：高亲和 Kdp ABC 泵（低 K⁺ 必需）/ 低亲和 TrkH；KO 实测全条件致死（EX_k_e 是唯一 K⁺ 入口·基因级 kdp/trk 任一即可承担该转运）" },
     { y:290, gene:"corA", rg:"corA / mgtA",   rid:"EX_mg2_e", col:"#3a7ca5", ion:"Mg²⁺",   note:"Mg²⁺ 内流：CorA 通道 + MgtA P 型 ATPase；KO 实测全条件致死（唯一 Mg²⁺ 入口）" },
     { y:340, gene:"pstA", rg:"pstSCAB",       rid:"EX_pi_e",  col:"#3a7ca5", ion:"Pi",     note:"磷酸 ABC 转运（必需：ATP/核苷酸/PG 都需要 Pi）；KO 实测全条件致死" },
     { y:390, gene:"corA", rg:"ygiE / corA",   rid:"COBALT2tpp_copy1", col:"#5a8f3a", ion:"Zn²⁺", note:"Zn²⁺/Co²⁺ 摄取（corA/ygiE·通用钴镁）——STM 拆双拷贝,B12 专供 cbiMN 见胞内生存带（COBALT2tpp_copy2）；KO 实测可活（金属摄取另有通道·非唯一入口）" },
-    { y:440, gene:"fepA", rg:"fepA · tonB",   rid:"EX_fe3_e", col:"#c0392b", ion:"Fe³⁺",   note:"Fe³⁺-肠杆菌素铁载体摄取（OM TonB 依赖）·缺铁存活/毒力；M9 有氧/无氧均不摄取（铁走 Fe²⁺ 通道）；SCV 压力场景痕量——宿主禁运下唯一 Fe³⁺ 供体；KO 实测：常规条件可活、SCV 场景致死" },
-    { y:490, gene:"nhaA", rg:"nhaA / nhaB",   rid:"EX_na1_e", col:"#8a6d3b", ion:"Na⁺/H⁺", note:"Na⁺/H⁺ 反向转运体 · pH 与 Na⁺ 稳态（M9 无 Na⁺ 负荷·结构性保留）；KO 实测可活（非唯一 Na⁺/H⁺ 承运）" },
+    { y:440, gene:"fepA", rg:"fepA · tonB",   rid:"EX_fe3_e", col:"#c0392b", ion:"Fe³⁺",   note:"Fe³⁺-肠杆菌素铁载体摄取（OM TonB 依赖）·缺铁存活/毒力；M9 有氧/无氧均不摄取（铁走 Fe²⁺ 通道）；SCV 压力场景痕量——宿主限铁下唯一的 Fe³⁺ 供给；KO 实测：常规条件可活、SCV 场景致死" },
+    { y:490, gene:"nhaA", rg:"nhaA / nhaB",   rid:"EX_na1_e", col:"#8a6d3b", ion:"Na⁺/H⁺", note:"Na⁺/H⁺ 反向转运体 · pH 与 Na⁺ 稳态（M9 无 Na⁺ 负荷·结构性保留）；KO 实测可活（非唯一的 Na⁺/H⁺ 传递途径）" },
     { y:540, gene:"yrbG", rg:"yrbG / chaA",   rid:"CAt6pp",  col:"#7a3b9c", ion:"Ca²⁺",   note:"Ca²⁺/Na⁺ 阳离子反向转运体（稳态·微量）；KO 实测全条件致死（唯一 Ca²⁺ 入口）" },
   ];
   // 离子内流坐标（右上：IM x866 桶 → 穿膜弧 x922→x874 向左入胞质；游走粒子从 x848 喷出）
@@ -377,9 +377,9 @@
     maeA:["苹果酸酶","Mal → Pyr + CO₂","回补/产 NADPH"],
     accABCD:["乙酰CoA羧化酶复合体","AcCoA + CO₂ + ATP → 丙二酰CoA","脂肪酸合成承诺步（accA/B/C/D 四亚基：生物素羧化+转移）"],
     // —— 复合边标签逐 token 回退键（S1b 遗留补齐·三边此前悬停只有占位）——与 DESC 无同键（已核 sal_core.js DESC 表）
-    accA:["乙酰CoA 羧化酶复合体（accA/accD/accB/accC）","AcCoA + HCO₃⁻ + ATP → 丙二酰CoA + ADP","GPR=and（四亚基缺一即废·生物素羧化+转移两域）——脂肪酸合成承诺步；葡萄糖 0.73 / SCV 0.35（STM 实测）"],
-    ompC:["外膜孔蛋白 OmpC（ompF/phoE/ompN 同工）","1,2-丙二醇 外膜扩散 e ⇌ p","GPR=or（四孔蛋白任一即可承运）——SCV 场景 1,2-PD 摄取第一跳实测 3.38；常规 M9 无底物 = 0（诚实灰线非断路）"],
-    "aceEF-lpd":["丙酮酸脱氢酶复合体 PDH（aceE/aceF/lpdA）","Pyr + CoA + NAD⁺ → AcCoA + CO₂ + NADH","GPR=and（E1/E2/E3 三亚基缺一即废）——糖酵解进 TCA 门户；葡萄糖 4.40 / SCV 10.36（STM 实测）"],
+    accA:["乙酰CoA 羧化酶复合体（accA/accD/accB/accC）","AcCoA + HCO₃⁻ + ATP → 丙二酰CoA + ADP","GPR=and（任一亚基缺失即失活·生物素羧化+转移两域）——脂肪酸合成承诺步；葡萄糖 0.73 / SCV 0.35（STM 实测）"],
+    ompC:["外膜孔蛋白 OmpC（ompF/phoE/ompN 同工）","1,2-丙二醇 外膜扩散 e ⇌ p","GPR=or（四个孔蛋白任一即可承担该转运）——SCV 场景 1,2-PD 摄取第一跳实测 3.38；常规 M9 无底物 = 0（灰色仅表示零通量，并非反应缺失）"],
+    "aceEF-lpd":["丙酮酸脱氢酶复合体 PDH（aceE/aceF/lpdA）","Pyr + CoA + NAD⁺ → AcCoA + CO₂ + NADH","GPR=and（E1/E2/E3 任一亚基缺失即失活）——糖酵解进 TCA 门户；葡萄糖 4.40 / SCV 10.36（STM 实测）"],
     pyrF:["乳清酸核苷酸脱羧酶","→ UMP","嘧啶合成"],
     proA:["谷氨酸激酶","Glu → Glu-γ-P","脯氨酸合成"],
     thrC:["苏氨酸合酶","磷酸高丝氨酸 → Thr","苏氨酸合成末步"],
@@ -550,10 +550,10 @@
     nadE:["NAD 合成酶","NaAD + NH₃ → NAD","★必需：NAD 收尾酰胺化——NAD/NADH 驱动全部脱氢/呼吸"],
     // —— 2026-08-20 O₂ 调控主题批：呼吸链真实承运者 + 交替受体 + D-Ala 支路 + 转氨网络 ——
     cyoB:["细胞色素 bo3 氧化酶","QH₂ + ½O₂ + 4H⁺(胞质) → Q + H₂O + 4H⁺(周质)","有氧呼吸主末端氧化酶（泵 4H⁺）——air 下真实通量 23.3（STM_v1_0 pFBA）；O₂ 充足时主导"],
-    cydA:["细胞色素 bd 氧化酶","QH₂ + ½O₂ + 2H⁺(胞质) → Q + H₂O + 2H⁺(周质)","非质子泵：耗胞质 2H⁺/周质面放 2H⁺（标量电致,放大 ΔpH）——微氧/低 O₂ 高亲和备用氧化酶（O₂ <空气饱和时切换）；葡萄糖充足 pFBA 下由 bo3 承运"],
+    cydA:["细胞色素 bd 氧化酶","QH₂ + ½O₂ + 2H⁺(胞质) → Q + H₂O + 2H⁺(周质)","非质子泵：耗胞质 2H⁺/周质面放 2H⁺（标量电致,放大 ΔpH）——微氧/低 O₂ 高亲和备用氧化酶（O₂ <空气饱和时切换）；葡萄糖充足 pFBA 下该通量主要由 bo3 承担"],
     narG:["硝酸盐还原酶 NarGHI","QH₂ + NO₃⁻ + 2H⁺(胞质) → Q + NO₂⁻ + H₂O + 2H⁺(周质)","厌氧呼吸①（周质放 2H⁺·氧化还原环·非构象泵）：无氧+NO₃⁻ 时 µ 0.052→0.359、ATPase -1.6→+24 回正（FNR 激活）。模型含两套硝酸盐还原：膜结合 Nar（narGHI+narZYWV 两操纵子并存于 NO3R1pp/NO3R2pp 两条 GPR）与周质 Nap（NO3R1bpp/NO3R2bpp）；醌型变体 FVA 等价、pFBA 顶点任取——当前葡萄糖解走 Nar 臂（10 mM 全走 NO3R2pp，Nap 未载流）。钼酶（Moco 辅基 moa/mobA 装配·见辅酶带）"],
-    ttrBCA:["四硫酸盐还原酶 TtrBCA（ttrBCA·STM1383-85）","醌醇H₂ + S₄O₆²⁻(周质) → 醌 + 2 S₂O₃²⁻ + 2H⁺(周质)","厌氧呼吸③（沙门特有——E. coli K12 无 ttr）：醌醇型（mql8/DMQ/UQ 三醌并联·pFBA 任一支）·周质面放 H⁺ 不泵。炎症肠道里宿主 ROS 把硫代硫酸盐氧化成四硫酸盐，沙门氏菌正好用它当电子受体；1,2-丙二醇利用的天然耦联受体（经典 pdu×ttr 故事）。受体反应 TETDHpp1/2/3（mql8/2dmmql8/q8h2 三条醌醇并联支）+ EX_tet_e 都在；无氧+四硫酸盐 µ 0.052→0.208"],
-    dmsABC:["DMSO 还原酶 DmsABC（dmsABC·STM0964-66）","DMQH₂ + DMSO(周质) → DMQ + DMS(周质) + H₂O","厌氧呼吸④：DMQ(脱甲基萘醌) 醌醇型·周质反应·不泵 H⁺——与 Tor 同档（无氧+DMSO µ 0.052→0.161）。GPR 另有三套未命名旁系同工（STM1496-99/STM2528-30/STM4305-07），敲 dmsABC 单套仅降不死。DMSOR1pp/2pp 为同酶系醌型变体(FVA 等价,DMQ 型支 9.94、mql8 型支 0.06，KO 一支另一支接替)——不存在独占承运者"],
+    ttrBCA:["四硫酸盐还原酶 TtrBCA（ttrBCA·STM1383-85）","醌醇H₂ + S₄O₆²⁻(周质) → 醌 + 2 S₂O₃²⁻ + 2H⁺(周质)","厌氧呼吸③（沙门特有——E. coli K12 无 ttr）：醌醇型（mql8/DMQ/UQ 三醌并联·pFBA 任一支）·周质面放 H⁺ 不泵。炎症肠道里宿主 ROS 把硫代硫酸盐氧化成四硫酸盐，沙门氏菌正好用它当电子受体；1,2-丙二醇利用的天然耦联受体（经典 pdu×ttr 故事）。受体反应 TETDHpp1/2/3（mql8/2dmmql8/q8h2 三条醌醇并联支）与 EX_tet_e 均已收录在模型中；无氧+四硫酸盐 µ 0.052→0.208"],
+    dmsABC:["DMSO 还原酶 DmsABC（dmsABC·STM0964-66）","DMQH₂ + DMSO(周质) → DMQ + DMS(周质) + H₂O","厌氧呼吸④：DMQ(脱甲基萘醌) 醌醇型·周质反应·不泵 H⁺——与 Tor 同档（无氧+DMSO µ 0.052→0.161）。GPR 另有三套未命名旁系同工（STM1496-99/STM2528-30/STM4305-07），单独敲除 dmsABC 仅降低而不消除生长。DMSOR1pp/2pp 为同一酶系的醌型变体（FVA 等价；DMQ 型支 9.94、mql8 型支 0.06），敲除一支由另一支承担"],
     torA:["TMAO 还原酶 TorA","MQH₂ + TMAO(周质) → MQ + TMA(周质) + H₂O","厌氧呼吸②（周质面反应·不泵 H⁺）：无氧+TMAO 时 µ 0.052→0.161、ATPase -1.6→+4.7（TorS/TorR 双组分调控；能量来自 NADH→醌池再氧化）。TMAOR1pp(MQ 型)/TMAOR2pp(DMQ 型) 同为 Tor 酶系的醌型变体(FVA 等价)——当前解 DMQ 型支占优(9.94 vs 0.06) + Moco 钼辅因子（TorD 伴侣递呈·moa/mobA 装配见辅酶带）"],
     alr:["丙氨酸消旋酶","L-Ala ⇌ D-Ala","★细胞壁 D-Ala 来源——D-环丝氨酸(D-cycloserine)靶点（结核/尿路感染老药）；dadX 同工"],
     ddlB:["D-Ala:D-Ala 连接酶","2 D-Ala + ATP → D-Ala-D-Ala","★壁五肽末段供料——D-环丝氨酸第二靶点；β-内酰胺协同靶（竞争性抑制让交联底物枯竭）"],
@@ -564,20 +564,20 @@
     glsA:["谷氨酰胺酶","Gln + H₂O → Glu + NH₃","氮回收——氮富裕时把 Gln 的氮还给 Glu 池（glsA/glsB 同工；与 glnA 合成方向相反而非其逆反应）"],
     // —— 2026-08-24 无氧呼吸辅件批：MQ 载体 + Moco 钼辅因子 ——
     menA:["DHNA 异戊二烯转移酶","DHNA + 八异戊二烯-PP → 去甲基甲萘醌醇","甲萘醌(MQ)装配步——无氧呼吸的膜电子载体（Tor/Dms/FRD 用）；octdp 侧链与 UQ/C55 共用 MEP/ispB 泳道；体内 FNR 无氧诱导、menF/C/E/B 自分支酸造萘醌环（缩入）"],
-    ubiE:["2-去甲基甲萘醌醇甲基转移酶","2dmmql8 + SAM → 甲萘醌醇 mql8","MQ 末步甲基化（兼 UQ 环修饰·双功能）——缺最后一个甲基就只有去甲基甲萘醌可承运"],
+    ubiE:["2-去甲基甲萘醌醇甲基转移酶","2dmmql8 + SAM → 甲萘醌醇 mql8","MQ 末步甲基化（兼 UQ 环修饰·双功能）——缺最后一个甲基就只有去甲基甲萘醌可参与电子传递"],
     moaA:["cPMP 合成酶（SAM 自由基）","GTP → cPMP（环吡喃蝶呤磷酸）","钼辅因子(Moco)起点——Nar/Tor/Dms 钼酶辅基的前体（moaC 共催化·[3Fe-4S]）；人同源突变=钼辅因子缺乏症（罕见遗传病）"],
     mobA:["Moco 鸟苷酸转移酶","Moco + GTP → Mo-GDP(mocogdp)","★钼酶装载末步——TorA/Dms 经 TorD/DmsD 伴侣递呈 Mo-辅因子；钼酸经 modABC 摄取（M9 下 MOBDabcpp ~0.0015 真通量·辅酶带 Moco 簇）"],
     // —— W3 SCV 厌氧生活方式带基因注释（沙门氏菌专属通路）——
-    iroN:["Salmochelin 受体 IroN","Fe(III)-Salmochelin-S4 外膜 TonB 摄取","★沙门氏菌差异化：iro 基因岛的葡糖苷酰肠杆菌素受体——巨噬细胞 NRAMP1 挤铁时的高亲和铁争夺武器（同 GPR 的 fepA/cirA 为 E. coli 同源受体）"],
+    iroN:["Salmochelin 受体 IroN","Fe(III)-Salmochelin-S4 外膜 TonB 摄取","★沙门氏菌差异化：iro 基因岛的葡糖苷酰肠杆菌素受体——巨噬细胞 NRAMP1 夺取铁、脂质运载蛋白隔离铁载体时的高亲和铁摄取途径（同 GPR 的 fepA/cirA 为 E. coli 同源受体）"],
     iroC:["Salmochelin ABC 转运 IroC","Fe-Sal4 周质→胞质","iro 岛膜通道 ATPase（E. coli fepC 同源）；SCV/胞内铁限制态下供铁"],
     iroD:["Salmochelin 酯酶 IroD","Fe-Sal4 → Fe²⁺ + Sal4","铁释放：FAD 依赖酯酶；兼顾 Sal1 降解支（SALCHS1H）。E. coli 对应物=fes（只认肠杆菌素）"],
     fes:["铁肠杆菌素酯酶 Fes","Fe-Ent → Fe²⁺ + Enterochelin","经典肠杆菌素放铁（E. coli 同源对照支）——沙门氏菌两套铁载体 salmochelin+enterobactin 并行"],
-    btuB:["B12 外膜受体 BtuB","Cob(I)alamin TonB 摄取","钴胺素摄取入口——肠道里从菌群/宿主获取 B12；pdu 微区室酶依赖钴胺素。B12 辅酶周转入模后 SCV 支点亮(~1.7e-3)；KO 后厌氧 de novo(cbi/cob)接管仍存活(0.230)——沙门自造 B12,区别于 E. coli 营养缺陷"],
+    btuB:["B12 外膜受体 BtuB","Cob(I)alamin TonB 摄取","钴胺素摄取入口——肠道里从菌群/宿主获取 B12；pdu 微区室酶依赖钴胺素。B12 辅酶周转纳入模型计量后 SCV 分支激活（~1.7e-3）；KO 后厌氧 de novo(cbi/cob)接管仍存活(0.230)——沙门氏菌可自身从头合成 B12（de novo），区别于 E. coli 营养缺陷"],
     btuC:["B12 ABC 转运 BtuC","Cbl 周质→胞质（btuCDF 复合体）","与周质结合蛋白 BtuF 协同；恶性贫血相关的 B12 转运同源概念"],
     btuR:["钴胺素腺苷转移酶 BtuR","Cbl(I) + ATP → AdoCbl + PPPi","把摄入的钴胺素活化成辅酶型 AdoCbl——双醇脱水酶 PPDD 的必需辅酶（eutT/pduO 同工，KO 被同工覆盖）"],
     cbiM:["钴 NiCoT 转运 CbiM","Co²⁺ 外→胞质（cbiMN）","厌氧 de novo 咕啉环装配的钴源——与离子泵行的 corA（COBALT2tpp_copy1·通用钴镁）区分：cbiMN 专供 B12 合成。诚实注记：corA 同工供钴 → 本步 KO 无害(0.233)"],
-    cbiA:["咕啉酰胺化酶 CbiA","Cobyrinate + 2Gln + 2ATP → Cob(II)yrinate-二酰胺","de novo 咕啉链在 STM_v1_0 完整——cbiK/L/H/F/G/D/J/E/T/C/A/P→cobU/S/C/T/B 全在(DSCLCOCH/CPC2MT/…/ADOCBLPS)。关外源 B12 时 de novo 点亮(0.0017)；KO+关摄取 → 失 12-PD 利用(0.208)"],
-    cobS:["钴胺素合酶 CobS","α-配体 + Ado-GDP-cobinamide → AdoCbl-P","晚期装配末步（cobC 共催化去磷酸）——与 btuR 摄取活化路两路汇于 AdoCbl；辅酶周转入模后与 CBLAT 同亮（SCV 通量 0.034）"],
+    cbiA:["咕啉酰胺化酶 CbiA","Cobyrinate + 2Gln + 2ATP → Cob(II)yrinate-二酰胺","de novo 咕啉链在 STM_v1_0 完整——cbiK/L/H/F/G/D/J/E/T/C/A/P→cobU/S/C/T/B 全在(DSCLCOCH/CPC2MT/…/ADOCBLPS)。关闭外源 B12 时 de novo 途径激活（0.0017）；KO+关摄取 → 失 12-PD 利用(0.208)"],
+    cobS:["钴胺素合酶 CobS","α-配体 + Ado-GDP-cobinamide → AdoCbl-P","晚期装配末步（cobC 共催化去磷酸）——与 btuR 摄取活化路两路汇于 AdoCbl；辅酶周转纳入模型计量后与 CBLAT 同时激活（SCV 通量 0.034）"],
     pduF:["1,2-丙二醇转运 PduF","12PPD 周质→胞质","pdu 微区室入口（STM2037）；肠道后段厌氧菌群发酵产 1,2-PD——沙门氏菌的竞争碳源"],
     pduC:["双醇脱水酶大亚基 PduC","12PPD + AdoCbl → 丙醛 + H₂O","★B12 依赖：pduCDEGH 微区室酶。B12 化学计量补丁把「AdoCbl 耗尽→酶自杀失活」写进化学计量(1%/百次催化,环损 5% 不可逆)——辅酶周转逼出摄取/de novo 供应,SCV 下通量 3.38"],
     pduP:["丙醛氧化支 PduP","丙醛 + CoA + NAD → 丙酰CoA + NADH","pdu 区室 CoA 酰基转移——丙酰CoA 经 prpBCD 循环回收入 TCA（琥珀酸）"],
@@ -592,7 +592,7 @@
     melA:["α-半乳糖苷酶 MelA(GALS3)","蜜二糖 → 半乳糖 + 葡萄糖","α-半乳糖苷(蜜子糖/棉子糖,豆类肠道糖)入口——mal/gal 之外的第三条肠道糖路(图未展开)"],
     frdA:["延胡索酸还原酶 FrdA(FRD2)","延胡索酸 + MQH₂ → 琥珀酸 + MQ","★无氧呼吸第三条路：frdABCD 膜复合体从 MQ 醌醇取电子还原延胡索酸——肠道厌氧混酸发酵时回补琥珀酸分支(无氧通量 ~0.02·弱但真实)"],
     // —— W9 B12 补丁 ——
-    s0001:["自发/拟反应(s0001)","2 Cob(II)alamin + FMNH₂ ⇌ 2 Cob(I)alamin + FMN + 2H⁺","模型伪基因惯例(同 COB2NDARED):钴胺素再活化的化学由 fre 型 NAD(P)H:黄素还原酶家系承担,LT2 模型未收录具体同工——CBL2RED 的 GPR 以 s0001 记。SCV 下随 PPDD 辅酶周转点亮(通量 ~0.016)"],
+    s0001:["自发/拟反应(s0001)","2 Cob(II)alamin + FMNH₂ ⇌ 2 Cob(I)alamin + FMN + 2H⁺","模型伪基因惯例(同 COB2NDARED):钴胺素再活化的化学由 fre 型 NAD(P)H:黄素还原酶家系承担,LT2 模型未收录具体同工——CBL2RED 的 GPR 以 s0001 记。SCV 下随 PPDD 辅酶周转激活（通量 ~0.016）"],
     // —— W11 乙醇胺臂(eut)——
     "eutB eutC":["乙醇胺氨裂解酶 EutBC(ETHAAL)","乙醇胺 → 乙醛 + NH₄⁺","★eut 入口承诺步：AdoCbl 自由基机制(B12 依赖)——底盘 ETHAAL 原为无辅酶简化计量,B12 计量含辅酶周转(1% 自杀失活→cbl2/cbldeg,CBL2RED 同池回收)。eut 微区室壳蛋白(eutJKLMN)与独立再活化酶 EutA 不在模型=诚实边界。肠道乙醇胺来自宿主磷脂(PE)水解,是沙门氏菌肠腔竞争的经典碳氮源;无氧利用需电子受体(NO₃⁻/S₄O₆²⁻——Price-Carter 教科书耦合)。ETHAAL 及其转运/扩散反应在 STM_v1_0、iNTS、Seif 三族模型中均在（GPR 用 STM2457/2458）"],
     eutH:["乙醇胺通透酶 EutH(ETHAt2pp)","乙醇胺 周质(H⁺同向)→胞质","eut 操纵子专属摄取器(STM2460)——乙醇胺入胞质的唯一通道,KO 即断 etha 碳源(模型实测:etha+NO₃⁻ 无氧下致死)。模型另有 ompF/ompC/phoE/ompN 四孔蛋白承担外膜扩散(ETHAtex)"],
@@ -604,7 +604,7 @@
     icdA:["异柠檬酸脱氢酶 IcdA(ICDHyr)","异柠檬酸 + NADP⁺ → αKG + CO₂ + NADPH","TCA 氧化支·产 NADPH 主源(E. coli 同位=icd);KO 后乙醛酸支(ICL/MALS)接棒——air 下 STM 实测 3.44"],
     sucA:["αKG 脱氢酶 E1(SucA·AKGDH)","αKG + CoA + NAD⁺ → 琥珀酰CoA + CO₂ + NADH","TCA 氧化支末步(sucA/sucB/lpd 三亚基 GPR=and——单敲任一亚基即失此复合体);air 下 STM 实测 2.97"],
     sucC:["琥珀酰CoA 合成酶 β 链(SucC·SUCOAS)","琥珀酰CoA + Pi + ADP ⇌ 琥珀酸 + ATP + CoA","TCA 环唯一底物水平磷酸化步(sucC/sucD GPR=and);BiGG 书写向=耗 ATP,胞内沿产 ATP 向行——air 下 STM 实测 -2.75(负号=反 BiGG 书写)"],
-    sdhA:["琥珀酸脱氢酶 SdhA(复合体Ⅱ·SUCDi)","琥珀酸 + 醌 → 富马酸 + 醌醇","TCA 膜结合步:电子直接交醌池(呼吸链复合体Ⅱ);air 下 STM 实测 2.97,与 AKGDH 配对吃掉琥珀酰CoA 段"],
+    sdhA:["琥珀酸脱氢酶 SdhA(复合体Ⅱ·SUCDi)","琥珀酸 + 醌 → 富马酸 + 醌醇","TCA 膜结合步:电子直接交醌池(呼吸链复合体Ⅱ);air 下 STM 实测 2.97,与 AKGDH 依次消耗琥珀酰CoA 段"],
     prsA:["PRPP 合成酶 PrsA(PRPPS)","核糖5P + ATP → PRPP + AMP","嘌呤/嘧啶/组氨酸/Trp 的共同活化糖供体起点(E. coli 同位=prs);air 下 STM 实测 0.47(核酸合成需求量级)"],
   };
 
@@ -725,9 +725,9 @@
     // W8: SCV 带两组"为什么亮/为什么灰"的模型语义注记
     let note = "";
     if (key.startsWith("scv.") && ["Cbl1","Cbl1P","Cbl1C","AdoCbl","Cbl2","Cobyr","CobII","Co2","Co2C"].includes(met))
-      note = '<br><span style="color:#8a6d3b;font-size:.78rem">★B12 辅酶周转入模：SCV 下 PPDD 消耗 AdoCbl（1% 周转自杀失活、环损 5% 不可逆）→ 摄取(CBL1tonex/abcpp)/再活化(CBL2RED)两路点亮；de novo(cbi/cob)备援——关掉外源 B12 才接管(厌氧自造,Price-Carter 2001),区别于 E. coli 营养缺陷。详见 /docs 07 章。</span>';
+      note = '<br><span style="color:#8a6d3b;font-size:.78rem">★B12 辅酶周转纳入模型计量：SCV 下 PPDD 消耗 AdoCbl（1% 周转自杀失活、环损 5% 不可逆）→ 摄取(CBL1tonex/abcpp)/再活化(CBL2RED)两条路均激活；de novo(cbi/cob)备援——关闭外源 B12 时经厌氧途径自身合成（Price-Carter 2001）,区别于 E. coli 营养缺陷。详见 /docs 07 章。</span>';
     else if (key.startsWith("scv.") && ["Fe3","Sal4Fe","Sal4FeP","Sal4C","Fe2","FeEnt","Sal1","DHBS"].includes(met))
-      note = '<br><span style="color:#a35242;font-size:.78rem">SCV 场景宿主禁运自由铁（NRAMP1/脂质运载蛋白挤铁）→ 只放痕量 Fe³⁺ 进来，salmochelin 铁载体循环点亮、iroC 变必需；普通 M9 自由铁管够 → 本支灰（用不上铁载体）。</span>';
+      note = '<br><span style="color:#a35242;font-size:.78rem">SCV 场景宿主限制自由铁（NRAMP1 夺铁/脂质运载蛋白隔离铁载体）→ 只放痕量 Fe³⁺ 进入，salmochelin 铁载体循环激活、iroC 变必需；普通 M9 自由铁供给充足 → 该分支无通量（无需铁载体）。</span>';
     if (md || tag || note) tip(ev, "<b>" + esc(IC_NLAB[met] || met) + "</b>" + tag + note);
   }
   // W3.6.2 学术风:总线走圆角正交肘线(长轴先行,转角 12px 圆弧拟合)——对齐感与弧线并存
@@ -853,6 +853,7 @@
   function renderCircuit() {
     const svg = el("cp-cellmap");
     svg.innerHTML = "";
+    { const kp = el("cp-kpis"); if (kp) kp.innerHTML = '<div class="cp-kpi cp-kpi-note">…</div>'; }   // F4(nit): 换视图先置中性占位——上一视图的 KPI 卡在 ic 慢回包期间不再串写
     svg.style.aspectRatio = "1040 / 1660";            // 竖长方形（W3.5：全图重排+SCV 腔/周生鞭毛/微区室构图）
     svg.setAttribute("viewBox", "0 0 1040 1660");
     const defs = svgEl("defs", {});
@@ -895,8 +896,14 @@
     B.appendChild(svgEl("rect", { x: 150, y: 40, width: 740, height: 1430, rx: 180, fill: "url(#icpg)", opacity: 0.6 }));                       // 周质肽聚糖网纹（IM 胶囊盖住内部，仅环带可见）
     B.appendChild(svgEl("rect", { x: 170, y: 60, width: 700, height: 1390, rx: 165, fill: "#fdfefb", stroke: "#2a7f62", "stroke-width": 2 }));   // 内膜 IM（fill=胞质色）——底缘 y1450
     const ti = svgEl("text", { x: 340, y: 22, fill: "#2c5fa8", "font-size": 11.5, "font-weight": 500, "text-anchor": "middle" });
-    ti.textContent = "沙门氏菌全细胞总图（LT2 · STM_v1_0）· 宿主吞噬体(SCV)内的病原体 · 点酶名=敲除该反应步";
+    ti.textContent = "沙门氏菌代谢总览（LT2 · STM_v1_0）· 宿主吞噬体(SCV)内的病原体 · 点酶名可敲除该反应步";
     B.appendChild(ti);
+    // 诚实档水印:随裁剪截图走;次级承载(主承载=轨内 vc-refnote),非交互不进 focusable。
+    // 位置=画布右下角:右上 y22 是呼吸模式横幅(cp-icrespi x655-1027·y6-36),规格所称
+    // 「右上空带」与实测不符(en 横幅标题与水印相交 79 单位)——y1656 在 SCV 带底缘
+    // (虚线框 y1644 收口)之下、画布右下实测零相交。
+    const wm = svgEl("text", { x: 1024, y: 1656, "text-anchor": "end", "font-size": 9, fill: "#7a8580" });
+    wm.textContent = "计算产物 · 研究参考"; B.appendChild(wm);
     _fitTitleBand(ti); _fitTitleBand(lb(340, 36, "两层读图：彩色加粗 = 沙门氏菌专属（肠道糖 · 无氧呼吸臂 · 胞内生存带）｜ 细线 = 肠杆菌共有核心（沿用各通路色）", "#6b4f45", "middle"));
 
     // —— 胞质背景虚影（参考 5098021 ghost 结构，极低不透明度，不抢通路）——
@@ -912,8 +919,8 @@
     B.appendChild(svgEl("rect", { x: 34, y: 258, width: 356, height: 342, rx: 10, fill: "#1f6f8b", opacity: 0.07, stroke: "#1f6f8b", "stroke-width": 1.3, "stroke-dasharray": "6 4" }));
     lb(42, 252, "肠道营养入口带（沙门宿主场景·E. coli 图无）：麦芽糊精(黏液 glycans) + 半乳糖(LPS 周转) + 乙醇胺(磷脂周转·B12 依赖)", "#1f6f8b", "start");
     B.appendChild(svgEl("rect", { x: 186, y: 1184, width: 680, height: 264, rx: 12, fill: "#a35242", opacity: 0.075, stroke: "#a35242", "stroke-width": 1.4, "stroke-dasharray": "6 4" }));
-    lb(194, 1180, "胞内生存带（SCV 点亮：salmochelin 铁争夺/B12/pdu×ttr）", "#a35242", "start");   // 缩短:原 313px 尾段压基因组面板(x456+),压字即「B12/pdu×ttr」读不清
-    lb(560, 1440, "B12 支=辅酶周转入模后点亮 · 关外源则厌氧自造", "#6f572b", "start");
+    lb(194, 1180, "胞内生存带（SCV 下激活：salmochelin 铁摄取/B12/pdu×ttr）", "#a35242", "start");   // 缩短:原 313px 尾段压基因组面板(x456+),压字即「B12/pdu×ttr」读不清
+    lb(560, 1440, "B12 分支在辅酶周转纳入模型计量后激活 · 无外源时经厌氧途径自身合成", "#6f572b", "start");
 
     // —— 穿膜转运体（跨膜桶 + 载体名，严谨标注跨膜通道）—— _barrel(x,y,h,col,lab)
     const _barrel = (x, y, h, col, lab) => {
@@ -1142,7 +1149,7 @@
         const bd = svgEl("text", { x: c[0], y: c[1] + 36, fill: "#7a3b9c", "font-size": 12.5, "font-weight": 800, "text-anchor": "middle", id: "cp-ico2" }); bd.textContent = COND.o2 === "anoxic" ? "无氧" : "有氧"; N.appendChild(bd);
         const hint = svgEl("text", { x: c[0], y: c[1] + 48, fill: "#5a6b6b", "font-size": 8, "text-anchor": "middle" }); hint.textContent = "点切换呼吸模式"; N.appendChild(hint);
         const h = svgEl("circle", { cx: c[0], cy: c[1], r: 26, fill: "transparent", style: "cursor:pointer" });
-        const _o2Tip = "<b>O₂ · 氧气调控（全图总开关）</b><br><span class='rx'>点节点切换 有氧 ↔ 无氧（实时重解 pFBA）</span><br><span style='color:#6b6b6b'>有氧：Cyo bo3 氧化酶承流、ATP 合酶正转供 ATP（活值看横幅与 KPI 条）。<br>无氧：呼吸链熄火、ATP 合酶<b style='color:#c0392b'>反转耗 ATP</b>保质子动力、TCA 塌缩、发酵飙升（PFL/甲酸/乙酸/乙醇）、必需性重排。<br>无氧下点呼吸链行的 <b>NO₃⁻/TMAO/DMSO</b> 徽标 → 交替电子受体呼吸（FNR 调控）；另有 <b>S₄O₆²⁻（Ttr·四硫酸盐,沙门特有）</b>。<br><b>麦芽糖/半乳糖+无氧仍可发酵生长</b>（0.457/0.163——肠道糖是宿主场景的真实碳源）；乙酸+无氧不可生长，供 <b>NO₃⁻</b> 后乙酸/琥珀酸分别回正 ~0.17/~0.34（Nar 呼吸补上 C₂/C₄ 源的氧化还原缺口）。<b>SCV 场景=无氧刚性</b>（吞噬体内 O₂ 被宿主呼吸爆发耗竭,O₂ 开关锁定）,自动携带 S₄O₆²⁻ 受体+宿主铁禁运(痕量 Fe³⁺)。</span>";
+        const _o2Tip = "<b>O₂ · 氧气调控（全图总开关）</b><br><span class='rx'>点节点切换 有氧 ↔ 无氧（重算 pFBA 通量）</span><br><span style='color:#6b6b6b'>有氧：Cyo bo3 氧化酶承流、ATP 合酶正转供 ATP（活值看横幅与 KPI 条）。<br>无氧：呼吸链通量归零、ATP 合酶<b style='color:#c0392b'>反转耗 ATP</b>保质子动力、TCA 塌缩、发酵飙升（PFL/甲酸/乙酸/乙醇）、必需性重排。<br>无氧下点呼吸链行的 <b>NO₃⁻/TMAO/DMSO</b> 徽标 → 交替电子受体呼吸（FNR 调控）；另有 <b>S₄O₆²⁻（Ttr·四硫酸盐,沙门特有）</b>。<br><b>麦芽糖/半乳糖+无氧仍可发酵生长</b>（0.457/0.163——肠道糖是宿主场景的真实碳源）；乙酸+无氧不可生长，供 <b>NO₃⁻</b> 后乙酸/琥珀酸分别回正 ~0.17/~0.34（Nar 呼吸补上 C₂/C₄ 源的氧化还原缺口）。<b>SCV 场景为强制无氧</b>（吞噬体内 O₂ 被宿主呼吸爆发耗竭,O₂ 开关锁定）,自动携带 S₄O₆²⁻ 受体+宿主限铁(痕量 Fe³⁺)。</span>";
         h.addEventListener("mouseenter", (ev) => tip(ev, _o2Tip));
         focusable(h, "O₂ 氧 · 呼吸模式切换（有氧/无氧;SCV 场景锁定）", toggleO2, _o2Tip);
         h.addEventListener("mousemove", moveTip); h.addEventListener("mouseleave", hideTip);
@@ -1180,11 +1187,11 @@
     // 分层图内的 🌐 chip / 衔接 chip 反向跳回 ic 仍保留。
    // 渲染后防碰撞：可点标签贪心微调（消 O₂/离子泵/壁链/扇形标签最后残余重叠）
 
-    const _introHtml = "<b>沙门氏菌全细胞总图（LT2）· 宿主吞噬体内的病原体肖像</b>——与 E. coli 图<b>一眼可辨</b>的两层构图：<b style='color:#a35242'>彩色加粗 = 沙门专属</b>（肠道糖入口 · Nar/Tor/Ttr/Dms 四条无氧呼吸臂 + Frd 延胡索酸支 · 胞内生存带 salmochelin/B12/pdu），<b style='color:#6b7670'>细线 = 肠杆菌共有核心（沿用各通路色）</b>（糖酵解/TCA 骨架 + 关键药靶，与 E. coli 同构——完整 200+ 步版本见 E.coli 细胞图，沙门图只留代表边）。" +
-      "包膜身份（E. coli 没有的表面装置）：周生鞭毛（示意 6 根·文献计数 数根至 ~10/细胞） · SPI-1 针×3 · SPI-2 穿腔针 · O-抗原 Abequose(rfbJ/rfbV) 毛刷 · 菌毛×4。<b>基因组面板（表达态动态组件）</b>：CGView 式染色体定位圆图(62.0–62.7c=SPI-1 · 30.4–30.9c=SPI-2)+ Artemis 式线性 to-scale 轨道(LT2 GFF3 实坐标·箭头盒=转录方向·颜色=功能分类)+ <b>pSLT 毒性质粒小环</b>(93.9kb·102 CDS·rep/pef/rck/spv/tra 功能区弧段,spv 随场景明暗=文献态)；<b>表达态随场景切换</b>——肠腔=SPI-1 表达(入侵期)，SCV 胞内=SPI-2 表达(存活期)，<b>TPM 中位条</b>与基因盒明暗实时伸缩(SalCom S5 实测 TPM)，盒组脉冲=正在表达；点基因查 ESM 卡，岛外效应子座位见下方基因组面板灰字行（实测 centisome）。拟核=胞质 DNA 区本义。" +
-      "<b>重点交互</b>：① <b>点右上 O₂ 节点</b>切换有氧↔无氧（实时重解）：呼吸链熄火、ATP 合酶反转、发酵飙升、µ 0.478→0.052；无氧臂 <b>NO₃⁻/TMAO/S₄O₆²⁻/DMSO</b> 四受体可选（Ttr=沙门特有）；<b>培养基选 SCV 胞内(压力版)</b> = 厌氧+四硫酸盐受体+宿主铁禁运(痕量 Fe³⁺/限 Mg²⁺) → <b>salmochelin+pdu+ttr+B12 摄取/回收四亮、iroC 变必需、µ=0.233</b>——12-PD 耦合 ttr 呼吸(经典炎症肠道故事);<b>B12 支=辅酶周转入模后点亮</b>(PPDD 辅酶周转 1% 失活→摄取/再活化两路点亮;de novo 备援(关外源 B12 才接管)——详见 /docs 07 章)；" +
+    const _introHtml = "<b>沙门氏菌代谢总览（LT2）· 宿主吞噬体内的病原体肖像</b>——区室解剖框架 + 通路模块 + 致病岛基因组坐标面板（示意分区，非组织学）；与 E. coli 图<b>一眼可辨</b>的两层构图：<b style='color:#a35242'>彩色加粗边为沙门氏菌专属</b>（肠道糖入口 · Nar/Tor/Ttr/Dms 四条无氧呼吸臂 + Frd 延胡索酸支 · 胞内生存带 salmochelin/B12/pdu），<b style='color:#6b7670'>细线为肠杆菌共有核心（沿用各通路色）</b>（糖酵解/TCA 骨架 + 关键药靶，与 E. coli 同构——完整 200+ 步版本见 E.coli 细胞图，沙门图只留代表边）。" +
+      "包膜身份（E. coli 没有的表面装置）：周生鞭毛（示意 6 根·文献计数 数根至 ~10/细胞） · SPI-1 针×3 · SPI-2 穿腔针 · O-抗原 Abequose(rfbJ/rfbV) 毛刷 · 菌毛×4。<b>基因组面板（双页）</b>：默认「表达态」页 = CGView 式染色体定位圆图(62.0–62.7c=SPI-1 · 30.4–30.9c=SPI-2)+ <b>pSLT 毒性质粒小环</b>(93.9kb·102 CDS·rep/pef/rck/spv/tra 功能区弧段,spv 明暗按文献报道的诱导状态绘制，非实测)+ TPM 中位摘要条(SalCom S5 实测)；右上角切到「基因组轨道」页 = Artemis 式线性等比双轨道(LT2 GFF3 实坐标·箭头盒=转录方向·颜色=功能分类)+ 功能分类图例 + 岛外效应子座位行（实测 centisome）。<b>表达态随场景切换</b>——胞外·肠腔=SPI-1 表达(入侵期)，胞内·SCV=SPI-2 表达(存活期)，<b>TPM 中位条</b>与基因盒明暗实时伸缩，基因盒脉冲表示正在表达；点基因查 ESM 卡。拟核=胞质 DNA 区本义。" +
+      "<b>重点交互</b>：① <b>点右上 O₂ 节点</b>切换有氧↔无氧（重算 pFBA 通量）：呼吸链通量归零、ATP 合酶反转、发酵飙升、µ 0.478→0.052；无氧臂 <b>NO₃⁻/TMAO/S₄O₆²⁻/DMSO</b> 四受体可选（Ttr=沙门特有）；<b>培养基选 SCV 胞内(压力版)</b> = 厌氧+四硫酸盐受体+宿主限铁(痕量 Fe³⁺/限 Mg²⁺) → <b>salmochelin+pdu+ttr+B12 摄取/回收四条通路均激活、iroC 变必需、µ=0.233</b>——12-PD 耦合 ttr 呼吸(经典炎症肠道故事);<b>B12 分支在辅酶周转纳入模型计量后激活</b>(PPDD 辅酶周转 1% 失活→摄取/再活化两条路均激活;de novo 备援(关外源 B12 才接管)——详见 /docs 07 章)；" +
       "② <b>asd</b>·必需（ASA→Lys/Met/Thr + 细胞壁 mDAP 唯一来源）；③ 琥珀 <b>必需酶名</b>=当前条件敲除致死（GEM 真值·随碳源/O₂/SCV 变），悬停看 ESM 蛋白必需性；" +
-      "④ <b>SPI-1/SPI-2 针与鞭毛基因</b>点击 → 查 ESM 卡（毒力基因不在 GEM）；⑤ <b>点酶名=敲除该反应步</b>看通量重排（扰动面板=敲单个基因）；⑥ 被收缩的 E. coli 同构细节（氨基酸族中游/嘌呤扇/辅酶全链等）在扰动面板与 ESM 卡仍可逐基因查询。";
+      "④ <b>SPI-1/SPI-2 针与鞭毛基因</b>点击 → 查 ESM 卡（毒力基因不在 GEM）；⑤ <b>点酶名可敲除该反应步</b>查看通量重排（扰动面板敲除单个基因）；⑥ 被收缩的 E. coli 同构细节（氨基酸族中游/嘌呤扇/辅酶全链等）在扰动面板与 ESM 卡仍可逐基因查询。";
     el("cp-minfo").innerHTML = _introHtml;
     IC_INTRO = _introHtml;   // 存介绍长文:复原/换条件回到无敲除态时回写(防旧 KO 摘要残留,见 loadCircuit)
   }
@@ -1231,7 +1238,7 @@
         const _koFail = KO.size && failMsg;
         mi.innerHTML = _koFail
           ? '<span style="color:var(--error)">✕ 敲除求解失败（' + esc(failMsg) + '）——保留当前显示，5 秒后自动重试。</span>'
-          : '<span style="color:#b8860b">⚠ 代谢求解忙（计算锁等待超时）——通量粒子暂缺，5 秒后自动重试；若反复出现请重启服务（setsid 重启 web_server.py）。</span>';
+          : '<span style="color:#b8860b">⚠ 代谢求解繁忙，通量粒子暂缺，5 秒后自动重试。</span>';
       }
       setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote;
         if (window.SCPX.curView() === "ic") loadCircuit(); }, 5000);
@@ -1357,7 +1364,7 @@
       _rb.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : scvTet ? "#a35242" : "#7a3b9c");
       _rb.setAttribute("stroke", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : scvTet ? "#a35242" : "#7a3b9c");
       _rm.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : scvTet ? "#a35242" : "#7a3b9c");
-      _rm.textContent = air ? "有氧呼吸 · 呼吸链主导" : (eaTxt ? "无氧 " + eaTxt : scvTet ? "无氧 · 四硫酸盐呼吸(Ttr)" : "无氧发酵 · 呼吸链熄火");
+      _rm.textContent = air ? "有氧呼吸 · 呼吸链主导" : (eaTxt ? "无氧 " + eaTxt : scvTet ? "无氧 · 四硫酸盐呼吸(Ttr)" : "无氧发酵 · 呼吸链通量归零");
       const atpF = F.ATPS4rpp || 0;
       const atpS = v => Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1);   // |v|≥10 整数、<10 一位小数(与图内其它整数档一致)
       _rs.textContent = air ? "O₂→Cyo bo3 氧化 · ATP 合酶正转 +" + atpS(atpF) + " 产 ATP"
@@ -1439,6 +1446,15 @@
     [["SPI-1", "#b03a2e", "针体=左壁 3 针"], ["SPI-2", "#7a3b9c", "针体=SCV 面穿膜针"]].forEach(([key, col, ndl]) => {
       const med = medOf(key), on = med > 30;
       SPI_STATE[key] = { med, on };
+      // 表达态摘要面(默认面)的 TPM 中位条/读数——与轨道面的 cp-spi-bar-* 同源同刷新,
+      // null 守卫写:面板翻到轨道面时这两枚元素仍在 DOM,照常刷新(见 _setGenomeFace 不变量)。
+      const mb = el("cp-spi-med-" + key);
+      if (mb) {
+        mb.setAttribute("width", (188 * Math.min(1, Math.log1p(med) / Math.log1p(1500))).toFixed(1));   // 上限 188:条尾与右端锚定的数值文本留 ≥10px
+        mb.setAttribute("opacity", on ? 0.92 : 0.3);
+      }
+      const mv = el("cp-spi-medv-" + key);
+      if (mv) mv.textContent = (on ? "● " : "○ ") + (med >= 100 ? Math.round(med) : med.toFixed(1));
       const bar = el("cp-spi-bar-" + key);
       if (bar) {
         bar.setAttribute("width", (100 * Math.min(1, Math.log1p(med) / Math.log1p(1500))).toFixed(1));
@@ -1454,10 +1470,14 @@
     });
     const pt = el("cp-spi-phase");
     if (pt) {
-      pt.textContent = scv ? "当前场景:SCV 胞内 · 存活期(SPI-2 表达中)" : "当前场景:肠腔 · 入侵期(SPI-1 表达中)";
+      pt.textContent = scv ? "当前场景:胞内·SCV(存活期,SPI-2 表达中)" : "当前场景:胞外·肠腔(入侵期,SPI-1 表达中)";
       pt.setAttribute("fill", scv ? "#7a3b9c" : "#b03a2e");
     }
-    [["gut", !scv], ["scv", scv]].forEach(([k, on]) => { const n = el("cp-scene-" + k); if (n) n.setAttribute("opacity", on ? 1 : 0.45); });
+    [["gut", !scv, "#b03a2e"], ["scv", scv, "#7a3b9c"]].forEach(([k, on, col]) => {   // 活动态:明暗之外再给描边染色(与相位标题同源),不只靠 opacity
+      const n = el("cp-scene-" + k); if (!n) return;
+      n.setAttribute("opacity", on ? 1 : 0.45);
+      const r = n.querySelector("rect"); if (r) { r.setAttribute("stroke", on ? col : "#b9c6cf"); r.setAttribute("stroke-width", on ? 1.4 : 0.8); }
+    });
     ["cp-spi1-ndl0", "cp-spi1-ndl1", "cp-spi1-ndl2"].forEach(id => { const n = el(id); if (n) n.style.opacity = scv ? 0.22 : ""; });
     const g2n = el("cp-spi2-ndl"); if (g2n) g2n.style.opacity = scv ? "" : 0.3;
     // pSLT 质粒 spv 操纵子:无实测 TPM(质粒不在 SalCom 染色体表),按文献态渲染——
@@ -1715,11 +1735,28 @@
   //  · TPM 中位条(cp-spi-bar-*): 宽度=岛内基因 TPM 中位(log 标度),随场景伸缩
   //  · 表达岛基因盒组(cp-spi-g-*)加 cp-spi-live 脉冲;静默岛整组淡出
   //  · 数据:SPI_TRACKS(LT2 GFF3 实坐标) + SPI_EXPR(SalCom S5 实测 TPM)
+  //  · 双面切换(cp-genome-tab-expr/tracks): 表达态摘要(默认面) ⇄ 基因组轨道详图(按需面),
+  //    同锚点翻面 DOM 恒在只切 visibility(_setGenomeFace);翻面态不进深链 hash、不进快照
+  //    (静态导出恒默认面,与 floors 一致);render 重建面板即复位默认面
   const SPI_CATCOL = { reg: "#6a1b9a", app: "#1d7fa8", ndl: "#d97a29", tls: "#7fb2d4", cha: "#9cb85c", eff: "#5e4306", island: "#5a635c" };   // v3 CVD 重排(scripts/check_cvd_colors.py 把门;残差 cha-ndl deutan 7.7 显式豁免)
   const SPI_CATLAB = { reg: "调控", app: "装置/分泌泵", ndl: "针体", tls: "转位子", cha: "伴侣", eff: "效应子", island: "岛内(未分类)" };   // 与 build_spi_tracks.py CAT_LABEL 同句
   const SPI_LABEL = { hilA: 1, invG: 1, prgI: 1, sipD: 1, sptP: 1, invF: 1, avrA: 1, ssrB: 1, ssaG: 1, ssaN: 1, sseB: 1, sseD: 1, sicA: 1 };
   const SPI_NUDX = { sseD: 9, sicA: -6, invF: 15 };
   const SPI_STATE = {};
+  // 面板翻面状态(表达态摘要=默认 / 基因组轨道=按需)。不变量:SPI_STATE(med/on)的计算与
+  // 全部 DOM 写在 loadCircuit 内独立完成(el() null 守卫)——翻面/隐藏绝不进刷新路径,
+  // 两组 <g> 恒在 DOM 里,只切 visibility,任何一面都不充当刷新前置条件。
+  let _genomeFace = "expr";
+  function _setGenomeFace(f) {
+    _genomeFace = f === "tracks" ? "tracks" : "expr";
+    const fe = el("cp-genome-face-expr"), ft = el("cp-genome-face-tracks");
+    if (fe) fe.style.display = _genomeFace === "expr" ? "" : "none";
+    if (ft) ft.style.display = _genomeFace === "tracks" ? "" : "none";
+    [["expr", _genomeFace === "expr"], ["tracks", _genomeFace === "tracks"]].forEach(([k, on]) => {   // 活动页实心,非活动页降透明(镜像场景钮写法)
+      const n = el("cp-genome-tab-" + k); if (n) n.setAttribute("opacity", on ? 1 : 0.55);
+    });
+  }
+  window.SALPANEL = Object.assign(window.SALPANEL || {}, { genomeFaceTo: _setGenomeFace });   // 合并赋值勿整体覆盖(sal_lab.jumpPai 先翻面再滚动/闪框)
 
   // 基因箭头盒(Artemis/SnapGene 惯例:箭头指向转录方向)
   function _geneArrow(x, y, w, h, strand) {
@@ -1742,7 +1779,7 @@
     lb(x0, headY, key + " · " + t.centisome[0].toFixed(1) + "–" + t.centisome[1].toFixed(1) + "c · " + t.kb + "kb", headCol, "start");
     // 动态 TPM 中位条(宽度随场景伸缩;loadCircuit 刷新)
     B.appendChild(svgEl("rect", { x: x0 + w - 108, y: headY - 8, width: 0, height: 9, rx: 2, fill: headCol, opacity: 0.9, id: "cp-spi-bar-" + key }));
-    const bv = svgEl("text", { x: x0 + w - 2, y: headY - 1, "font-size": 6.8, "font-weight": 700, fill: headCol, "text-anchor": "end", id: "cp-spi-val-" + key });
+    const bv = svgEl("text", { x: x0 + w - 2, y: headY - 1, "font-size": 8, "font-weight": 700, fill: headCol, "text-anchor": "end", id: "cp-spi-val-" + key });
     B.appendChild(bv);
     B.appendChild(svgEl("line", { x1: x0, y1: axisY, x2: x0 + w, y2: axisY, stroke: "#7b1fa2", "stroke-width": 1 }));
     const G = svgEl("g", { id: "cp-spi-g-" + key });
@@ -1750,7 +1787,9 @@
       const fx = px(f[1]), fw = Math.max(2, px(f[2]) - fx);
       G.appendChild(svgEl("path", { d: _geneArrow(fx, axisY - 4, fw, 8, f[3]), fill: "#c9d2cc" }));
       const left = f[2] < lo;
-      const fl = svgEl("text", { x: left ? fx - 2 : fx + fw + 2, y: axisY + 3, "font-size": 6, fill: "#5a635c", "text-anchor": left ? "end" : "start" });
+      const flx = left ? fx - 2 : fx + fw + 2;
+      if (flx < x0 + 4 || flx > x0 + w - 4) return;    // 侧翼标签锚点落在面板外 → 不标(面板双面后轨道起点左移,flank 标签会戳出面板边框)
+      const fl = svgEl("text", { x: flx, y: axisY + 3, "font-size": 6.5, fill: "#5a635c", "text-anchor": left ? "end" : "start" });
       fl.textContent = f[0]; G.appendChild(fl);
     });
     let topN = 0;
@@ -1764,7 +1803,7 @@
       const E = (SPI_EXPR.expr || {})[key] || {};
       const e = E[name];
       const tpmLine = e ? ("<br><span class='rx'>TPM 实测: ESP " + e.ESP + " · 厌氧 " + e.anae + " · InSPI2 " + e.inspi2 + " · 巨噬 " + e.mac + "</span>")
-                        : "<br><span style='color:#6b6b6b'>无 SalCom TPM(SL1344 注释缺口·按文献态渲染)</span>";
+                        : "<br><span style='color:#6b6b6b'>无 SalCom TPM（SL1344 注释缺口；明暗按文献报道的诱导状态绘制，非实测）</span>";
       const _tipH = () => "<b>" + esc(name) + "</b> · " + esc(catlab) + "<br><span class='rx'>" + key + " +" + kb + " kb · " + (up ? "+" : "−") + " 链 · " + st + "–" + en + " bp</span>" + tpmLine + "<br><span style='color:#6b6b6b'>点 = 查 ESM 卡(毒力基因不在 STM_v1_0 GEM)</span>";
       r.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
       focusable(r, name + " — " + catlab + "（" + key + " 岛基因,查 ESM 卡）", () => jumpEsm(name), _tipH);
@@ -1772,7 +1811,7 @@
       r.dataset.island = key; r.dataset.gene = name;
       G.appendChild(r);
       if (SPI_LABEL[name]) {
-        const lt = svgEl("text", { x: (gx + gw / 2 + (SPI_NUDX[name] || 0)).toFixed(1), y: (up ? axisY - 12 - (topN++ % 2) * 8 : axisY + 14).toFixed(1), "font-size": 6.5, "font-weight": 600, fill: SPI_CATCOL[cat] || "#5a6b6b", "text-anchor": "middle" });
+        const lt = svgEl("text", { x: (gx + gw / 2 + (SPI_NUDX[name] || 0)).toFixed(1), y: (up ? axisY - 12 - (topN++ % 2) * 8 : axisY + 14).toFixed(1), "font-size": 7.5, "font-weight": 600, fill: SPI_CATCOL[cat] || "#5a6b6b", "text-anchor": "middle" });
         lt.textContent = name; lt.dataset.island = key; G.appendChild(lt);
       }
     });
@@ -1786,7 +1825,7 @@
     B.appendChild(svgEl("line", { x1: bx.toFixed(1), y1: by, x2: (bx + barW).toFixed(1), y2: by, stroke: "#5a6b6b", "stroke-width": 1 }));
     B.appendChild(svgEl("line", { x1: bx.toFixed(1), y1: by - 3, x2: bx.toFixed(1), y2: by + 3, stroke: "#5a6b6b", "stroke-width": 1 }));
     B.appendChild(svgEl("line", { x1: (bx + barW).toFixed(1), y1: by - 3, x2: (bx + barW).toFixed(1), y2: by + 3, stroke: "#5a6b6b", "stroke-width": 1 }));
-    const sb = svgEl("text", { x: (bx + barW / 2).toFixed(1), y: (by + 9).toFixed(1), "font-size": 5.8, fill: "#5a6b6b", "text-anchor": "middle" });
+    const sb = svgEl("text", { x: (bx + barW / 2).toFixed(1), y: (by + 9).toFixed(1), "font-size": 6.5, fill: "#5a6b6b", "text-anchor": "middle" });
     sb.textContent = "10 kb"; B.appendChild(sb);
   }
   // —— pSLT 毒性质粒环(CGView 式,角度∝bp)——
@@ -1814,9 +1853,9 @@
     psiB: "SOS 抑制——质粒缓解宿主 SOS 应答",
     finO: "FinOP 接合抑制——LT2 pSLT 自然转移频率极低的原因之一",
   };
-  function _renderPslt(G) {
+  function _renderPslt(G, cx = 486, cy = 1126, r = 19) {
     const P = SPI_TRACKS.plasmid; if (!P) return;
-    const cx = 486, cy = 1126, r = 19, L = P.length;
+    const L = P.length;   // 环心/半径由调用方给(表达态摘要面把环挪到面板左列中排)
     const aPt = (rr, deg) => [cx + rr * Math.sin(deg * Math.PI / 180), cy - rr * Math.cos(deg * Math.PI / 180)];
     const aDeg = bp => bp / L * 360;
     // 基环 + 功能区弧段
@@ -1827,7 +1866,7 @@
       const arc = svgEl("path", { d: "M" + p1[0].toFixed(2) + " " + p1[1].toFixed(2) + " A" + r + " " + r + " 0 " + large + " 1 " + p2[0].toFixed(2) + " " + p2[1].toFixed(2), fill: "none", stroke: PL_CATCOL[key] || PL_CATCOL.other, "stroke-width": 4.5, "stroke-opacity": 0.9, "stroke-linecap": "butt" });
       if (key === "spv") { arc.id = "cp-pslt-spv"; arc.setAttribute("stroke-opacity", 0.55); }   // 场景明暗钩子见 loadCircuit
       arc.style.cursor = "help";
-      arc.addEventListener("mouseenter", (ev) => tip(ev, "<b>" + esc(lab) + "</b> · " + (P.cat_label[key] || key) + "<br><span class='rx'>pSLT " + lo.toLocaleString() + "–" + hi.toLocaleString() + " bp · " + ((hi - lo) / 1000).toFixed(1) + " kb</span>" + (key === "spv" ? "<br><span style='color:#6b6b6b'>巨噬细胞内诱导(文献态渲染——质粒不在 SalCom 染色体 TPM 表,非实测)</span>" : "")));
+      arc.addEventListener("mouseenter", (ev) => tip(ev, "<b>" + esc(lab) + "</b> · " + (P.cat_label[key] || key) + "<br><span class='rx'>pSLT " + lo.toLocaleString() + "–" + hi.toLocaleString() + " bp · " + ((hi - lo) / 1000).toFixed(1) + " kb</span>" + (key === "spv" ? "<br><span style='color:#6b6b6b'>巨噬细胞内诱导（按文献报道状态绘制——质粒不在 SalCom 染色体 TPM 表，非实测）</span>" : "")));
       arc.addEventListener("mousemove", moveTip); arc.addEventListener("mouseleave", hideTip);
       G.appendChild(arc);
     });
@@ -1859,9 +1898,9 @@
       G.appendChild(w);
     });
     // 底注(环名/分区在 caption 悬停里;环心留给区域标注,避免环内文字过密)
-    const cap = svgEl("text", { x: 486, y: cy + r + 10, "font-size": 6, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" });
+    const cap = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 6, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" });
     cap.textContent = "毒性质粒 pSLT · 93.9 kb"; G.appendChild(cap);
-    cap.addEventListener("mouseenter", (ev) => tip(ev, "<b>pSLT 毒性质粒</b> (NC_003277.2) · 93,933 bp · 102 CDS<br><span class='rx'>F 家族质粒:rep 复制 / par-ccd-psi 稳定维持 / pef 菌毛 / rck-srg 血清抗性 / spv 毒力 / tra-trb 接合(finOP 抑制,自然转移极低)</span><br><span style='color:#6b6b6b'>小环=定位示意(角度∝bp);基因刻度 102 条,悬停看基因。spv 是胞内存活期的毒力主开关——本图按文献态渲染明暗。</span><br><span style='color:#6b6b6b'>质粒基因不在 STM_v1_0 GEM(质粒未入代谢模型),蛋白组探针亦未覆盖 PSLT 座位。</span>"));
+    cap.addEventListener("mouseenter", (ev) => tip(ev, "<b>pSLT 毒性质粒</b> (NC_003277.2) · 93,933 bp · 102 CDS<br><span class='rx'>F 家族质粒:rep 复制 / par-ccd-psi 稳定维持 / pef 菌毛 / rck-srg 血清抗性 / spv 毒力 / tra-trb 接合(finOP 抑制,自然转移极低)</span><br><span style='color:#6b6b6b'>小环为定位示意（弧角与碱基对长度成比例）；基因刻度 102 条,悬停看基因。spv 是胞内存活期的毒力主开关——spv 明暗按文献报道的状态绘制（非实测）。</span><br><span style='color:#6b6b6b'>质粒基因不在 STM_v1_0 GEM(质粒未入代谢模型),蛋白组探针亦未覆盖 PSLT 座位。</span>"));
     cap.addEventListener("mousemove", moveTip); cap.addEventListener("mouseleave", hideTip);
   }
   function _renderGenome(B, lb) {
@@ -1872,71 +1911,110 @@
     // G = 面板锚点组(W7): jumpPai() 滚动定位 + 闪框高亮都取这个 bbox
     const G = svgEl("g", { id: "cp-genome-panel" }); B.appendChild(G);
     G.appendChild(svgEl("rect", { x: 456, y: 1000, width: 406, height: 180, rx: 10, fill: "#fbf9fd", "fill-opacity": 0.85, stroke: "#b9a8d6", "stroke-width": 1 }));   // W8: 416→406,右缘 862 不戳内膜(x870)
-    const ph = svgEl("text", { x: 466, y: 1014, "font-size": 8.5, "font-weight": 700, fill: "#b03a2e", id: "cp-spi-phase" });
-    ph.textContent = "当前场景:肠腔 · 入侵期(SPI-1 表达中)"; G.appendChild(ph);
-    // 场景切换按钮(与碳源选择器联动)
+    // —— 面板 chrome:两枚 mini-tab 翻面(同锚点双面,rect 406×180 不扩地盘)——
+    // DOM 恒在只切 visibility;活动页实心、非活动页描边降透明(镜像场景钮写法)。
+    const mkTab = (id, tx, tw, lab2, face) => {
+      const g = svgEl("g", { id: id, style: "cursor:pointer" });
+      g.appendChild(svgEl("rect", { x: tx, y: 1004, width: tw, height: 14, rx: 7, fill: face === "expr" ? "#eef4f8" : "none", stroke: face === "expr" ? "#b9c6cf" : "#d8d2e4", "stroke-width": 0.8 }));
+      const t = svgEl("text", { x: tx + tw / 2, y: 1014, "font-size": 7.5, "font-weight": 600, fill: face === "expr" ? "#34433d" : "#6b7670", "text-anchor": "middle" });
+      t.textContent = lab2; g.appendChild(t);
+      const _run = () => _setGenomeFace(face);
+      const _tipH = () => "<b>基因组面板双页</b><br><span class='rx'>" + lab2 + "</span><br><span style='color:#6b6b6b'>" + (face === "expr" ? "相位场景 · 染色体定位 · pSLT 质粒环 · TPM 中位摘要" : "等比双轨道 · 功能分类图例 · 岛外效应子座位") + "</span>";
+      g.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
+      g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
+      focusable(g, "切换基因组面板页：" + lab2, _run, _tipH);
+      G.appendChild(g);
+    };
+    mkTab("cp-genome-tab-expr", 738, 50, "表达态", "expr");
+    mkTab("cp-genome-tab-tracks", 792, 60, "基因组轨道", "tracks");   // 右缘 852≤面板 862(缩钮不缩 W8 内膜间隙,评审修正:不加宽 bg 的 406)
+    // —— face A(默认面):表达态摘要——
+    const FA = svgEl("g", { id: "cp-genome-face-expr" }); G.appendChild(FA);
+    const ph = svgEl("text", { x: 466, y: 1036, "font-size": 10, "font-weight": 700, fill: "#b03a2e", id: "cp-spi-phase" });
+    ph.textContent = "当前场景:胞外·肠腔(入侵期,SPI-1 表达中)"; FA.appendChild(ph);
+    // 场景切换按钮(与碳源选择器联动;按钮面用正式措辞,包外/包内口语降入 tooltip)
     const sceneBtn = (x, w2, lab2, medium, key, tipTxt) => {
       const g = svgEl("g", { style: "cursor:pointer", id: "cp-scene-" + key });
-      g.appendChild(svgEl("rect", { x: x, y: 1003, width: w2, height: 15, rx: 7, fill: "#eef4f8", stroke: "#b9c6cf", "stroke-width": 0.8 }));
-      const t = svgEl("text", { x: x + w2 / 2, y: 1013.5, "font-size": 7.3, "font-weight": 600, fill: "#34433d", "text-anchor": "middle" });
+      g.appendChild(svgEl("rect", { x: x, y: 1044, width: w2, height: 20, rx: 10, fill: "#eef4f8", stroke: "#b9c6cf", "stroke-width": 0.8 }));
+      const t = svgEl("text", { x: x + w2 / 2, y: 1058, "font-size": 9, "font-weight": 600, fill: "#34433d", "text-anchor": "middle" });
       t.textContent = lab2; g.appendChild(t);
       const _run = () => { const sel = el("cp-medium"); if (sel && sel.value !== medium) { sel.value = medium; sel.dispatchEvent(new Event("change")); } };
       const _tipH = () => "<b>切换感染场景</b><br><span class='rx'>" + lab2 + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
       g.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
       g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
       focusable(g, "切换感染场景：" + lab2, _run, _tipH);
-      G.appendChild(g);
+      FA.appendChild(g);
     };
-    sceneBtn(648, 100, "肠腔·入侵", "M9_glucose", "gut", "与碳源选择器联动:肠腔场景 SPI-1 表达(入侵针装配),SPI-2 静默");
-    sceneBtn(756, 108, "SCV·存活", "M9_SCV", "scv", "与碳源选择器联动:SCV 胞内(酸 pH)经 SsrA/B 诱导 SPI-2 表达(存活针),SPI-1 静默");
-    // CGView 式染色体定位圆图(centisome 弧段;r24 缩小上移,给下方 pSLT 质粒环让位)
-    const cx = 491, cy = 1046, r = 24;
-    G.appendChild(svgEl("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#c5b8dd", "stroke-width": 3 }));
+    sceneBtn(466, 93, "胞外·肠腔", "M9_glucose", "gut", "包外(肠腔·胞外):一键切 M9_glucose 培养基,SPI-1 表达(入侵针装配),SPI-2 静默;与碳源选择器联动");
+    sceneBtn(563, 93, "胞内·SCV", "M9_SCV", "scv", "包内(吞噬体腔·胞内):一键切 M9_SCV 培养基,酸 pH 经 SsrA/B 诱导 SPI-2 表达(存活针),SPI-1 静默;与碳源选择器联动");   // 宽 93: en 钮面「Extracellular · lumen」88.6px 也要装得下;563+93=656,下方留 pSLT 环顶 1074 起的 10px 净空
+    // CGView 式染色体定位圆图(centisome 弧段;左列 r30,与 pSLT 质粒环并排)
+    const cx = 500, cy = 1100, r = 30;
+    FA.appendChild(svgEl("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#c5b8dd", "stroke-width": 3 }));
     [["SPI-1", 62.0, 62.7, "#b03a2e"], ["SPI-2", 30.4, 30.9, "#7a3b9c"]].forEach(([nm, c1, c2, col]) => {
       const p1 = _csPt(cx, cy, r, c1), p2 = _csPt(cx, cy, r, c2);
-      G.appendChild(svgEl("path", { d: "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " A" + r + " " + r + " 0 0 1 " + p2[0].toFixed(1) + " " + p2[1].toFixed(1), fill: "none", stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }));
+      FA.appendChild(svgEl("path", { d: "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " A" + r + " " + r + " 0 0 1 " + p2[0].toFixed(1) + " " + p2[1].toFixed(1), fill: "none", stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }));
       const po = _csPt(cx, cy, r * 0.55, (c1 + c2) / 2);
       const lt = svgEl("text", { x: po[0].toFixed(1), y: (po[1] + 2).toFixed(1), "font-size": 5.5, "font-weight": 700, fill: col, "text-anchor": ((po[0] - cx) >= 0) ? "start" : "end" });
-      lt.textContent = nm; G.appendChild(lt);
+      lt.textContent = nm; FA.appendChild(lt);
     });
     [[0, "0"], [50, "50"]].forEach(([cs, lab]) => {
       const p = _csPt(cx, cy, r, cs);
-      G.appendChild(svgEl("line", { x1: cx + (p[0] - cx) * 0.85, y1: cy + (p[1] - cy) * 0.85, x2: p[0], y2: p[1], stroke: "#5a635c", "stroke-width": 0.8 }));
+      FA.appendChild(svgEl("line", { x1: cx + (p[0] - cx) * 0.85, y1: cy + (p[1] - cy) * 0.85, x2: p[0], y2: p[1], stroke: "#5a635c", "stroke-width": 0.8 }));
       const pin = _csPt(cx, cy, r * 0.58, cs);
-      const t = svgEl("text", { x: pin[0], y: pin[1] + 2, "font-size": 5, fill: "#5a635c", "text-anchor": "middle" }); t.textContent = lab + "c"; G.appendChild(t);
+      const t = svgEl("text", { x: pin[0], y: pin[1] + 2, "font-size": 5, fill: "#5a635c", "text-anchor": "middle" }); t.textContent = lab + "c"; FA.appendChild(t);
     });
-    const tc = svgEl("text", { x: cx, y: cy + r + 9, "font-size": 6, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" }); tc.textContent = "染色体 4.86 Mb"; G.appendChild(tc);
-    tc.addEventListener("mouseenter", (ev) => tip(ev, "<b>染色体 NC_003197.2</b> · 4,857,450 bp<br><span class='rx'>弧段 = SPI-1 62.0–62.7c(红) · SPI-2 30.4–30.9c(紫)——线性 to-scale 轨道见右</span><br><span style='color:#6b6b6b'>LT2 基因组(GCF_000006945.2 RefSeq 实坐标)</span>"));
+    const tc = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 6.5, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" }); tc.textContent = "染色体 4.86 Mb"; FA.appendChild(tc);
+    tc.addEventListener("mouseenter", (ev) => tip(ev, "<b>染色体 NC_003197.2</b> · 4,857,450 bp<br><span class='rx'>弧段 = SPI-1 62.0–62.7c(红) · SPI-2 30.4–30.9c(紫)——等比轨道见「基因组轨道」页(面板右上角切换)</span><br><span style='color:#6b6b6b'>LT2 基因组(GCF_000006945.2 RefSeq 实坐标)</span>"));
     tc.addEventListener("mousemove", moveTip); tc.addEventListener("mouseleave", hideTip);
     // —— pSLT 毒性质粒环(CGView 惯例;详见 _renderPslt)——
-    _renderPslt(G);
-    // —— 线性 to-scale 轨道(Artemis 惯例)——
-    _spiTrack(G, lb, 545, 310, 1034, "SPI-1", "#b03a2e");
-    _spiTrack(G, lb, 545, 310, 1108, "SPI-2", "#7a3b9c");
+    _renderPslt(FA, 584, 1100, 19);
+    // —— TPM 中位摘要(表达态摘要面右列;宽度/读数由 loadCircuit 刷新,log 标度与轨道面同源)——
+    const medRow = (key, y, col) => {
+      const lt = svgEl("text", { x: 648, y: y, "font-size": 7.5, "font-weight": 600, fill: col });
+      lt.textContent = key + " 表达中位"; FA.appendChild(lt);
+      FA.appendChild(svgEl("rect", { x: 648, y: y + 4, width: 0, height: 9, rx: 2, fill: col, id: "cp-spi-med-" + key }));
+      FA.appendChild(svgEl("text", { x: 848, y: y + 12, "font-size": 8, "font-weight": 700, fill: col, "text-anchor": "end", id: "cp-spi-medv-" + key }));
+    };
+    medRow("SPI-1", 1091, "#b03a2e");
+    medRow("SPI-2", 1121, "#7a3b9c");
+    const mcap = svgEl("text", { x: 648, y: 1150, "font-size": 6.8, fill: "#6b7670" });
+    mcap.textContent = "TPM 中位 · SalCom S5 实测(log 标度) · 亮条表示正在表达"; FA.appendChild(mcap);
+    // 指路行(常驻非定时):轨道面收进按需页后补发现性(悬停另给轨道面数据口径)
+    const ptr = svgEl("text", { x: 466, y: 1172, "font-size": 6.8, fill: "#6b7670", style: "cursor:help" });
+    ptr.textContent = "等比基因组轨道与功能图例 → 右上「基因组轨道」页";
+    ptr.addEventListener("mouseenter", (ev) => tip(ev, "<b>基因组轨道页</b><br><span class='rx'>等比基因组轨道与功能图例 → 右上「基因组轨道」页</span><br><span style='color:#6b6b6b'>轨道面为 LT2 GFF3 实坐标 × SalCom TPM,点基因看表达与必需性</span>"));
+    ptr.addEventListener("mousemove", moveTip); ptr.addEventListener("mouseleave", hideTip);
+    FA.appendChild(ptr);
+    // —— face B(按需面):基因组轨道——默认 display:none,_setGenomeFace 只切 visibility
+    const FB = svgEl("g", { id: "cp-genome-face-tracks", style: "display:none" }); G.appendChild(FB);
+    const lbG = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; FB.appendChild(t); return t; };   // 组内标签助手:lb 落背景层不随面隐藏,漏改=翻面后轨道头残影
+    // —— 线性等比轨道(Artemis 惯例;翻面腾出左列,466+380=846<852)——
+    _spiTrack(FB, lbG, 466, 380, 1034, "SPI-1", "#b03a2e");
+    _spiTrack(FB, lbG, 466, 380, 1108, "SPI-2", "#7a3b9c");
     {   // F4-11(体检): 岛外效应子座位行——builder 只实发出 5 个有坐标的(buidler 注释里的 7 个
         // 含 pipB2/sopD2 两个坐标未解析者,不照抄);本行兑现 cp-minfo 的「按实测 centisome 注明」。
       const EE = SPI_TRACKS.external_effectors || {};
       const row = Object.keys(EE).sort((a, b) => EE[a] - EE[b])
         .map(k => k + " " + EE[k].toFixed(1) + "c").join(" · ");
-      const t = svgEl("text", { x: 545, y: 1184, "font-size": 6.2, fill: "#5a6b6b", style: "cursor:help" });
+      const t = svgEl("text", { x: 466, y: 1184, "font-size": 6.2, fill: "#5a6b6b", style: "cursor:help" });
       t.textContent = "岛外效应子座位: " + row;
       t.addEventListener("mouseenter", (ev) => tip(ev, "<b>岛外效应子 = T3SS 效应子基因的染色体实际座位（SPI 岛外）</b><br><span class='rx'>括注 = centisome 位置(基因组 0–100c)</span><br><span style='color:#6b6b6b'>sseI/sseJ/sifA 是 SPI-2 编码的效应子,基因座位却在岛外——效应子与其分泌装置在基因组上并不相邻</span>"));
       t.addEventListener("mousemove", moveTip); t.addEventListener("mouseleave", hideTip);
-      G.appendChild(t);
+      FB.appendChild(t);
     }
-    // 分类图例(面板底行·两行,让出左列 pSLT 环)
-    { const row = (items, y) => { let x = 545; items.forEach(c => {
-        G.appendChild(svgEl("rect", { x: x, y: y, width: 6, height: 6, fill: SPI_CATCOL[c] }));
-        const t = svgEl("text", { x: x + 8, y: y + 6, "font-size": 6.2, fill: "#5a6b6b" }); t.textContent = SPI_CATLAB[c]; G.appendChild(t);
+    // 分类图例(轨道面底行·两行)
+    { const row = (items, y) => { let x = 466; items.forEach(c => {
+        FB.appendChild(svgEl("rect", { x: x, y: y, width: 6, height: 6, fill: SPI_CATCOL[c] }));
+        const t = svgEl("text", { x: x + 8, y: y + 6, "font-size": 6.2, fill: "#5a6b6b" }); t.textContent = SPI_CATLAB[c]; FB.appendChild(t);
         x += 8 + SPI_CATLAB[c].length * 6.3 + 6;
       }); };
       row(["reg", "app", "ndl", "tls"], 1150); row(["cha", "eff", "island"], 1166); }
+    _setGenomeFace("expr");   // render 重建面板 → 复位默认面(状态变量与 DOM 同步)
   }
   // SCV 框(全时): 宿主吞噬体膜虚线框住全菌 + SPI-2 针穿膜(厌氧/SCV 模式下脉冲更亮) + 腔标注
   function _renderScvFrame(B, lb) {
     B.appendChild(svgEl("rect", { x: 22, y: 70, width: 996, height: 1574, rx: 26, fill: "none", stroke: "#7a3b9c", "stroke-width": 1.8, "stroke-dasharray": "10 6", opacity: 0.75, id: "cp-scv-membrane" }));
-    lb(30, 64, "宿主吞噬体膜 (SCV) · 酸 pH≈4.5 · Mg²⁺ 限制 · 框=常驻解剖示意(不随场景显隐)", "#7a3b9c", "start");
-    lb(30, 1636, "SCV 腔内底物(压力版): Fe³⁺(痕量·宿主禁运自由铁) / B12 / 1,2-PD(菌群发酵) / S₄O₆²⁻(炎症 ROS 氧化产) — 选 SCV 胞内培养基点亮全带", "#7a3b9c", "start");
+    lb(30, 64, "宿主吞噬体膜 (SCV) · 酸 pH≈4.5 · Mg²⁺ 限制 · 此框为常驻解剖注记，不随场景切换显隐", "#7a3b9c", "start");
+    lb(30, 1636, "SCV 腔内底物(压力版): Fe³⁺(痕量·宿主限制自由铁) / B12 / 1,2-PD(菌群发酵) / S₄O₆²⁻(炎症 ROS 氧化产) — 选择 SCV 胞内培养基后显示该条带", "#7a3b9c", "start");
     // SPI-2 针: 从菌内右下穿 OM+SCV 膜到腔内(效应 SseJ/SifA 输出)
     const g2 = svgEl("g", { id: "cp-spi2-ndl" });   // W3.6.5: 整针可按表达态调暗
     g2.appendChild(svgEl("ellipse", { cx: 800, cy: 1400, rx: 10, ry: 18, fill: "#eef3ef", stroke: "#7a3b9c", "stroke-width": 1.8 }));   // Ssa 基座
@@ -1974,7 +2052,7 @@
   // ic 的 6 项 KPI（与拆分前全局六项等价：GAPD/CS/ATPS4rpp rid 键 + 乙酸培养基改"乙酸同化"）
   const IC_KPIS = [
     { l: "µ 生长", g: true, more: "比生长速率 1/h（pFBA 目标）" },
-    { l: "糖酵解 GAPD", pick: ["GAPD", "gapA"], more: "GAPD 通量 = 下游糖碳总通量", gene: "gapA" },
+    { l: "糖酵解 GAPD", pick: ["GAPD", "gapA"], more: "GAPD 通量代表下游糖碳的总通量", gene: "gapA" },
     { l: "TCA CS", pick: ["CS", "gltA"], more: "柠檬酸合酶 = TCA 入口通量", gene: "gltA" },
     { l: "ATP 合酶", pick: ["ATPS4rpp", "atpA"], more: "ATPS4rpp = 氧化磷酸化产 ATP", gene: "atpA" },
     { l: med => med === "M9_acetate" ? "乙酸同化" : "乙酸溢流", pick: ["ACKr", "PTAr", "ackA", "pta"],

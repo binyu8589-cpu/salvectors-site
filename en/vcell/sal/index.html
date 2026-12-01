@@ -326,9 +326,8 @@
         <div class="cp-toolbar">
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
-            <span id="cp-glab">Growth —</span>
-            <span class="vc-evchip" data-i18n="sal.chip.ref">Computed · research reference</span>
-            <span class="vc-evchip" data-vc-snap-only hidden data-i18n="sal.chip.snap">Static snapshot</span>
+            <span id="cp-glab" data-i18n="sal.growth.na">Growth —</span>
+            <span class="vc-refnote" data-i18n="sal.chip.ref">Computed · research reference</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-2)" data-i18n="sal.carbon">Carbon source</label>
           <select id="cp-medium" title="Switch the medium carbon source → re-solve pFBA live; fluxes and essentiality re-rank accordingly">
@@ -339,7 +338,7 @@
             <option value="M9_maltose">Maltose (gut)</option>
             <option value="M9_galactose">Galactose (gut)</option>
             <option value="M9_etha">Ethanolamine (gut·eut·B12-dependent)</option>
-            <option value="M9_SCV">SCV intracellular (anaerobic + host substrates)</option>
+            <option value="M9_SCV">small-colony-variant SCV intracellular (anaerobic + host substrates)</option>
           </select>
           <button class="cp-btn ghost" onclick="SCP.reset()" data-i18n="sal.reset">Reset</button>
         </div>
@@ -355,16 +354,23 @@
         <div id="cp-kpis"></div>
       </div>
       <div class="cp-hint">
-        <span class="cp-hint-lead">click the <b>enzyme name</b> = knock out that reaction step → watch fluxes re-route and growth change.</span>
+        <span class="cp-hint-lead" data-i18n="sal.hint.ic.lead">Click an enzyme name on a line to knock out that reaction step and watch fluxes re-route and growth change.</span>
         <details class="vc-guide">
           <summary data-i18n="sal.guide">How to read this map</summary>
-          <div class="cp-hint-body">Thicker lines carry more flux; <span style="color:var(--error)">red = knocked out</span>, gray = no flux under the current condition (the colored thin dashes of the "intracellular survival band" at the bottom = the pathway is in the model, but the current medium does not supply the corresponding substrate).
-          <b>Two-layer reading</b>：<b style="color:#a35242">Colored and thickened = Salmonella-specific</b> (gut nutrient entries · anaerobic respiration arms Nar/Tor/Ttr/Frd/Dms · intracellular survival band);<b style="color:#6b7670">thin lines = the Enterobacteriaceae-shared core (same pathway colors)</b> (isomorphic to E. coli, only representative edges kept — see the E. coli cell map for the full version).</div>
+          <div class="cp-hint-body" data-i18n="sal.hint.ic.body">Thicker lines carry more flux; red indicates knocked out, grey indicates no flux under the current condition (the thin coloured dashes in the intracellular-survival band indicate pathways that are in the model but whose substrate the current medium does not supply). Two layers: coloured and bold edges are Salmonella-specific (gut nutrient entries · anaerobic respiration arms Nar/Tor/Ttr/Frd/Dms · intracellular-survival band); thin lines are the Enterobacteriaceae-shared core in the pathway colours used elsewhere (isomorphic to E. coli, representative edges only — the full version is on the E. coli cell map).</div>
         </details>
+        <!-- flag/spi 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
+        <span data-i18n="sal.hint.flag.lead" hidden>Click a gene name to open its protein-essentiality card (ESM probe).</span>
+        <span data-i18n="sal.hint.flag.body" hidden>This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source and oxygen controls above are global settings that take effect when you return to the metabolic overview.</span>
+        <span data-i18n="sal.hint.spi.lead" hidden>Click a gene name to open its protein-essentiality card (ESM probe).</span>
+        <span data-i18n="sal.hint.spi.body" hidden>This view is an anatomy of the SPI-1 / SPI-2 type-III secretion system (T3SS) injection apparatus (with the regulatory cascades), plus in-vitro invasion validation, the treatment time course and the infection burden model curve; it carries no metabolic flux, and virulence genes are not in the metabolic model. The 'pathogenicity island' link jumps to the genome-coordinate panel of the metabolic overview.</span>
+        <span data-i18n="sal.hint.vec.lead" hidden>The 'plan A / plan B' toggle at the upper right switches the delivery system; hover the magnitude badges for dose / selectivity / intratumoral-bacteria conventions.</span>
+        <span data-i18n="sal.hint.vec.body" hidden>This view is a schematic of the therapeutic vector's delivery principle: the six-step payload scenario (plan A / plan B) and the host (tumor) cell response band (literature-curated schematic, collapsed by default; click the title bar to expand). The engineered payload and host-side pathway proteins are not in the metabolic model; band members offer hover notes only.</span>
       </div>
       <div class="cp-chips cp-viewrow" id="cp-viewchips">
-        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="SCP.setview('ic')" data-i18n="sal.view.ic">Whole-cell map</button>
-        <button class="cp-chip cp-viewchip" data-v="spi" onclick="SCP.setview('spi')" data-i18n="sal.view.spi">Drug delivery (SPI-1/2)</button>
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="SCP.setview('ic')" data-i18n="sal.view.ic">Metabolic overview</button>
+        <button class="cp-chip cp-viewchip" data-v="spi" onclick="SCP.setview('spi')" data-i18n="sal.view.spi">Injection systems (SPI-1/2)</button>
+        <button class="cp-chip cp-viewchip" data-v="vec" onclick="SCP.setview('vec')" data-i18n="sal.view.vec">Therapeutic vector (payload)</button>
         <button class="cp-chip cp-viewchip" data-v="flag" onclick="SCP.setview('flag')" data-i18n="sal.view.flag">Flagellar apparatus</button>
       </div>
       <!-- S1/WP8 手机 1:1 平移提示: ≤700px 由皮肤显示(display 切换,勿用 hidden——
@@ -374,7 +380,7 @@
       <div class="cp-maplegend" id="cp-maplegend">
         <span class="lg"><span class="sw" style="background:#a35242;height:6px"></span><b>Colored and thickened = Salmonella-specific</b> (gut nutrient entries · anaerobic respiration arms · intracellular survival band)</span>
         <span class="lg"><span class="sw" style="background:linear-gradient(90deg,#2a7f62 0 30%,#2c5fa8 30% 60%,#8a6d3b 60% 100%);height:2.4px"></span>shared core = same pathway colors (thin lines · see the E. coli map for the isomorphic version)</span>
-        <span class="lg"><span class="sw" style="background:#7a3b9c"></span>Genome panel = chromosome location map + to-scale island tracks + <b>median-expression bars</b> (switches with the infection scenario · click a gene for expression and essentiality)</span>
+        <span class="lg"><span class="sw" style="background:#7a3b9c"></span>Genome panel: expression-summary page (always on,  <b>median-expression bars</b> follows the infection scenario) · genome-tracks page (switch at the panel upper-right · click a gene for expression and essentiality)</span>
         <span class="lgsep"></span>
         <span class="lg"><span class="dot" style="border:1.6px solid #c9a028;background:transparent"></span>Biomass precursors</span>
         <span class="lg"><span class="dot" style="border:1.4px dashed #b8860b;background:transparent"></span>Secreted products</span>
@@ -383,7 +389,7 @@
         <span class="lg"><span class="sw" style="background:#2a7f62"></span>Steady-state flux</span>
         <span class="lg"><span class="sw" style="background:#0d7a5f"></span>up-regulated</span>
         <span class="lg"><span class="sw" style="background:#8a6d1a"></span>down-regulated</span>
-        <span class="lg"><span class="sw" style="background:var(--error)"></span>knocked out / cut</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>knocked out / broken</span>
         <span class="lgsep"></span>
         <span class="lg"><span class="sw" style="background:#d3d8d2"></span>Zero flux (backup route not used in this condition · knockout is viable)</span>
         <span class="lg"><span class="sw" style="background:transparent;height:2px;border-top:2.4px dashed #a35242;opacity:.85"></span>Zero flux on a Salmonella-specific edge = keeps its colored dashed line (substrate not supplied / not lit, not a broken path)</span>
@@ -455,7 +461,7 @@
           <button id="esmBtn">Probe query</button>
           <span id="esmStatus" class="note"></span>
         </div>
-        <div id="esmOut" class="note">The whole proteome is queryable (GEM blind spots and SPI/flagellar virulence genes included); results = probe probability + ESM neighbors + GEM consistency.</div>
+        <div id="esmOut" class="note">The whole proteome is queryable (GEM model gaps and SPI/flagellar virulence genes included); results = probe probability + ESM neighbors + GEM consistency.</div>
       </section>
 
       <!-- ⑥ 调控级联 (W4) -->
@@ -491,7 +497,7 @@
           <button id="tgtBtn">Screen antimicrobial targets</button>
           <span id="tgtStatus" class="note"></span>
         </div>
-        <div id="tgtOut" class="note">Knocks out every metabolic gene in the virtual cell to find lethal targets, ranked by protein-sequence probe confidence and "is a known drug available"; then re-tests each target under the intracellular stress state (M9_SCV: anaerobic + host iron blockade), separating "essential everywhere" from "essential only during intracellular survival" — the Salmonella-specific targets.</div>
+        <div id="tgtOut" class="note">Knocks out every metabolic gene in the virtual cell to find lethal targets, ranked by protein-sequence probe confidence and "is a known drug available"; then re-tests each target under the intracellular stress state (M9_SCV: anaerobic + host iron limitation), separating "essential everywhere" from "essential only during intracellular survival" — the Salmonella-specific targets.</div>
       </section>
 
       <!-- ⑨ 闭环 · 主动学习 × traDIS 互验 (W5) -->
@@ -512,23 +518,25 @@
 </main>
 
 <footer class="vc-essay">
+  <!-- 方法与数据来源:通用层恒显;带 data-vc-scope 的段落随当前视图/模式显隐(sal_core._applyHint 同一调度)——
+       基因组面板段只在代谢总览图(ic)、注射装置段只在 spi 视图、治疗载体段只在 vec 视图、肿瘤互作段只在肿瘤模式。 -->
   <b data-i18n="sal.methods">Methods and data sources</b> —
   Metabolic layer: genome-scale metabolic model STM_v1_0 (LT2 chassis, 1,271 genes / 2,547 reactions, with B12-patch stoichiometry); growth, knockout and essentiality predictions are all stoichiometric inference
-  (aggregate-only, no sequence/locus-level data). Protein layer: the ESM-2 sequence probe covers 4,439/4,554 LT2 proteins — the 3,168 (≈97%) outside the 1,271 metabolic-model genes are covered by the probe (virulence genes included),
+  (aggregate-level results only, no sequence/locus-level data). Protein layer: the ESM-2 sequence probe covers 4,439/4,554 LT2 proteins — the 3,168 (≈97%) outside the 1,271 metabolic-model genes are covered by the probe (virulence genes included),
   essentiality ground truth = the consensus union of 5 independent experimental screens mapped to LT2. Expression layer: SalCom v2 genome-wide TPM (17 infection-related conditions,
   measured in SL1344, mapped to LT2 gene names). In-vivo cross-validation: traDIS host-colonization screens (chicken/pig/cattle) and rich-medium Tn-seq essential-gene screens.
-  Regulation cascade = 18 literature-curated regulons + SalCom condition-contrast inferred candidate targets (display-only, never enter flux computation) + the local transcriptional regulatory network; E-Flux expression constraints are soft constraints (bypasses can partially compensate).
-  Genome panel = real RefSeq LT2 annotation coordinates (SPI-1/SPI-2 island tracks + the pSLT virulence plasmid ring; plasmid genes
-  are outside the metabolic model and the proteome probe — shown for localization only).
-  <b>Tumor crosstalk</b> — the vessel O₂ field = in-vivo imaging measurements (Frontiers Immunol 2025); the FNR hypoxia gate, spatial colonization and co-culture
+  the regulation cascade is made up of 18 literature-curated regulons + SalCom condition-contrast inferred candidate targets (display-only, never entering flux computation) + the local transcriptional regulatory network; E-Flux expression constraints are soft constraints (bypasses can partially compensate).
+  <span data-vc-scope="ic">Genome panel = real RefSeq LT2 annotation coordinates (SPI-1/SPI-2 island tracks + the pSLT virulence plasmid ring; plasmid genes
+  are outside the metabolic model and the proteome probe — shown for localization only).</span>
+  <span data-vc-scope="tumor"><b>Tumor crosstalk</b> — the vessel O₂ field = in-vivo imaging measurements (Frontiers Immunol 2025); the FNR hypoxia gate, spatial colonization and co-culture
   are this site's simulations (STM metabolic model × phenomenological tumor model); the per-pixel growth-rate field of the vessel view = point-by-point solutions of the STM metabolic model on that measured geometry
-  (O₂ from the real field, nutrients from a uniform assumption — no per-pixel nutrient measurements). The drug-delivery view's treatment time course = preclinical measured anchors
-  (D2/D7/D14 loads) + this site's infection state-machine model curve (three-compartment ODE × per-state metabolic-model growth rate × SalCom program activity;
-  D2 is the calibration point, D7/D14 are held-out tests — the curve is a directional prediction; no hourly localization data exists for the transfer moments). The carrier strain's VNP20009 attenuated background and the LLO/DTA payload are outside the model —
+  (O₂ from the real field, nutrients from a uniform assumption — no per-pixel nutrient measurements). The carrier strain's VNP20009 attenuated background and the LLO/DTA payload are outside the model —
   the payload enters as phenomenological kill parameters; the targeting/efficacy validation charts are visual readings from preclinical reports (log axis, ± half an order of magnitude — only the magnitude is credible),
-  and the PD-1 combination matrix is a qualitative schematic. Directional predictions; wet-lab validation needed.
-  <b>Prediction-credibility conventions</b> — prediction endpoints such as the sequence probe, drug targets and active learning all carry a "source and confidence tier" label
-  (five tiers: literature/database/computed/lookup/assumption, with each claim traceable); headline discrimination metrics always include confidence intervals and
+  and the PD-1 combination matrix is a qualitative schematic. Directional predictions; wet-lab validation needed.</span>
+  <span data-vc-scope="spi"><b>Injection-systems view</b> — the in-vitro invasion validation is a transcription of real fluorescence micrographs; the treatment time course = preclinical measured anchors (D2/D7/D14 burden) + this site's infection state-machine model curve (three-compartment ODE × per-state metabolic-model growth rate × SalCom program activity; D2 is the calibration point, D7/D14 are held-out tests — the curve is a directional prediction, with no hour-level data for the transition moments).</span>
+  <span data-vc-scope="vec"><b>Therapeutic-vector view</b> — the six payload steps and the host-response mechanisms are academic redrawings of carrier-platform material (schematic, not measured on this site); dose / selectivity / efficacy magnitudes are readings from preclinical experiment reports (log axis, ± half an order of magnitude, magnitude-level confidence only). Directional prediction, wet-lab validation needed.</span>
+  <b>How predictions are graded</b> — prediction endpoints such as the sequence probe, drug targets and active learning all carry a "source and confidence tier" label
+  (five tiers: literature/database/computed/lookup/assumption, with each claim traceable; “lookup” means reading pre-computed data tables, not computing on the fly); headline discrimination metrics always include confidence intervals and
   random permutation tests; a four-baseline comparison table ships with the statistics card (no single-point AUROC is reported alone).
   <b>Limitations</b> — all numbers are model inference or literature/report transcription, not measured on this site; membrane proteins, regulation and the virulence layer rely only on expression and sequence evidence;
   the in-vitro invasion micrographs are transcribed from the vector-platform validation report. Full methods, formulas and data pipelines: see technical documentation.
@@ -557,6 +565,7 @@
 <script src="sal_core.js"></script>
 <script src="sal_map.js"></script>
 <script src="sal_spi.js"></script>
+<script src="sal_vec.js"></script>
 <script src="sal_flag.js"></script>
 <script>
   // ---- mode-tabs + 深链（sal_core 的 jumpEsm 经 window.SALPANEL 回到面板 tab）----
@@ -572,6 +581,7 @@
       if (window.SCP && typeof SCP.animStop === 'function') { mode === 'map' ? SCP.animResume() : SCP.animStop(); }
       if (window.SCPX && SCPX.hideTip) SCPX.hideTip();   // 悬浮框不随 mouseleave 消失（图被切走时同款残留）
       if (window.SCPX && SCPX.syncHash) SCPX.syncHash(mode);   // mode 进深链（replaceState,不污染历史栈）
+      if (window.SCPX && SCPX.applyFooterScope) SCPX.applyFooterScope();   // 页脚方法段随模式切换(tumor 段只在肿瘤模式显示)
     }
   });
   // 页面隐藏（切 tab/最小化）兜底暂停；恢复可见且正停在细胞图 → 续走（不补帧，相位冻结后原地续画）
@@ -595,6 +605,8 @@
   })();
   // i18nBoot(P-E0)：zh 默认零 DOM 改动；非 zh 替换 data-i18n 文案 + 显示语言切换 stub
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // en 树:i18nBoot 会把 .cp-hint 的 data-i18n 节点回写成 ic 文案——深链已先定视图,故翻译后按当前视图重写一次
+  if (window.SCPX && SCPX.applyHint) SCPX.applyHint(SCPX.curView());
 </script>
 </body>
 </html>

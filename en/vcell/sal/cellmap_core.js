@@ -68,8 +68,8 @@ window.CMCORE = (function () {
     const r = await apiFetch(path, Object.assign({ headers: { "X-Auth-Token": (window.AUTH_TOKEN || "") } }, opts || {}));
     if (r.status === 401) throw new Error("Authentication required: please sign in again");
     let j = null;
-    try { j = await r.json(); } catch (_e) { throw new Error("Service returned non-JSON (HTTP " + r.status + ")"); }
-    if (j && j.ok === false) throw new Error(j.error || "Endpoint returned ok:false");
+    try { j = await r.json(); } catch (_e) { throw new Error("Malformed service response (HTTP " + r.status + ")"); }
+    if (j && j.ok === false) throw new Error(j.error || "The service returned invalid data; please try again later");
     return j;
   }
   // ── 单一健康探测(P2/规划 §2.3): 两 lab 页对后端活性的唯一探测——并发去重(同刻多组件

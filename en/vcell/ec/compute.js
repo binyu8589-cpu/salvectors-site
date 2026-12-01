@@ -66,7 +66,7 @@ window.CP = (function () {
   // KPI defs（批1 起每视图自带 6 项；本默认组=旧全局六项的基因名键版，供 env/nuc/aa 旧视图等无 defs 调用方）
   const DEFAULT_KPIS = [
     { l: "µ growth", g: true, more: "Specific growth rate 1/h (pFBA objective)" },
-    { l: "Glycolysis gapA", pick: ["gapA", "GAPD"], more: "gapA/GAPD flux = total downstream sugar-carbon flux" },
+    { l: "Glycolysis flux (gapA)", pick: ["gapA", "GAPD"], more: "gapA/GAPD flux = total downstream sugar-carbon flux" },
     { l: "TCA gltA", pick: ["gltA", "CS"], more: "Citrate synthase = TCA entry flux" },
     { l: "ATP synthase", pick: ["atpA", "ATPS4rpp"], more: "ATPS4rpp = oxidative phosphorylation ATP yield" },
     { l: med => med === "M9_acetate" ? "Acetate assimilation" : "Acetate overflow", pick: ["ackA", "pta", "ACKr", "PTAr"],
@@ -143,7 +143,7 @@ window.CP = (function () {
               : ess ? '<span style="color:#d97706">essential (' + esc(_condName()) + 'knockout is lethal under this condition)</span>'
               : 'non-essential (' + esc(_condName()) + 'knockout is viable under this condition)');
     if (L && L.ess != null) parts.push('ESM sequence p=' + num(L.ess, 2));
-    if (L && L.fb != null && L.fb > 0.001) parts.push('💰 Proteome budget ' + (L.fb * 100).toFixed(1) + '%');
+    if (L && L.fb != null && L.fb > 0.001) parts.push('Proteome budget ' + (L.fb * 100).toFixed(1) + '%');
     if (L && L.deg != null) parts.push('PPI degree ' + L.deg);
     if (L && L.fold) parts.push(_FOLD_ZH[L.fold] || esc(L.fold));   // 分隔符统一由 join 负责，段内不再自带「· 」前缀（旧版双分隔「· ·」）
     if (L && L.mw) parts.push(L.mw + ' kDa');
@@ -338,7 +338,7 @@ window.CP = (function () {
     const sc = (0.4 + 0.6 * Math.max(0, Math.min(1, r))).toFixed(2);
     blob.setAttribute("transform", "translate(21 17) scale(" + sc + ") translate(-21 -17)");
     blob.setAttribute("fill", d.dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-    el("cp-glab").textContent = d.dead ? "💀 lethal" : "growth " + num(d.growth) + " (" + pc + "% of WT)";
+    el("cp-glab").textContent = d.dead ? "Lethal" : "growth " + num(d.growth) + " (" + pc + "% of wild type)";
     const mi = el("cp-minfo");
     if (lastAct) {
       const d0 = DESC[lastAct.g] || (window.CPX && CPX.TDESC || {})[lastAct.g] || [lastAct.g, "", ""];   // TDESC=分层图视图的中文酶名表(tiles 注册)
@@ -347,10 +347,13 @@ window.CP = (function () {
         ? "Knock out reaction step <b>" + esc(lastAct.rid) + "</b> (" + esc(lastAct.g) + (d0[0] && d0[0] !== lastAct.g ? "·" + esc(d0[0]) : "") + " catalyzes)"
         : "Knock out gene <b>" + esc(lastAct.g) + "</b>" + (d0[0] && d0[0] !== lastAct.g ? " (" + esc(d0[0]) + ")" : "");
       mi.innerHTML = lastAct.on
-        ? (hit + " → " + (d.dead ? '💀 <b style="color:var(--error)">lethal</b>' : pc >= 97 ? "<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)" : "Growth drops to <b>" + pc + "%</b>"))
+        ? (hit + " → " + (d.dead ?'<b style="color:var(--error)">lethal</b>' : pc >= 97 ? "<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)" : "Growth drops to <b>" + pc + "%</b>"))
         : ("Restored <b>" + esc(lastAct.rid || lastAct.g) + "</b>");
-      if (KO.size) mi.innerHTML += "  | knocked-out reaction(" + KO.size + ")：" + esc(_koNames());
+      if (KO.size) mi.innerHTML += " | knocked-out reactions (" + KO.size + ")：" + esc(_koNames());
+    } else if (KO.size) {   // auditB-2: 深链回填/换培养基后 lastAct=null 而 KO 非空——cp-minfo 不动则残留上一轮摘要;按当前 KO 集重拼(措辞=renderFluxStats 摘要头,替换表已有键)
+      mi.innerHTML = "Perturbation summary · knocked-out reactions " + esc(_koNames());
     }
+    // KO 空且无 lastAct → 不在此动 cp-minfo:ic 视图由 loadCircuit 成功尾部回写 IC_INTRO 介绍长文(ic_map.js)
   }
 
   function renderFluxStats(items, d, base, cof) {   // cof=true（批3 维生素视图）通量 1e-6~1e-4：跳过阈值/断线阈值/显示精度全部降一档
@@ -359,9 +362,9 @@ window.CP = (function () {
     const fx = v => cof ? Number(v.toPrecision(3)).toExponential(1) : num(v);   // cof: 2.4e-4 式科学计数
     const bg = (hasBase && base.growth) || 0;
     const pc = bg > 0 ? Math.round(Math.max(0, Math.min(1, d.growth / bg)) * 100) : null;
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">lethal</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">lethal</b>'
       : (pc == null ? 'growth ' + num(d.growth)
-        : (KO.size ? (pc >= 97 ? '<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)' : 'growth ' + num(d.growth) + ' (' + pc + '% of WT)')
+        : (KO.size ? (pc >= 97 ? '<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)' : 'growth ' + num(d.growth) + ' (' + pc + '% of wild type)')
                    : 'growth ' + num(d.growth) + ' (WT baseline)'));
     let up = 0, dn = 0, broken = 0;
     // 同酶去重：一反应多条边（CS/PFL 两端各画一次）与一酶两 rid（glmU/purH/dxs）会在 top6 重复占位。
@@ -395,20 +398,20 @@ window.CP = (function () {
       const fluxTxt = (hasBase && KO.size) ? (fx(x.bf) + " → " + fx(x.kf)) : fx(x.kf);
       let t = "", col = "#9aa6a0";
       if (hasBase && KO.size) {
-        if (x.kf < zth) { t = ' <b style="color:var(--error)">✕ cut</b>'; col = "#c0392b"; }
+        if (x.kf < zth) { t = ' <b style="color:var(--error)">interrupted</b>'; col = "#c0392b"; }
         else if (x.delta > dth) { t = ' <span style="color:#0d7a5f">↑</span>'; col = "#0d7a5f"; }
         else if (x.delta < -dth) { t = ' <span style="color:#8a6d1a">↓</span>'; col = "#8a6d1a"; }
       }
       const bar = (hasBase && KO.size)
-        ? '<div class="cp-fbar" title="gray = WT · colored = after knockout"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
+        ? '<div class="cp-fbar" title="grey = wild type · colored = after knockout"><i style="width:' + bw(x.bf) + '%;background:#c2c9c4"></i><i style="width:' + bw(x.kf) + '%;background:' + col + '"></i></div>'
         : "";
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b>' + enz(x) + "　" + fluxTxt + t + bar + '</div>';
     }).join("");
-    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('Perturbation summary · knocked-out reaction ' + esc(_koNames())) : 'WT baseline flux summary') + ' <small>iML1515 live pFBA</small></div>';
+    let h = '<div class="cp-card" style="margin-top:8px"><div class="gh">' + (KO.size ? ('Perturbation summary · knocked-out reactions ' + esc(_koNames())) : 'WT baseline flux summary') + ' <small>iML1515 live pFBA</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:4px 0">' + verdict + '</div>';
-    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">Flux rerouting: <b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' cut</b>  <small>Bars below: gray = WT | colored = after knockout (green ↑ amber ↓ red ✕)</small></div>';
+    if (KO.size && hasBase) h += '<div class="cp-muted" style="margin-bottom:4px">Flux rerouting: <b style="color:#0d7a5f">↑ ' + up + '</b> · <b style="color:#8a6d1a">↓ ' + dn + '</b> · <b style="color:var(--error)">✕ ' + broken + ' interrupted</b> <small>bars: grey = wild type | colored = after knockout (green = up, amber = down, red = interrupted)</small></div>';
     h += '<div class="k">' + (KO.size ? 'top rerouted' : 'most active steps') + '</div>' + (rows || '<div class="cp-muted">No notable flux.</div>');
-    h += '<div class="cp-muted">' + (KO.size ? 'numbers = absolute flux; arrows = change vs WT.' : 'Per-step fluxes at WT steady state (on the map, thickness/color = flow magnitude and direction).') + '</div></div>';
+    h += '<div class="cp-muted">' + (KO.size ? 'numbers are absolute fluxes; arrows show the change relative to wild type.' : 'Per-step fluxes at WT steady state (on the map, thickness/color = flow magnitude and direction).') + '</div></div>';
     return h;
   }
 
@@ -512,10 +515,14 @@ window.CP = (function () {
     // 视图专属模块显隐：鞭毛=解剖图（无代谢通量）→ 隐藏 条件 pills(O₂/EA/数值) 与 通量图例（对解剖图无意义）
     const isFlag = (v === "flag");
     [["cp-condrow"], ["cp-maplegend"]].forEach(([id]) => { const n = el(id); if (n) n.style.display = isFlag ? "none" : ""; });
+    // auditB-3: ic 专属图例行（Zn²⁺ 泵灰线/结构连接/空心圈字形/红点反向走括注）在 tiles 视图残留——
+    // 呼吸链四色解码两视图共用,拆 lg-ic 行随视图显隐（flag 整条图例已隐,行级 none 与之正交）
+    document.querySelectorAll("#cp-maplegend .lg-ic").forEach(n => { n.style.display = v === "ic" ? "" : "none"; });
     // 「数值」开关只作用于分层图 tiles——ic（默认首视图）下是死控件，与 flag 同款隐藏；
     // 切视图即复位开关状态，不复位 = 上一个分层图的开/关被静默带进下一个。
     const ft = el("cp-fluxtoggle"); if (ft) ft.style.display = (isFlag || v === "ic") ? "none" : "";
     if (window.CPX.resetFluxNums) window.CPX.resetFluxNums();
+    _applyHint(v);   // 读图指南随视图重写（原为 ic 专属静态文案，切到 flag/tiles 后教的是另一视图的操作）
     const svg = el("cp-cellmap");
     svg.style.aspectRatio = "";                        // 离开 ic 竖版时复位（ic 视图在 renderCircuit 里重设）
     svg.setAttribute("aria-label", "Cell metabolic map · current view " + v);   // 键盘/读图锚（不给 role=img——会吞掉子元素的可聚焦性）
@@ -525,10 +532,21 @@ window.CP = (function () {
     if (!deferLoad) syncHash();                // 视图进深链
   }
 
+  // 读图指南随视图切换(与沙门树 sal_core._applyHint 同构):文案单源 = i18n.js 的 ec.hint.{ic|flag|tiles}.{lead,body}
+  // (t() 取值,zh/en 同批);页面 .cp-hint 内 ic 两条为 data-i18n 载体,flag/tiles 的载体 hidden(对账门用)。
+  // 六个 tiles 视图(carb/energy/env/nuc/aa/vit)共用同一套交互 → 共用 tiles 键。
+  function _applyHint(v) {
+    const k = (v === "ic" || v === "flag") ? v : "tiles";
+    const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
+    const L = window.CMCORE && CMCORE.t("ec.hint." + k + ".lead"), Bd = window.CMCORE && CMCORE.t("ec.hint." + k + ".body");
+    if (lead && L && L.indexOf("ec.hint.") !== 0) lead.textContent = L;
+    if (body && Bd && Bd.indexOf("ec.hint.") !== 0) body.textContent = Bd;
+  }
+
   function _flagTipHtml(g) {   // html 构造与 ev 解耦：键盘 focus 的 tipRect 通道复用（批5c）
     const d = FDESC[g];
-    return d ? ("<b>" + esc(g) + "</b> · flagellar apparatus · " + esc(d) + "<br><span style='color:#6b6b6b'>click = open dossier →</span>")
-             : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>click = open dossier →</span>");
+    return d ? ("<b>" + esc(g) + "</b> · flagellar apparatus · " + esc(d) + "<br><span style='color:#6b6b6b'>click to open the gene dossier →</span>")
+             : ("<b>" + esc(g) + "</b><br><span style='color:#6b6b6b'>click to open the gene dossier →</span>");
   }
   function flagTip(ev, g) { tip(ev, _flagTipHtml(g)); }
   function _flagGene(g) {  // 点鞭毛基因 → 跳档案
@@ -630,9 +648,9 @@ window.CP = (function () {
     let h = '<div class="cp-card"><div class="gh">Perturbation: knocking out ' + esc(d.kos.join(", ")) + ' <small>' + esc(d.medium) + "</small></div>";
     h += '<div style="font-size:1rem;font-weight:600;margin:8px 0 2px">' + esc(d.verdict) + "</div>" + bar(d.wt_growth, d.perturbed_growth);
     if (d.flux_rerouting && d.flux_rerouting.length) { h += '<div class="k">How the cell reroutes metabolism to compensate</div>' + d.flux_rerouting.map(x => '<div class="v" style="font-size:.9rem">▸ <b>' + esc(x.genes) + "</b> flux " + num(x.wt_flux) + " → " + num(x.new_flux) + " (Δ" + (x.delta > 0 ? "+" : "") + num(x.delta) + ")</div>").join(""); }
-    else h += '<div class="cp-muted">No notable flux rerouting (the gene carries no flux, or a bypass already runs). Gene knockout: isozymes/bypass can compensate (e.g. asnB replaces asnA; reaction-level KO on the cell map).</div>';
+    else h += '<div class="cp-muted">no obvious flux rerouting (the gene carries no flux, or an alternative route already carries it). Gene knockout: isozymes/bypasses can compensate (e.g. asnA is replaced by the isozyme asnB; reaction-level KO on the cell map).</div>';
     if (d.unresolved && d.unresolved.length) h += '<div class="cp-muted">Unrecognized: ' + esc(d.unresolved.join(", ")) + " (possibly a non-metabolic gene)</div>";
-    h += '<div class="cp-muted">↑ Computed by re-solving the iML1515 linear program live — not a lookup table.</div></div>';
+    h += '<div class="cp-muted">↑ computed by iML1515 flux-balance analysis (pFBA), not a database lookup.</div></div>';
     return h;
   }
   async function sim() {
@@ -658,15 +676,15 @@ window.CP = (function () {
   // ==================================================================
   function renderAbx(d, name) {
     const dead = d.growth_ratio != null && d.growth_ratio < 0.05;
-    return '<div class="cp-card"><div style="font-size:1.02rem"><b>' + esc(name) + "</b> → molecular target <b>" + esc((d.targets || []).join(" / ")) + '</div><div class="cp-muted">Mechanism: ' + esc(d.moa) + '</div><div style="font-size:1.2rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' + (dead ? "☠️ cell death" : "⚠️ " + esc(d.verdict)) + "  growth ratio " + num(d.growth_ratio) + "</div>" + (d.flux_rerouting && d.flux_rerouting.length ? '<div class="cp-muted">Dying rerouting: ' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + "</div>" : "") + "</div>";
+    return '<div class="cp-card"><div style="font-size:1.02rem"><b>' + esc(name) + "</b> → molecular target <b>" + esc((d.targets || []).join(" / ")) + '</div><div class="cp-muted">Mechanism: ' + esc(d.moa) + '</div><div style="font-size:1.2rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' + (dead ? "cell death (growth ratio <5%)" : esc(d.verdict)) + "  growth ratio " + num(d.growth_ratio) + "</div>" + (d.flux_rerouting && d.flux_rerouting.length ? '<div class="cp-muted">Dying rerouting: ' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + "</div>" : "") + "</div>";
   }
-  async function abx(name) { spin("cp-abxout", "Applying the drug… knocking out the target, re-solving metabolism…"); try {
+  async function abx(name) { spin("cp-abxout", "drug application — remove the molecular targets and recompute the fluxes…"); try {
     const d = (await api("/api/antibiotic?name=" + encodeURIComponent(name))).data;
     el("cp-abxout").innerHTML = renderAbx(d, name);
   } catch (e) { errBox("cp-abxout", e); } }
   function renderTargets(d) {
     let h = '<div class="cp-card">Found <b>' + d.n_essential + '</b> essential genes (= candidate antimicrobial targets) · top: <table class="cp-ptab"><tr><th>Gene</th><th>KO growth</th><th>ESM sequence p</th><th>Known drug / new target</th></tr>';
-    for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + num(x.ko_growth) + "</td><td>" + (x.esm_prob != null ? num(x.esm_prob) : "-") + "</td><td>" + (x.known_drug ? "💊 " + esc(x.known_drug) : '<span style="color:var(--warning)">new-target candidate</span>') + "</td></tr>";
+    for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + num(x.ko_growth) + "</td><td>" + (x.esm_prob != null ? num(x.esm_prob) : "-") + "</td><td>" + (x.known_drug ? esc(x.known_drug) : '<span style="color:var(--warning)">new-target candidate</span>') + "</td></tr>";
     h += '</table><div class="cp-muted">' + esc(d.note) + "</div></div>"; return h;
   }
   async function targets() { spin("cp-tgtout", "Scanning all essential genes (first run ~60 s)…"); try {
@@ -764,11 +782,11 @@ window.CP = (function () {
     const d = await api("/api/design?product=" + encodeURIComponent(pr)); if (!d.ok) { el("cp-designout").innerHTML = '<div class="cp-err">' + esc(pr) + " not producible / no such exchange reaction</div>"; return; } el("cp-designout").innerHTML = renderDesign(d.data);
   } catch (e) { errBox("cp-designout", e); } }
   function renderPrioritize(d) {
-    let h = '<div class="cp-card"><b>' + d.n_scored + "</b> metabolic genes · cross-module disagreement <b>" + d.n_disagreement + "</b> (robust <b>" + d.n_robust + "</b>) · test first: <table class='cp-ptab'><tr><th>Gene</th><th>Class</th><th>GEM poor/rich</th><th>ESM p</th></tr>";
+    let h = '<div class="cp-card"><b>' + d.n_scored + "</b> metabolic genes · cross-module disagreement <b>" + d.n_disagreement + "</b> (robust <b>" + d.n_robust + "</b>) · test first: <table class='cp-ptab'><tr><th>gene</th><th>class</th><th title='GEM minimal / rich medium single-deletion growth'>GEM minimal/rich</th><th>ESM p</th></tr>";
     for (const x of d.top) h += "<tr><td><b>" + esc(x.gene) + "</b></td><td>" + (x.robust ? '<span style="color:var(--warning)">robust disagreement</span>' : esc(x.category)) + "</td><td>" + num(x.gem_min) + " / " + num(x.gem_rich) + "</td><td>" + num(x.esm_prob) + "</td></tr>";
     h += '</table><div class="cp-muted">' + esc(d.note) + "</div></div>"; return h;
   }
-  async function prioritize() { spin("cp-prioout", "Ranking (GEM poor/rich × ESM sequence; first run ~30-60 s)…"); try {
+  async function prioritize() { spin("cp-prioout", "ranking (GEM minimal/rich media × ESM sequence, first run ~30-60 s)…"); try {
     const d = (await api("/api/prioritize")).data; el("cp-prioout").innerHTML = renderPrioritize(d);
   } catch (e) { errBox("cp-prioout", e); } }
   function renderTransfer(d) {
@@ -850,7 +868,7 @@ window.CP = (function () {
     "/dossier":     { n: 1, tab: "gene",   url: a => "/api/dossier?gene=" + enc(a.raw), ok: true, render: d => renderGene(d, true), label: a => "Gene dossier · " + a.raw },
     "/gene":        { alias: "/dossier" },
     "/design":      { n: 1, tab: "design", url: a => "/api/design?product=" + enc(resolveProd(a.raw)), ok: true, render: d => renderDesign(d), label: a => "Overproduction design · " + a.raw },
-    "/abx":         { n: 1, tab: "drug",   url: a => "/api/antibiotic?name=" + enc(a.raw), render: (d, a) => renderAbx(d, a.raw), label: a => "Drug application · " + a.raw },
+    "/abx":         { n: 1, tab: "drug",   url: a => "/api/antibiotic?name=" + enc(a.raw), render: (d, a) => renderAbx(d, a.raw), label: a => "Apply drug · " + a.raw },
     "/antibiotic":  { alias: "/abx" },
     "/drugtargets": { n: 0, tab: "drug",   url: () => "/api/drugtargets", render: d => renderTargets(d), label: () => "Drug-target scan" },
     "/targets":     { alias: "/drugtargets" },
@@ -886,7 +904,7 @@ window.CP = (function () {
     try {
       if (def.run) return await def.run(a);                       // 自定义执行（/map）
       const r = await api(def.url(a));
-      if (r && r.ok === false) return { ok: false, error: r.error || "Endpoint returned failure" };
+      if (r && r.ok === false) return { ok: false, error: r.error || "The compute service returned a failure" };
       const d = r && r.data;
       if (!d) return { ok: false, error: (r && r.error) ? r.error : "No data returned" };
       if (d.found === false) return { ok: false, error: d.note || ("Could not parse: " + (a.raw || "")) };
@@ -949,9 +967,9 @@ window.CP = (function () {
     fetchMapGenes, updateGrowth, renderFluxStats, reset, reloadView, setview, animStop, animResume,
     COND, setCond, toggleO2, toggleEA, DEFAULT_KPIS,
     curView: () => curView, setLastAct: (g, on, rid) => { lastAct = { g, on, rid: rid || null }; },   // rid=反应级令牌（图上点击）；缺省=基因级（扰动面板/基因回退）
+    _lastAct: () => lastAct,   // 读端:ic_map loadCircuit 判「无敲除态」以回写介绍长文（同 sal_core 的同名出口）
     _mkDefs, FDESC, flagTip, _flagTipHtml, _flagGene, _orthoPath, _curveBus, _fanBow, _fanBowPt, _declashLabels, jumpBtn,
-    hashEncode, hashParse, syncHash, applyHashState
-  };
+    hashEncode, hashParse, syncHash, applyHashState, applyHint: _applyHint };
 
   return { activate, gene, sim, sl, design, prioritize, transfer, abx, targets, validate, tumor, spatial, vessel, dfba, evolve, reset, setview, animStop, animResume, toggleO2, toggleEA, resolveSlash, runSlash, toggle, showOnMap, _geneChip, _simChip, _prodChip, _abxChip, _geneToSim, _geneToMap, _flagGene, koList: () => [...KO].map(t => _RID2G[t] || t) };
 })();   // regulator/abxMap/toggleO2/toggleEA 由 ic_map.js 注册后补挂到 CP（实现随 ic 视图搬移）

@@ -10,7 +10,7 @@
           KO, fetchMapGenes, updateGrowth, renderKpis, renderFluxStats,
           _refreshEssLabels, _lensTip, _isEss, _flagGene, tip, moveTip, hideTip, focusable,
           _curveBus, _fanBow, _fanBowPt, _declashLabels, FDESC, flagTip, _flagTipHtml, jumpBtn,
-          setLastAct, setview, toggleO2, toggleEA, syncHash } = window.CPX;   // O₂/EA 开关=核心全局条件(批1)
+          setLastAct, setview, toggleO2, toggleEA, syncHash, _lastAct } = window.CPX;   // O₂/EA 开关=核心全局条件(批1)
   const COND = window.CPX.COND;
   const CV = window.CPX.curView;
 
@@ -531,7 +531,7 @@
     { y:240, gene:"kdpA", rg:"kdpABC / trkH", rid:"EX_k_e",   col:"#3a7ca5", ion:"K⁺",     note:"K⁺ uptake: high-affinity Kdp ABC pump (required at low K⁺) / low-affinity TrkH" },
     { y:290, gene:"corA", rg:"corA / mgtA",   rid:"EX_mg2_e", col:"#3a7ca5", ion:"Mg²⁺",   note:"Mg²⁺ influx: CorA channel + MgtA P-type ATPase" },
     { y:340, gene:"pstA", rg:"pstSCAB",       rid:"EX_pi_e",  col:"#3a7ca5", ion:"Pi",     note:"phosphate ABC transport (essential: ATP/nucleotides/PG all need Pi)" },
-    { y:390, gene:"zupT", rg:"zupT / zntA",   rid:"COBALT2tpp", col:"#5a8f3a", ion:"Zn²⁺", note:"Zn²⁺/Co²⁺ uptake (zupT = ZIP family) — cofactor supply; the lethal KO is an artifact of model wiring: iML1515 records zupT as the only gene for several divalent-metal entry steps (Fe²⁺/Mn²⁺/Cu²⁺/Zn²⁺) while biomass counts trace metals (Zn²⁺/Co²⁺), so knocking out one “zinc transporter” cuts several metal uptake routes at once — read as biological essentiality with caution (real cells have multiple metal-transporter systems)" },
+    { y:390, gene:"zupT", rg:"zupT / zntA",   rid:"COBALT2tpp", col:"#5a8f3a", ion:"Zn²⁺", note:"Zn²⁺/Co²⁺ uptake (zupT = ZIP family) — cofactor supply; KO lethality stems from the model's structural wiring: iML1515 records zupT as the only gene of the Fe²⁺/Mn²⁺/Cu²⁺/Zn²⁺ etc. multi-metal entry step and biomass counts trace metals (Zn²⁺/Co²⁺), so knocking out this one “zinc transporter” cuts several metal entry routes — interpret as biological essentiality with care (real cells have several more metal transporters)" },
     { y:440, gene:"fepA", rg:"fepA · tonB",   rid:"EX_fe3_e", col:"#c0392b", ion:"Fe³⁺",   note:"Fe³⁺-enterobactin siderophore uptake (outer-membrane TonB-dependent) · iron-limited survival/virulence; not used aerobically on M9, trace flux anaerobically" },
     { y:490, gene:"nhaA", rg:"nhaA / nhaB",   rid:"EX_na1_e", col:"#8a6d3b", ion:"Na⁺/H⁺", note:"Na⁺/H⁺ antiporter · pH and Na⁺ homeostasis (M9 has no Na⁺ load · retained for structural completeness)" },
     { y:540, gene:"yrbG", rg:"yrbG / chaA",   rid:"CAt6pp",  col:"#7a3b9c", ion:"Ca²⁺",   note:"Ca²⁺/Na⁺ cation antiporter (homeostasis · trace)" },
@@ -723,9 +723,9 @@
     nadE:["NAD synthetase","NaAD + NH₃ → NAD","★ essential: the finishing amidation of NAD — NAD/NADH drive every dehydrogenation/respiration step"],
     // —— 2026-08-20 O₂ 调控主题批：呼吸链真实承运者 + 交替受体 + D-Ala 支路 + 转氨网络 ——
     cyoB:["cytochrome bo3 oxidase","QH₂ + ½O₂ + 4H⁺(cytosol) → Q + H₂O + 4H⁺(periplasm)","the main terminal oxidase of aerobic respiration (pumps 4H⁺) — real flux 44 under air (iML1515 pFBA); dominates when O₂ is plentiful"],
-    cydA:["cytochrome bd oxidase","ubiquinol + O₂ → H₂O","the high-affinity backup oxidase that dominates under microaerobic/low-O₂ conditions (switches in when O₂ < air saturation); under glucose-replete pFBA bo3 carries the flux"],
+    cydA:["cytochrome bd oxidase","ubiquinol + O₂ → H₂O","the high-affinity backup oxidase that dominates under microaerobic/low-O₂ conditions (switches in when O₂ < air saturation); under glucose-replete pFBA the flux is carried mainly by bo3"],
     narG:["nitrate reductase NarGHI","QH₂ + NO₃⁻ + 2H⁺(cytosol) → Q + NO₂⁻ + H₂O + 2H⁺(periplasm)","Anaerobic respiration ① (pumps 2H⁺): on anaerobic + NO₃⁻ flux is 10, µ goes 0.16→0.54 and ATPase back to +31 (FNR-activated; nap/narZ isozymes); the map draws the ubiquinol-type NO3R1pp (the MQ-type of the same enzyme = NO3R2pp) · a molybdoenzyme (Moco prosthetic group assembled by moa/mobA · see the cofactor band)"],
-    torA:["TMAO reductase TorA","MQH₂ + TMAO(periplasm) → MQ + TMA(periplasm) + H₂O","Anaerobic respiration ② (periplasmic-face reaction · no H⁺ pumping): on anaerobic + TMAO flux is 10, µ→0.27 and ATPase only +0.8 (TorS/TorR two-component regulation; the energy comes from NADH → MQ re-oxidation); carried exclusively by the MQ quinol + the Moco molybdenum cofactor (presented via the TorD chaperone · moa/mobA assembly, see the cofactor band)"],
+    torA:["TMAO reductase TorA","MQH₂ + TMAO(periplasm) → MQ + TMA(periplasm) + H₂O","Anaerobic respiration ② (periplasmic reaction · no H⁺ pumping): with anoxia + TMAO, flux 10, µ→0.27, ATPase only +0.8 (TorS/TorR two-component regulation; energy from NADH→MQ reoxidation); electrons are transferred via the MQ quinol + Moco molybdenum cofactor (TorD chaperone delivery · moa/mobA assembly, see the cofactor band)"],
     alr:["alanine racemase","L-Ala ⇌ D-Ala","★ the source of cell-wall D-Ala — a D-cycloserine target (an old tuberculosis/urinary-tract-infection drug); dadX is the isozyme"],
     ddlB:["D-Ala:D-Ala ligase","2 D-Ala + ATP → D-Ala-D-Ala","★ feeds the last segment of the wall pentapeptide — the second D-cycloserine target; a synergy target of the β-lactams (competitive inhibition starves cross-linking of its substrate)"],
     alaC:["alanine transaminase (isozymes)","Ala + αKG ⇄ Pyr + Glu","a PLP-dependent transamination network — nitrogen circulates between the amino acids and the αKG/Glu pools (the alaA/alaC isozymes back each other up)"],
@@ -735,7 +735,7 @@
     glsA:["glutaminase","Gln + H₂O → Glu + NH₃","nitrogen recycling — when nitrogen is plentiful it hands Gln’s nitrogen back to the Glu pool (glsA/glsB isozymes; its direction is the opposite of glnA synthesis, not the reverse reaction)"],
     // —— 2026-08-24 无氧呼吸辅件批：MQ 载体 + Moco 钼辅因子 ——
     menA:["DHNA prenyltransferase","DHNA + octaprenyl-PP → demethylmenaquinol","the menaquinone (MQ) assembly step — the membrane electron carrier of anaerobic respiration (used by Tor/Dms/FRD); the octdp side chain shares the MEP/ispB lane with UQ/C55; in vivo FNR induces it anaerobically, and menF/C/E/B build the naphthoquinone ring from chorismate (folded in)"],
-    ubiE:["2-desmethylmenaquinol methyltransferase","2dmmql8 + SAM → menaquinol mql8","the final methylation of MQ (also modifies the UQ ring · bifunctional) — without that last methyl only demethylmenaquinone can carry electrons"],
+    ubiE:["2-desmethylmenaquinol methyltransferase","2dmmql8 + SAM → menaquinol mql8","the final methylation of MQ (also modifies the UQ ring · bifunctional) — without that last methyl only demethylmenaquinone can still participate in electron transfer"],
     moaA:["cPMP synthase (SAM radical)","GTP → cPMP (cyclic pyranopterin phosphate)","the start of the molybdenum cofactor (Moco) — the precursor of the prosthetic group of the Nar/Tor/Dms molybdoenzymes (moaC co-catalysis · [3Fe-4S]); mutations of the human homologue = molybdenum cofactor deficiency (a rare genetic disease)"],
     mobA:["Moco guanylyltransferase","Moco + GTP → Mo-GDP(mocogdp)","★ the last step of molybdoenzyme loading — TorA/Dms get their Mo-cofactor presented by the TorD/DmsD chaperones; molybdate enters via modABC (a real flux of 6e-6 on M9 · the Moco cluster in the cofactor band)"],
   };
@@ -773,7 +773,7 @@
       const gr = d.growth_ratio || 0, pc = Math.round(Math.max(0, Math.min(1, gr)) * 100);
       const blob = el("cp-cellblob"); blob.setAttribute("transform", "translate(21 17) scale(" + (0.4 + 0.6 * Math.max(0, Math.min(1, gr))).toFixed(2) + ") translate(-21 -17)");
       blob.setAttribute("fill", gr < 0.05 ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-      el("cp-glab").textContent = "Regulation " + tf + " KO → growth ratio " + num(gr) + " (" + pc + "%)";
+      el("cp-glab").textContent = "Regulation " + tf + " KO → growth ratio " + num(gr) + " (" + pc + "% of wild type)";
       mi.innerHTML = "<b>Regulation cascade: " + esc(tf) + " KO</b> (regulon " + d.n_regulon + " genes) → E-Flux → growth ratio <b>" + num(gr) + "</b><br><span class='cp-muted'>" + esc((d.regulon || []).map(x => esc(x.gene) + " " + (typeof x.d === "number" ? (x.d > 0 ? "+" : "") + x.d : x.d)).join("、")) + "</span>";
       // 在全细胞代谢总图（ic 视图）上重着色受影响反应：上调绿 / 下调琥珀（CVD 门定值，与 KPI/图例同源）
       if (CV() !== "ic") setview("ic");
@@ -797,7 +797,7 @@
   async function abxMap() {
     const name = el("cp-abx") ? el("cp-abx").value : "Fosfomycin";
     const mi = el("cp-minfo");
-    mi.innerHTML = '<span class="cp-spin">Applying the drug… knocking out the molecular target, re-solving metabolism…</span>';
+    mi.innerHTML = '<span class="cp-spin">drug application — remove the molecular targets and recompute the fluxes…</span>';
     try {
       const d = (await api("/api/antibiotic?name=" + encodeURIComponent(name))).data;
       const gr = d.growth_ratio == null ? 0 : d.growth_ratio, pc = Math.round(Math.max(0, Math.min(1, gr)) * 100);
@@ -806,11 +806,11 @@
       const blob = el("cp-cellblob");
       blob.setAttribute("transform", "translate(21 17) scale(" + (0.4 + 0.6 * Math.max(0, Math.min(1, gr))).toFixed(2) + ") translate(-21 -17)");
       blob.setAttribute("fill", dead ? "#c0392b" : pc < 80 ? "#c9a028" : "#2a7f62");
-      el("cp-glab").textContent = "💊 " + name.split(" ")[0] + " → growth ratio " + num(gr) + (dead ? "(cell death)" : " (" + pc + "%)");
-      let h = '<div class="cp-card"><b>💊 ' + esc(name) + '</b> → molecular target <b>' + esc((d.targets || []).join(" / ")) + '</b>' +
+      el("cp-glab").textContent = name.split(" ")[0] + " → growth ratio " + num(gr) + (dead ? "(cell death)" : " (" + pc + "% of wild type)");
+      let h = '<div class="cp-card"><b>' + esc(name) + '</b> → molecular target <b>' + esc((d.targets || []).join(" / ")) + '</b>' +
               '<div class="cp-muted">Mechanism: ' + esc(d.moa) + '</div>' +
               '<div style="font-size:1.15rem;font-weight:700;color:' + (dead ? "var(--error)" : "var(--warning)") + '">' +
-              (dead ? '☠️ cell death' : '⚠️ Growth ratio ' + num(gr)) + '</div>';
+              (dead ? 'cell death (growth ratio <5%)' : 'growth ratio ' + num(gr)) + '</div>';
       if (ood) h += '<div class="cp-muted" style="color:var(--warning)">⚠ ' + esc(d.unresolved.join(", ")) + ' is outside the GEM (a DNA/transcription-layer target) — the metabolic model cannot see this layer; honest OOD report.</div>';
       if (d.flux_rerouting && d.flux_rerouting.length) h += '<div class="cp-muted">Dying rerouting: ' + d.flux_rerouting.map(x => esc(x.genes) + " " + num(x.wt_flux) + "→" + num(x.new_flux)).join("、") + '</div>';
       h += '</div>';
@@ -829,7 +829,7 @@
         });
       });
       const ms = el("cp-mapstats"); if (ms) ms.innerHTML = h;   // 摘要卡同步到统计区
-    } catch (e) { mi.innerHTML = "Drug application error: " + esc(String(e)); }
+    } catch (e) { mi.innerHTML = "drug application failed: " + esc(String(e)); }
   }
   // ==================================================================
   // 🔌 集成电路图渲染（view = "ic"）—— 复用 /api/map 通量 + 共享 KO + .glabel 镜头 + 粒子。
@@ -1056,7 +1056,7 @@
     // 标题（y22）+ 被膜说明（y36）整体左移让位给右上呼吸模式横幅（x668-1008·y44-80）。
     // 必须画在被膜三 rect 之后：SVG 无 z-index、同组按文档序后画盖前画——先前放在 rect 前导致标题/说明被底色盖住不可见。
     const ti = svgEl("text", { x: 340, y: 22, fill: "#2c5fa8", "font-size": 11.5, "font-weight": 500, "text-anchor": "middle" });
-    ti.textContent = "E. coli whole-cell metabolic map · pathways = modules · click an enzyme name = knock out that reaction step";
+    ti.textContent = "E. coli metabolic overview · pathways shown as colour-block modules · click an enzyme name to knock out that reaction step";
     B.appendChild(ti);
     // 被膜说明（画布外说明带，细胞 OM 之前）——原 y84/102 两行内嵌说明外移至此
     _fitTitleBand(ti); _fitTitleBand(lb(340, 36, "OM (LPS·porins) → periplasm (peptidoglycan) → IM (respiratory chain·ATP synthase·PTS) → cytosol (TCA·biosynthesis) — Gram-negative envelope", "#5a6b6b", "middle"));
@@ -1286,7 +1286,7 @@
         const bd = svgEl("text", { x: c[0], y: c[1] + 36, fill: "#7a3b9c", "font-size": 12.5, "font-weight": 800, "text-anchor": "middle", id: "cp-ico2", style: "cursor:pointer" }); bd.textContent = COND.o2 === "anoxic" ? "anaerobic" : "aerobic"; o2w.appendChild(bd);
         const hint = svgEl("text", { x: c[0], y: c[1] + 48, fill: "#5a6b6b", "font-size": 8, "text-anchor": "middle", style: "cursor:pointer" }); hint.textContent = "click to switch respiration mode"; o2w.appendChild(hint);
         const h = svgEl("circle", { cx: c[0], cy: c[1], r: 26, fill: "transparent", style: "cursor:pointer" });
-        const _o2Tip = "<b>O₂ · oxygen regulation (master switch of the whole map)</b><br><span class='rx'>click the node to toggle aerobic ↔ anaerobic (pFBA re-solved live)</span><br><span style='color:#6b6b6b'>Aerobic: Cyo bo3 oxidase at flux 44, ATP synthase forward at 70 producing ATP, µ = 0.88.<br>Anaerobic: the respiratory chain goes dark, ATP synthase <b style='color:#c0392b'>reverses to -6, consuming ATP</b> to maintain the proton-motive force, TCA collapses (CS 6.9→0.2), fermentation surges (PFL/ethanol/acetate), µ = 0.16, essentiality re-ranks (gapA/eno become essential).<br>Under anoxia, click the <b>NO₃⁻/TMAO</b> badge on the top respiratory-chain row → alternate-electron-acceptor respiration, µ recovers to 0.54/0.27 (FNR regulation). Acetate/succinate + anoxia = no growth — but supplying <b>NO₃⁻</b> rescues them (0.16/0.33; TMAO cannot balance the redox of C₂/C₄ sources, so they stay non-growing).</span>";
+        const _o2Tip = "<b>O₂ · oxygen regulation (master switch of the whole map)</b><br><span class='rx'>click the node to toggle aerobic ↔ anaerobic (pFBA recomputed)</span><br><span style='color:#6b6b6b'>Aerobic: Cyo bo3 oxidase at flux 44, ATP synthase forward at 70 producing ATP, µ = 0.88.<br>Anaerobic: the respiratory chain flux falls to zero, ATP synthase <b style='color:#c0392b'>reverses to -6, consuming ATP</b> to maintain the proton-motive force, TCA collapses (CS 6.9→0.2), fermentation surges (PFL/ethanol/acetate), µ = 0.16, essentiality re-ranks (gapA/eno become essential).<br>Under anoxia, click the <b>NO₃⁻/TMAO</b> badge on the top respiratory-chain row → alternate-electron-acceptor respiration, µ recovers to 0.54/0.27 (FNR regulation). Acetate/succinate + anoxia = no growth — but supplying <b>NO₃⁻</b> rescues them (0.16/0.33; TMAO cannot balance the redox of C₂/C₄ sources, so they stay non-growing).</span>";
         h.addEventListener("mouseenter", (ev) => tip(ev, _o2Tip));
         focusable(h, "O₂ oxygen · respiration mode switch (aerobic/anaerobic)", toggleO2, _o2Tip);
         h.addEventListener("mousemove", moveTip); h.addEventListener("mouseleave", hideTip);
@@ -1330,14 +1330,18 @@
     // 分层图内的 🌐 chip / 衔接 chip 反向跳回 ic 仍保留。
    // 渲染后防碰撞：可点标签贪心微调（消 O₂/离子泵/壁链/扇形标签最后残余重叠）
 
-    el("cp-minfo").innerHTML = "<b>🌐 E. coli whole-cell metabolic map</b>: a Gram-negative rod — outer membrane (porins/LPS) · periplasm (peptidoglycan) · inner membrane (respiratory chain/ATP synthase/PTS) <b>wrapped around the entire cell</b>." +
+    const _introHtml = "<b>E. coli metabolic overview</b>: a compartment-anatomy frame + flux-bearing pathway modules (schematic zoning, not histology). A Gram-negative rod — outer membrane (porins/LPS) · periplasm (peptidoglycan) · inner membrane (respiratory chain/ATP synthase/PTS) <b>wrapped around the entire cell</b>." +
       "Metabolites placed strictly by subcellular location: extracellular carbon source/O₂ → porins + PTS across the membranes into the cytosol → glycolysis/TCA (cytosol) → amino acids/nucleotides/fatty acids;" +
       "fermentation products are secreted across the membrane; peptidoglycan (UDP-GlcNAc → murA-F → D-Ala₂ → lipid I/II → MurJ flip) and LPS are assembled onto the envelope by flippases; nucleoid DNA sits inside the cytosol." +
-      "<b>Key interactions</b>: ① <b>click the O₂ node at the top right</b> to toggle aerobic ↔ anaerobic (re-solved live): the Nuo I/Cyo respiratory chain on top goes dark, ATP synthase <b>reverses and consumes ATP</b>, TCA collapses, fermentation surges; under anoxia, click the <b>NO₃⁻/TMAO</b> badge on the respiratory-chain row → anaerobic respiration, µ recovers (FNR regulation);" +
+      "<b>Key interactions</b>: ① <b>click the O₂ node at the top right</b> to toggle aerobic ↔ anaerobic (recomputed via pFBA): the Nuo I/Cyo respiratory chain on top falls to zero flux, ATP synthase <b>reverses and consumes ATP</b>, TCA collapses, fermentation surges; under anoxia, click the <b>NO₃⁻/TMAO</b> badge on the respiratory-chain row → anaerobic respiration, µ recovers (FNR regulation);" +
       "② <b>asd</b> · essential (the only source of ASA → Lys/Met/Thr and of wall mDAP); ③ the cell-wall assembly chain (murA-F + the D-Ala branch alr/ddlB · rich in antibiotic targets);" +
       "④ the amino-acid region <b>transamination network</b> (Glu = nitrogen hub; aspC/tyrB/ilvE hand nitrogen to each amino acid — edge width = real flux);" +
-      "⑤ bottom-left <b>ion pumps</b> (K⁺/Mg²⁺/Pi/Fe³⁺/Na⁺); ⑥ <b>amber enzyme names</b> = enzymes lethal when knocked out (GEM ground truth · <b>changes with carbon source/O₂ condition</b>), hover for essentiality; ⑦ bottom <b>🌀 flagellum</b> + dynamic regulation (rotation ∝ PMF). <b>Click an enzyme name = knock out that reaction step</b> to watch fluxes re-route (🧪 perturbation panel = knock out a single gene; isozymes can compensate).";
+      "⑤ bottom-left <b>ion pumps</b> (K⁺/Mg²⁺/Pi/Fe³⁺/Na⁺); ⑥ amber enzyme names are lethal when knocked out (GEM ground truth, changes with carbon source/O₂ condition), hover for essentiality; ⑦ bottom: flagellum + dynamic regulation (rotation ∝ PMF). <b>Click an enzyme name to knock out that reaction step</b> and watch fluxes re-route (the perturbation panel knocks out a single gene; isozymes can compensate).";
+    el("cp-minfo").innerHTML = _introHtml;
+    IC_INTRO = _introHtml;   // 存介绍长文:复原/换条件回到无敲除态时回写(防旧 KO 摘要残留,见 loadCircuit)
   }
+
+  let IC_INTRO = "";   // renderCircuit 写入的介绍长文:复原/换条件(KO 清空)后回写,防旧敲除摘要残留
 
   let _lcSeq = 0;   // F3(体检): 竞态守卫——快速连点 KO/换条件时,旧回包按序号丢弃
   // P4a 快照注记: 快照地板只含单 token KO bundle——组合敲除不求解不冒充(图保留 WT 通量+红 KO 标),
@@ -1379,7 +1383,7 @@
       const mi = el("cp-minfo");
       if (mi && !mi.dataset.busyNote) {
         mi.dataset.busyNote = "1";
-        mi.innerHTML = '<span style="color:#b8860b">⚠ Metabolic solver busy (compute-lock wait timed out) — flux particles paused; retrying automatically in 5 s.</span>';
+        mi.innerHTML = '<span style="color:#b8860b">the metabolic solve is busy; flux particles are missing — retrying in 5 s.</span>';
       }
       setTimeout(() => { const m = el("cp-minfo"); if (m) delete m.dataset.busyNote; loadCircuit(); }, 5000);
       return;
@@ -1459,7 +1463,7 @@
       _rb.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
       _rb.setAttribute("stroke", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
       _rm.setAttribute("fill", air ? "#2c5fa8" : eaTxt ? "#3a7ca5" : "#7a3b9c");
-      _rm.textContent = air ? "aerobic respiration · respiratory chain dominant" : (eaTxt ? "anaerobic " + eaTxt : "anaerobic fermentation · respiratory chain dark");
+      _rm.textContent = air ? "aerobic respiration · respiratory chain dominant" : (eaTxt ? "anaerobic " + eaTxt : "Anaerobic fermentation · respiratory-chain flux at zero");
       const atpF = F.ATPS4rpp || 0;
       _rs.textContent = air ? "O₂→Cyo bo3 oxidation · ATP synthase forward +" + atpF.toFixed(0) + " producing ATP"
         : _eaSub ? _eaSub + atpF.toFixed(0)
@@ -1491,6 +1495,8 @@
     el("cp-mapstats").innerHTML = renderFluxStats(items, d, base);
     _syncIcParticles(d);
     _refreshEssLabels();
+    { const m = el("cp-minfo");   // 复原/换条件后 KO 已清 → 回写介绍长文,否则上一轮「已敲(N)」摘要残留、与 WT 图/KPI 自相矛盾
+      if (m && !KO.size && !_lastAct() && IC_INTRO) m.innerHTML = IC_INTRO; }
   }
 
   function _styleIons(F) {        // 离子泵：内流路径宽度/不透明度 ∝ |EX 通量|；记录 _ionFlux 供游走粒子生成率
@@ -1689,21 +1695,21 @@
     const rows = movers.slice(0, 6).map(x => {
       let tag;
       if (!hasBase) tag = x.kf < 0.05 ? ' <b style="color:var(--error)">✕</b>' : "";
-      else if (x.kf < 0.05) tag = ' <b style="color:var(--error)">✕ cut</b>';
+      else if (x.kf < 0.05) tag = ' <b style="color:var(--error)">interrupted</b>';
       else if (x.delta > 0.3) tag = ' <span style="color:#0d7a5f">↑</span>';
       else if (x.delta < -0.3) tag = ' <span style="color:#8a6d1a">↓</span>';
       else tag = "";
       const fluxTxt = hasBase ? (num(x.bf) + " → " + num(x.kf)) : num(x.kf);
       return '<div class="v" style="font-size:.88rem">▸ <b>' + esc(x.g) + '</b> · ' + esc(enz(x.g)) + "　" + fluxTxt + tag + '</div>';
     }).join("");
-    const verdict = d.dead ? '💀 <b style="color:var(--error)">lethal</b>'
+    const verdict = d.dead ?'<b style="color:var(--error)">lethal</b>'
       : pc == null ? 'growth ' + num(d.growth)
       : pc >= 97 ? '<b>Growth is essentially unchanged</b> (bypass/isozyme compensation)'
-      : 'growth ' + num(d.growth) + ' (' + pc + '% of WT)';
+      : 'growth ' + num(d.growth) + ' (' + pc + '% of wild type)';
     let h = '<div class="cp-card"><div class="gh">Perturbation · knocking out ' + esc(ko) + ' <small>M9 glucose · flux summary</small></div>';
     h += '<div style="font-size:1rem;font-weight:600;margin:6px 0">' + verdict + '</div>';
     h += '<div class="k">' + (hasBase ? 'top rerouted fluxes' : 'main fluxes') + '</div>' + (rows || '<div class="cp-muted">No notable flux.</div>');
-    h += '<div class="cp-muted">↑ iML1515 re-solved live;' + (hasBase ? 'numbers = absolute flux; arrows = change vs WT.' : 'numbers = absolute flux (WT baseline temporarily unavailable).') + '</div></div>';
+    h += '<div class="cp-muted">↑ iML1515 pFBA recomputation;' + (hasBase ? 'numbers are absolute fluxes; arrows show the change relative to wild type.' : 'numbers are absolute fluxes (wild-type baseline unavailable).') + '</div></div>';
     return h;
   }
 
@@ -1730,7 +1736,7 @@
     // 乙酸 tile 直绑 EX_ac_e 单键（EX 在 IC_RIDS 内）：旧 pick ["ACKr","PTAr",…] 走 _kpiPick 首个非零，
     // 葡萄糖态无分泌时落空续取 ACKr≈0.51 的循环通量冒充「溢流」；EX_ac_e=0 时如实显示 0.00。
     { l: med => med === "M9_acetate" ? "Acetate assimilation" : "Acetate overflow", pick: ["EX_ac_e"],
-      more: med => med === "M9_acetate" ? "EX_ac_e<0 = acetate uptake → acetyl-CoA (ackA/pta running backwards · carbon-source inflow)" : "EX_ac_e = net acetate secretion flux (0 = no overflow); with no secretion, ackA/pta runs the ACK/PTA futile cycle — cycle flux is not secretion, see the enzyme card", gene: ["ackA", "pta"] },
+      more: med => med === "M9_acetate" ? "negative EX_ac_e = acetate uptake → acetyl-CoA (reverse acetate uptake · carbon inflow)" : "EX_ac_e = net acetate secretion flux (0 = no overflow); with no secretion, ackA/pta runs the ACK/PTA futile cycle — cycle flux is not secretion, see the enzyme card", gene: ["ackA", "pta"] },
     { l: "PPP zwf", pick: ["G6PDH2r", "zwf"], more: "G6PDH2r = pentose-phosphate pathway · NADPH source", gene: "zwf" }
   ];
   window.CPVIEWS.ic = ICVIEW;

@@ -68,8 +68,8 @@ window.CMCORE = (function () {
     const r = await apiFetch(path, Object.assign({ headers: { "X-Auth-Token": (window.AUTH_TOKEN || "") } }, opts || {}));
     if (r.status === 401) throw new Error("需要认证：请重新登录");
     let j = null;
-    try { j = await r.json(); } catch (_e) { throw new Error("服务返回非 JSON（HTTP " + r.status + "）"); }
-    if (j && j.ok === false) throw new Error(j.error || "接口返回 ok:false");
+    try { j = await r.json(); } catch (_e) { throw new Error("服务响应格式异常（HTTP " + r.status + "）"); }
+    if (j && j.ok === false) throw new Error(j.error || "服务返回数据异常，请稍后重试");
     return j;
   }
   // ── 单一健康探测(P2/规划 §2.3): 两 lab 页对后端活性的唯一探测——并发去重(同刻多组件

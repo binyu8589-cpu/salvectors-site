@@ -15,6 +15,10 @@
     const ti = svgEl("text", { x: 16, y: 17, fill: "#a35242", "font-size": 10.5, "font-weight": 500 });
     ti.textContent = "Flagellum · motility apparatus (basal body + hook + filament + motor + chemotaxis) · FliC/FljB phase variation · click a gene name to query ESM";
     D.appendChild(ti);
+    // 诚实档水印:随裁剪截图走;次级承载(主承载=轨内 vc-refnote),非交互不进 focusable。
+    // 位置=画布右下角(y480 实测零文本相交):右上 y17 的题带在 en 树标题更长,实测相交。
+    const wm = svgEl("text", { x: 764, y: 480, "text-anchor": "end", "font-size": 9, fill: "#7a8580" });
+    wm.textContent = "Computed · research reference"; D.appendChild(wm);
     const gl = (x, y, g, anc) => {
       // 无 id:fliC/fljB 在丝侧与相变异盒各挂一次,重复 DOM id 非法且未来 getElementById 只会命中其一
       const t = svgEl("text", { x, y, "text-anchor": anc || "middle", class: "glabel" });
@@ -91,7 +95,7 @@
     gl(190, 296, "fljB", "start"); sl(190, 308, "phase 2", "middle", "#5a635c");
     gl(86, 322, "fljA", "end"); sl(140, 322, "⊣ fliC (phase 2)", "start", "#5a635c");   // 缩短:原文止于 x≈244,与盒内 hin(x190)叠字
     gl(190, 322, "hin", "start"); sl(190, 334, "invertase", "middle", "#5a635c");
-    el("cp-minfo").innerHTML = "<b>Flagellum · motility apparatus</b>: regulation cascade FlhDC (master switch) → σ28 (FliA) → filament/motor/chemotaxis; <b>FliC/FljB phase variation</b> (the hin-inverted H segment — the population randomly switches filament type to evade immune recognition)." +
+    el("cp-minfo").innerHTML = "<b>Flagellum · motility apparatus</b>: regulation cascade FlhDC (master switch) → σ28 (FliA) → filament/motor/chemotaxis; <b>FliC/FljB phase variation</b> (the hin-inverted H segment — the population switches filament type at random, evading immune recognition)." +
       "Structural genes are not in the STM_v1_0 metabolic FBA — this view is anatomy + regulation; knockout is meaningless." +
       ' <span style="color:var(--accent)">click a gene name → open the ESM protein-essentiality card</span>.';
   }

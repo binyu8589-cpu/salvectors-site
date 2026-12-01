@@ -359,8 +359,7 @@
           <div class="cp-growth">
             <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
             <span id="cp-glab">Growth —</span>
-            <span class="vc-evchip" data-i18n="ec.chip.ref">Computed · research reference</span>
-            <span class="vc-evchip" data-vc-snap-only hidden data-i18n="ec.chip.snap">Static snapshot</span>
+            <span class="vc-refnote" data-i18n="ec.chip.ref">Computed · research reference</span>
           </div>
           <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">Carbon source</label>
           <select id="cp-medium" title="Switch the medium carbon source → re-solve pFBA live; fluxes and essentiality re-rank accordingly">
@@ -386,11 +385,16 @@
         <div id="cp-kpis"></div>
       </div>
       <div class="cp-hint">
-        <span class="cp-hint-lead">click the <b>enzyme name</b> = knock out that reaction step → watch fluxes re-route and growth change.</span>
+        <span class="cp-hint-lead" data-i18n="ec.hint.ic.lead">Click an enzyme name on a line to knock out that reaction step and watch fluxes and growth re-rank.</span>
         <details class="vc-guide">
           <summary data-i18n="ec.guide">How to read this map</summary>
-          <div class="cp-hint-body">Thicker lines carry more flux; <span style="color:var(--error)">red = knocked out</span>, gray = no flux.<b>Whole-cell map</b>Layers the cell (extracellular / outer membrane / periplasm / inner membrane / cytosol / nucleoid); pathways = colored band modules connected by curves, the TCA cycle drawn as a ring, respiratory chain and ATP synthase embedded in the inner membrane, ion pumps on the right.</div>
+          <div class="cp-hint-body" data-i18n="ec.hint.ic.body">Thicker lines carry more flux; red indicates knocked out, grey indicates no flux under the current condition. The metabolic overview layers the cell (extracellular / outer membrane / periplasm / inner membrane / cytoplasm / nucleoid); pathways are shown as coloured modules linked by curves, the TCA cycle is drawn as a loop, the inner membrane carries the respiratory chain and ATP synthase, and ion pumps sit on the right.</div>
         </details>
+        <!-- flag/tiles 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
+        <span data-i18n="ec.hint.flag.lead" hidden>Click a gene name to open its protein-essentiality card (ESM probe).</span>
+        <span data-i18n="ec.hint.flag.body" hidden>This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source and oxygen controls above are global settings that take effect when you return to the metabolic overview.</span>
+        <span data-i18n="ec.hint.tiles.lead" hidden>Click an enzyme name to knock out that reaction step and watch fluxes and growth re-rank; hover an enzyme for its reaction equation and cofactor bookkeeping.</span>
+        <span data-i18n="ec.hint.tiles.body" hidden>Layered pathway map: edge colour indicates the zone, line width indicates flux magnitude, a reversed arrow indicates negative flux (the reaction runs in the opposite direction), corner badges are per-reaction bookkeeping of ATP / NADH and other cofactors; grey lines indicate no flux under the current condition.</span>
       </div>
       <div class="cp-regrow">
         <div class="toolgroup">
@@ -416,11 +420,11 @@
             <option value="利福平 Rifampicin">Rifampicin · RNA polymerase</option>
             <option value="磷霉素+氨苄 联用">Fosfomycin + ampicillin · combination</option>
           </select>
-          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">Drug</button>
+          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">Apply drug</button>
         </div>
       </div>
       <div class="cp-chips cp-viewrow" id="cp-viewchips">
-        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">Whole-cell map</button>
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">Metabolic overview</button>
         <button class="cp-chip cp-viewchip" data-v="flag" onclick="CP.setview('flag')" data-i18n="ec.view.flag">Flagellar apparatus</button>
         <button class="cp-chip cp-viewchip" data-v="carb" onclick="CP.setview('carb')" data-i18n="ec.view.carb">Sugar metabolism</button>
         <button class="cp-chip cp-viewchip" data-v="energy" onclick="CP.setview('energy')" data-i18n="ec.view.energy">Energy·TCA</button>
@@ -442,23 +446,25 @@
         <span class="lg"><span class="sw" style="background:#2a7f62"></span>Steady-state flux</span>
         <span class="lg"><span class="sw" style="background:#0d7a5f"></span>up-regulated</span>
         <span class="lg"><span class="sw" style="background:#8a6d1a"></span>down-regulated</span>
-        <span class="lg"><span class="sw" style="background:var(--error)"></span>knocked out / cut</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>knocked out / broken</span>
         <span class="lg"><span class="dot" style="background:#c0392b"></span>Reverse particles/arrows = negative flux (red dots travel backwards along the edge)</span>
-        <span class="lg" data-i18n="ec.legend.dash">Dashed = reverse flow (e.g. gluconeogenesis) or knocked out</span>
+        <span class="lg lg-ic">(red dots travel backwards along the edge)</span>
+        <span class="lg" data-i18n="ec.legend.dash">Dashed lines indicate reverse flow (e.g. gluconeogenesis) or a knockout</span>
         <span class="lgsep"></span>
         <span class="lg"><span class="sw" style="background:#d3d8d2"></span>Zero flux (backup route not used in this condition · knockout is viable)</span>
-        <span class="lg">Gray line on an ion pump = flux below the display threshold (Zn²⁺ pump at the 10⁻⁵ level); this does NOT mean the knockout is viable — knocking out the gray Zn²⁺ pump line is still lethal</span>
-        <span class="lg"><span class="sw" style="background:#9aa6a0"></span>Structural links (cofactor service lines / membrane-crossing · no carbon flux)</span>
-        <span class="lg">Respiration chemistry particles:<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>Quinone pool MQ (open circle = quinone pool carrying the flux)</span>
+        <span class="lg lg-ic">Gray line on an ion pump = flux below the display threshold (Zn²⁺ pump at the 10⁻⁵ level); this does NOT mean the knockout is viable — knocking out the gray Zn²⁺ pump line is still lethal</span>
+        <span class="lg lg-ic"><span class="sw" style="background:#9aa6a0"></span>Structural links (cofactor service lines / membrane-crossing · no carbon flux)</span>
+        <span class="lg">Respiration chemistry particles:<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="background:#5a8f3a;width:5px;height:5px"></span>quinone pool MQ</span>
+        <span class="lg lg-ic"><span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>open circle = quinone pool carrying the flux (shaped apart from the red e⁻)</span>
         <span class="lg">Thicker = more flux · hair-thin lines = cofactor/vitamin-level trace flux (10⁻⁶ · still essential) · hover nodes/enzymes for details · click an enzyme name = knock out the step it catalyzes (isozymes/complex subunits are inactivated together)</span>
       </div>
       <div id="cp-minfo" class="cp-minfo">Hover an enzyme name to see what it does; click it = knock out the step it catalyzes (click more for a batch knockout); the perturbation panel knocks out a single gene (isoenzymes can compensate).</div>
       <div id="cp-mapstats"></div>
     </section>
 
-    <!-- 扰动·文字 -->
+    <!-- 扰动模拟 -->
     <section class="cpanel" id="cp-sim" style="display:none">
-      <div class="cp-title">Perturbation simulation — knock out a single gene (isozymes can compensate; clicking the cell map knocks out a reaction step) and watch how the cell reroutes metabolism and how growth changes (iML1515 re-solved live)</div>
+      <div class="cp-title">Perturbation simulation — knock out a single gene (isozymes can compensate; clicking the cell map knocks out a reaction step) and watch how the cell reroutes metabolism and how growth changes (iML1515 pFBA recomputation)</div>
       <div class="cp-input"><input id="cp-ko" placeholder="Genes to knock out (comma-separated), e.g. pfkA or acnA,acnB" onkeydown="if(event.key=='Enter')CP.sim()"><button id="cp-sim-btn" class="cp-btn" onclick="CP.sim()">Simulate</button></div>
       <div class="cp-chips" id="cp-simchips"></div>
       <div id="cp-simout"></div>
@@ -500,6 +506,14 @@
       <div class="cp-chips" id="cp-genechips"></div>
       <div id="cp-geneout"></div>
     </section>
+
+    <!-- 方法与数据来源:三句版页脚(沙门 lab 页 footer.vc-essay 全量版先例),样式 site_skin.css §13
+         通用零新增;与注入的站点页脚同一容器层。en 导出:/docs 链接由 build_site_export SHELL_OVERRIDES
+         摘链接留文字(导出面无 docs 子树)。 -->
+    <footer class="vc-essay">
+      <b data-i18n="ec.methods">Methods and data sources</b> —
+      Metabolic layer: the genome-scale metabolic model iML1515 (K-12 MG1655, 1,516 genes / 2,712 reactions); growth, gene knockouts and essentiality are stoichiometric inference (aggregate-only, no sequence- or site-level data). Protein layer: ESM-2 sequence probes supply essentiality predictions for genes beyond the metabolic model's coverage (~95% agreement with the Keio single-gene deletion set). Every number on this page is model inference or literature transcription, not direct measurement; directional readings need experimental validation. Full methods, formulas and data pipelines: see technical documentation.
+    </footer>
     <div id="vcSiteFooter">
 <footer><div class=wrap>
   <img src="../../../assets/logo-white.png" alt="" style="height:40px">
@@ -646,6 +660,8 @@ function runComputeAction(a) {
 document.addEventListener("DOMContentLoaded", () => {
   initPublic();
   if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // en 树:i18nBoot 会把 .cp-hint 回写成 ic 文案——深链已先定视图,翻译后按当前视图重写一次
+  if (window.CPX && CPX.applyHint) CPX.applyHint(CPX.curView());
   // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
   // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
   // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。
