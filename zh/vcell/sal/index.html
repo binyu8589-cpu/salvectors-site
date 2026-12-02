@@ -272,7 +272,7 @@
 </style>
 <!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
      必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
-<link rel="stylesheet" href="site_skin.css?v=87126b3c">
+<link rel="stylesheet" href="site_skin.css?v=07d5101f">
 </head>
 <body>
 <div id="vcSiteHeader">
@@ -310,12 +310,22 @@
     <span class="vc-snaplead" data-i18n="sal.snapLead">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果</span>
     <details class="vc-snapmore">
       <summary data-i18n="sal.snapMore">详情</summary>
-      <span data-i18n="sal.snapBanner">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；敲除模拟、合成致死、逐条件检查、探针查询、调控与表达剖面等运行按钮（灰色虚线）需连接实时服务。</span>
+      <span data-i18n="sal.snapBanner">静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；敲除模拟、合成致死、逐条件检查、探针查询与调控等运行按钮（灰色虚线）需连接实时服务；表达剖面随快照在本页即时计算。</span>
     </details>
     <!-- komulti/unavail 两个 hidden span 仅作 i18n 表载体(zh 原文对账用):实际注记由 sal_map.js
          取 CMCORE.t("sal.snapKoMulti"/"sal.snapUnavail") 渲进 #cp-minfo,JS 从不解开这里的 hidden。 -->
     <span id="vc-snap-komulti" data-i18n="sal.snapKoMulti" hidden>静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。</span>
     <span id="vc-snap-unavail" data-i18n="sal.snapUnavail" hidden>快照未含该条件或敲除的预计算结果——切换上方条件可回到已预计算的状态。</span>
+    <!-- 模式/视图横幅文案 hidden 载体(死键门对账用):实际渲染 = sal_core.applySnapBanner 按
+         当前 tab(map·ic / map·解剖视图 / 肿瘤 / 计算面板)改写上方 .vc-snaplead 与 details span
+         的 data-i18n 并经 t() 直写文案;JS 从不解开这里的 hidden。map(ic) 复用 sal.snapLead、
+         计算面板 details 复用 sal.snapBanner,故无载体。 -->
+    <span id="vc-snap-bn-map" data-i18n="sal.snapMapBanner" hidden>细胞图按预计算的条件与单步反应敲除结果绘制，点酶名即可查看；多基因组合敲除与逐基因档案需连接实时服务。</span>
+    <span id="vc-snap-bn-static-lead" data-i18n="sal.snapStaticLead" hidden>静态快照模式：当前为结构解剖视图——装置组成与机制注记随图提供</span>
+    <span id="vc-snap-bn-static" data-i18n="sal.snapStaticBanner" hidden>解剖视图展示装置组成与机制注记，不需要实时求解；逐基因探针与基因档案未随快照提供——需连接实时服务。</span>
+    <span id="vc-snap-bn-tumor-lead" data-i18n="sal.snapTumorLead" hidden>静态快照模式：肿瘤互作各图由浏览器内模型即时计算</span>
+    <span id="vc-snap-bn-tumor" data-i18n="sal.snapTumorBanner" hidden>共培养时程、设计空间热图与空间定植随滑块在浏览器内即时复算（标定数据随快照提供）；真实血管场仅含 shoulder 数据集——maze 场需连接实时服务。</span>
+    <span id="vc-snap-bn-panels-lead" data-i18n="sal.snapPanelsLead" hidden>静态快照模式：必需性验证、药靶、实验优先级与 traDIS 互验为预计算结果</span>
   </div>
 
   <!-- ============ 🧫 细胞图（W3：ic 首视图 + 药物递送 + 鞭毛）============ -->
@@ -623,6 +633,14 @@
           <span id="salcomStatus" class="note"></span>
         </div>
         <div id="salcomOut" class="note">表达侧回答「细胞想做什么」；④ 条件必需回答「然后它需要什么」。示例：ssrB 应在酸 pH SCV(inspi2) 与巨噬胞内(mac) 达峰。</div>
+        <!-- i18n 表载体(死键门对账用):表达查询的 note 文案只在 JS 侧经 t() 组装进
+             salcom_model.js 的 S 字符串后渲染,页面不直出——hidden 载体供 zh 原文逐字
+             对账;JS 从不解开这里的 hidden。 -->
+        <span data-i18n="sal.salcom.geneNote" hidden>TPM=SalCom v2 (SL1344 4/74) 实测,按 LT2 基因名联join;百分位=同条件全基因组排名</span>
+        <span data-i18n="sal.salcom.notFoundNote" hidden>SalCom(SL1344) 无同名同源蛋白 — 该基因在两株间分歧/未注释,不出列(诚实缺口)</span>
+        <span data-i18n="sal.salcom.unknownProgram" hidden>未知程序 {key}</span>
+        <span data-i18n="sal.salcom.programNote" hidden>基因盒中位数</span>
+        <span data-i18n="sal.salcom.programNoteSig" hidden>基因盒中位数(对数读感);签名条件={cond}</span>
       </section>
 
 
@@ -687,24 +705,26 @@
 
 
 <!-- builder 直写的静态数据(window.SAL_GEN),必须先于 sal_core.js / sal_map.js 求值 -->
-<script src="sal_gen_lethal.js?v=87126b3c"></script>
-<script src="sal_gen_tracks.js?v=87126b3c"></script>
-<script src="sal_gen_expr.js?v=87126b3c"></script>
-<script src="sal_gen_cpexpr.js?v=87126b3c"></script>
+<script src="sal_gen_lethal.js?v=07d5101f"></script>
+<script src="sal_gen_tracks.js?v=07d5101f"></script>
+<script src="sal_gen_expr.js?v=07d5101f"></script>
+<script src="sal_gen_cpexpr.js?v=07d5101f"></script>
 <!-- 页面配置单点(基址/语言)与字符串表,必须最先加载;两树同文 —— tests/test_api_funnel.py 锁序 -->
-<script src="vcell_config.js?v=87126b3c"></script>
-<script src="i18n.js?v=87126b3c"></script>
+<script src="vcell_config.js?v=07d5101f"></script>
+<script src="i18n.js?v=07d5101f"></script>
 <!-- 公共工具单源(本树副本),必须先于 sal_lab.js/sal_core.js 求值——
      sal_lab.js 的 boot() 在 parse 期就发首批请求(基址漏斗在 cellmap_core.js 里) -->
-<script src="cellmap_core.js?v=87126b3c"></script>
+<script src="cellmap_core.js?v=07d5101f"></script>
 <!-- 浏览器内肿瘤互作模型(纯函数零请求;快照态滑块任意参数由此复算)——先于 sal_lab.js -->
-<script src="tumor_model.js?v=87126b3c"></script>
-<script src="sal_lab.js?v=87126b3c"></script>
-<script src="sal_core.js?v=87126b3c"></script>
-<script src="sal_map.js?v=87126b3c"></script>
-<script src="sal_spi.js?v=87126b3c"></script>
-<script src="sal_vec.js?v=87126b3c"></script>
-<script src="sal_flag.js?v=87126b3c"></script>
+<script src="tumor_model.js?v=07d5101f"></script>
+<!-- 浏览器内 SalCom 表达模型(纯函数零请求;复用上一文件的 Python round 仿真,顺序不可换) -->
+<script src="salcom_model.js?v=07d5101f"></script>
+<script src="sal_lab.js?v=07d5101f"></script>
+<script src="sal_core.js?v=07d5101f"></script>
+<script src="sal_map.js?v=07d5101f"></script>
+<script src="sal_spi.js?v=07d5101f"></script>
+<script src="sal_vec.js?v=07d5101f"></script>
+<script src="sal_flag.js?v=07d5101f"></script>
 <script>
   // ---- mode-tabs + 深链（sal_core 的 jumpEsm 经 window.SALPANEL 回到面板 tab）----
   // merge 而非覆盖：sal_lab.js 已往 SALPANEL 挂了 W4 芯片回调(salcomProg/abx/ensureTumor)

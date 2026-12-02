@@ -222,18 +222,22 @@ window.CP = (function () {
   // 挂点 = setview/setCond/reset/medium change/toggleIC/toggleTile/两页 switchMode。
   // mode 取当前高亮 mode-tab（DOM 为真值,核心不反向依赖页面脚本）;仅细胞图模式携带 query。
   // 尾部顺手把活动签滚进可视区：≤860px 标签行是横向 scrollport(端帽已摘,皮肤侧),switchMode
-  // 与 boot 深链恢复都汇经这里——活动签停在视口外(如 #drug 直进)时自动滚到位;桌面上
-  // 行无溢出,scrollIntoView nearest 即空操作。block/inline 都取 nearest:绝不牵动页面纵向滚动。
+  // 与 boot 深链恢复都汇经这里——活动签停在视口外(如 #drug 直进)时自动滚到位。
+  // ★ 只动标签行自身的横向 scrollport,绝不碰文档滚动:scrollIntoView 会沿祖先链逐层滚,
+  //   手机竖排页面上连 document 一起拽——每次 KO 点击/条件切换都把页面纵向拽回标签行
+  //   (390×844 实测 scrollY 1200→93)。改用 getBoundingClientRect 相对几何直写 scrollLeft
+  //   (不用 offsetLeft:标签行的 offsetParent 未必是 lane 自身),越界 8px 贴边,界内零动作。
   // (与 sal_core._tabIntoView 同构;两树核心各自持有,cellmap_core 单源不含页面级 DOM 约定。)
   function _tabIntoView() {
     const tab = document.querySelector(".mode-tab.on");
-    if (!tab || !tab.scrollIntoView) return;
+    if (!tab) return;
     try {
       const lane = tab.parentElement;
-      if (lane && lane.scrollWidth > lane.clientWidth + 1) {
-        const rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        tab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: rm ? "auto" : "smooth" });
-      }
+      if (!lane || lane.scrollWidth <= lane.clientWidth + 1) return;
+      const lr = lane.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+      const x0 = tr.left - lr.left + lane.scrollLeft, x1 = x0 + tr.width;   // tab 在 lane 内容坐标系
+      if (x0 < lane.scrollLeft) lane.scrollLeft = Math.max(0, x0 - 8);
+      else if (x1 > lane.scrollLeft + lane.clientWidth) lane.scrollLeft = x1 - lane.clientWidth + 8;
     } catch (_e) {}
   }
   function syncHash(modeOverride) {
@@ -252,6 +256,33 @@ window.CP = (function () {
     const h = hashEncode(st);
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
     _tabIntoView();
+    applySnapBanner();                           // 横幅文案随模式 tab(见下;switchMode/boot 恢复全汇经)
+  }
+  // 快照横幅按模式 tab 分发：横幅是页面级单件,默认文案写的是细胞图视角——切到扰动模拟/
+  // 药靶/设计/档案 tab 后,首句与详情仍在教细胞图的账。键单源 i18n.js;lab.html 横幅块内
+  // hidden 载体对账(tests/test_api_funnel.py 死键门)。map 档 lead 复用 ec.snapLead(首句
+  // 本就是细胞图口径);chat/肿瘤(导出面剥 tab)等未知模式整体退回 ec.snapLead/snapBanner。
+  // 挂点 = syncHash 尾(switchMode/条件/重置/boot 深链恢复全汇经),判决(探测落定)晚于首切
+  // 时 snapshotUI 显示横幅会 applyI18n(bn)——data-i18n 属性已被本函数同步改写,en 树回涂
+  // 同值。zh 默认 applyI18n 零 DOM 改动 → textContent 必须经 t() 直写(与 _applyHint 同款;
+  // 与 sal_core.applySnapBanner 同构,两树核心各自持有,cellmap_core 单源不含页面级 DOM 约定)。
+  const _SNAP_BN = {
+    map:    { lead: "ec.snapLead", more: "ec.snapMapBanner" },
+    sim:    { lead: "ec.snapSimLead", more: "ec.snapSimBanner" },
+    drug:   { lead: "ec.snapDrugLead", more: "ec.snapDrugBanner" },
+    design: { lead: "ec.snapDesignLead", more: "ec.snapDesignBanner" },
+    gene:   { lead: "ec.snapGeneLead", more: "ec.snapGeneBanner" },
+  };
+  const _SNAP_BN_DEF = { lead: "ec.snapLead", more: "ec.snapBanner" };
+  function applySnapBanner() {
+    const bn = el("vc-snap-banner");
+    if (!bn) return;
+    const tab = document.querySelector(".mode-tab.on");
+    const mode = tab ? ((tab.dataset.mode || tab.dataset.m) || "") : "";
+    const k = _SNAP_BN[mode] || _SNAP_BN_DEF;
+    const lead = bn.querySelector(".vc-snaplead"), more = bn.querySelector(".vc-snapmore span");
+    if (lead) { lead.setAttribute("data-i18n", k.lead); lead.textContent = t(k.lead); }
+    if (more) { more.setAttribute("data-i18n", k.more); more.textContent = t(k.more); }
   }
   // boot 恢复（批5c）：switchMode(mode) 之后按 view→medium→COND→KO 顺序回放 URL 状态。
   // lab.html 在 switchMode 前置位 CPX._bootPending（initMap 的 setview("ic") 见位即让位——
@@ -1150,7 +1181,7 @@ window.CP = (function () {
     curView: () => curView, setLastAct: (g, on, rid) => { lastAct = { g, on, rid: rid || null }; },   // rid=反应级令牌（图上点击）；缺省=基因级（扰动面板/基因回退）
     _lastAct: () => lastAct,   // 读端:ic_map loadCircuit 判「无敲除态」以回写介绍长文（同 sal_core 的同名出口）
     _mkDefs, FDESC, flagTip, _flagTipHtml, _flagGene, _orthoPath, _curveBus, _fanBow, _fanBowPt, _declashLabels, jumpBtn,
-    hashEncode, hashParse, syncHash, applyHashState, applyHint: _applyHint };
+    hashEncode, hashParse, syncHash, applyHashState, applySnapBanner, applyHint: _applyHint };
 
   _watchTabsLane();   // 本脚在 body 尾加载,标签行已在 DOM——直接实测挂渐隐类
 

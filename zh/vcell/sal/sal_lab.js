@@ -49,7 +49,7 @@ function _snapOn() {
 /* 快照合成回包的错误串 = 「snapshot_*｜诚实句」(cellmap_core.js _snapSynth;en 树分隔符
  * 是 ASCII "|")——token 是机器口径,不进 UI:所有写 DOM 的 catch 统一经 _errMsg 剥前缀
  * ("Error: " 前缀来自 String(err),同批吞掉)。 */
-function _errMsg(e) { return String(e).replace(/^(?:Error:\s*)?snapshot_(mode|unavailable)[｜|]/, ""); }
+function _errMsg(e) { return String(e).replace(/^Error:\s*/, "").replace(/^(?:snapshot_(?:mode|unavailable))?[｜|]/, ""); }
 /* ── 快照态浏览器内肿瘤模型(tumor_model.js,parity 门对账 Python 源模块)────────
  * 地板 dump 只落默认参数态;模型移植后任意滑块参数由前端逐位复算,「动滑块=快照缺」
  * 的死端退役。dump 取一次模块级缓存;数据缺席 = 模型 throw → runner 保旧图 + 状态行。 */
@@ -71,7 +71,14 @@ async function _tmLoad() {
       _snapData("spatial_src_shoulder"), _snapData("spatial_src_maze"),
       _snapData("tumor"), _snapData("tumor_landscape"),               // 后两个只取 prose 字段(引擎/依据/表型档)
     ]);
-    if (!td || !td.note || !td.refs || !td.ass1 || !td.engine || !ld || !ld.note)
+    // 四份数值地板(surf/draws/两源标定)缺一即整载失败——缺了就交给模型 throw 的
+    // 英文机器串(会原样进状态行)或 MC 带静默消失(「Monte-Carlo 0 次」无解释),
+    // 都不如一句中文诚实降级:任何一份缺席统一走 TM_LOAD_FAIL,不做部分渲染。
+    if (!td || !td.note || !td.refs || !td.ass1 || !td.engine || !ld || !ld.note
+        || !surf || !surf.grid || !surf.MU || !surf.GU || !surf.LU || !surf.AU
+        || !draws || !Array.isArray(draws.draws) || !draws.draws.length
+        || !sh || typeof sh.k !== "number" || !Array.isArray(sh.mu) || !sh.mu.length
+        || !mz || typeof mz.k !== "number" || !Array.isArray(mz.mu) || !mz.mu.length)
       throw new Error(TM_LOAD_FAIL);
     _TM = { surf, draws, spatial: { shoulder: sh, maze: mz },
             prose: { note: td.note, refs: td.refs, engine: td.engine, ass1_aux: td.ass1,
@@ -95,7 +102,7 @@ function _outNote(out, msg, bad) {
   const cls = bad ? "err" : "note", tag = bad ? "div" : "span";
   const s = out.querySelector(".tm-status");
   if (!out.querySelector("svg") && !s) { out.innerHTML = `<${tag} class="${cls}">${esc(msg)}</${tag}>`; return; }
-  if (s) { s.textContent = msg; return; }
+  if (s) { s.className = cls + " tm-status"; s.textContent = msg; return; }   // 上轮失败(err)后再挂进度:类名一并复位,进行中语不得沿用错误样式
   out.insertAdjacentHTML("beforeend", `<div class="${cls} tm-status" style="margin-top:6px"></div>`);
   out.querySelector(".tm-status").textContent = msg;
 }
@@ -455,6 +462,48 @@ function _condStrip(medians, sigCond) {
     <div class="tpm-legend">${legend}<br>方框=签名条件 · 深=表达高(log 标度) · 悬停看数值</div>`;
 }
 function _strip(medians, sigCond) { return _condStrip(medians, sigCond); }
+/* ── 快照态浏览器内表达查询(salcom_model.js,parity 门对账 salmonella/salcom.py)──
+ * 快照地板原只落「salcom」目录面,程序卡/基因剖面这些查询键控端点是死路;矩阵地板
+ * (salcom_matrix)取一次模块级缓存后,SALCOM_MODEL 对任意程序/基因在本页逐位复算
+ * Python 路由回包。note 文案经 i18n 层进 S(模型文件禁中文,cjk_en 门),程序/条件
+ * zh 名取自目录 dump。数据缺席/损坏 = 状态行诚实降级,不空白已有结果。 */
+const SC_LOAD_NOTE = "首次载入全基因组表达矩阵（约 0.4 MB）——此后的表达查询在本页即时计算…";
+const SC_RUN_NOTE = "在本页即时计算中…";
+const SC_LOAD_FAIL = "静态快照缺少表达矩阵数据文件——表达查询未能本页复算。";
+const SC_MODEL_MISS = "浏览器内表达模型未加载——结果未能复算。";
+let _SC = null, _SC_P = null, SALCOM_CAT = null;
+async function _scLoad() {
+  if (!window.SALCOM_MODEL) throw new Error(SC_MODEL_MISS);
+  if (_SC && SALCOM_CAT) return _SC;
+  if (!_SC_P) _SC_P = (async () => {
+    if (!SALCOM_CAT) SALCOM_CAT = await api("/sal/api/salcom", { snapshot: { species: "sal", dump: "salcom" } });
+    const mat = await api("/sal/api/salcom_matrix", { snapshot: { species: "sal", dump: "salcom_matrix" } });
+    // 目录(程序/条件 zh 名)与矩阵(数值地板)缺一即无从复算——统一诚实句,不做部分渲染
+    if (!SALCOM_CAT || !SALCOM_CAT.programs || !mat || !Array.isArray(mat.genes)
+        || !Array.isArray(mat.conds) || !Array.isArray(mat.tpm) || !mat.programs)
+      throw new Error(SC_LOAD_FAIL);
+    _SC = mat;
+    return _SC;
+  })();
+  return _SC_P.catch((e) => { _SC_P = null; throw e; });              // 失败不缓存:下次进入重试(地板可后补)
+}
+function _salcomStrings() {   // S 字符串对象:模型文件零中文,note 全走 i18n 表(zh/en 同源)
+  const t = (k) => window.CMCORE.t(k);
+  const cat = SALCOM_CAT || {};
+  return {
+    geneNote: t("sal.salcom.geneNote"), notFoundNote: t("sal.salcom.notFoundNote"),
+    unknownProgram: t("sal.salcom.unknownProgram"), programNote: t("sal.salcom.programNote"),
+    programNoteSig: t("sal.salcom.programNoteSig"),
+    programZh: Object.fromEntries((cat.programs || []).map((p) => [p.key, p.zh])),
+    condZh: Object.fromEntries((cat.conds || []).map((c) => [c.key, c.zh])),
+  };
+}
+async function _salcomLocal(kind, arg) {   // 快照态:矩阵 + S → SALCOM_MODEL(回包与路由同形)
+  const mat = await _scLoad();
+  return kind === "program" ? window.SALCOM_MODEL.program(mat, arg, _salcomStrings())
+                            : window.SALCOM_MODEL.gene(mat, arg, _salcomStrings());
+}
+let _scProgSeq = 0, _scGeneSeq = 0;                                   // 竞态守卫:只应用最新一轮(旧轮迟到结果丢弃)
 async function loadSalcomChips() {
   try {
     const d = await api("/sal/api/salcom");
@@ -463,59 +512,98 @@ async function loadSalcomChips() {
       $("salcomChips").innerHTML = `<span class="note">salcom_tpm.json 未构建 — 跑 salmonella/build_salcom.py</span>`;
       return;
     }
-    const snapOff = window.CMCORE && CMCORE.snapState && CMCORE.snapState() === "snapshot";   // P4a: 程序级查询需实时,快照模式构建期即禁(sweep 已过后的异步件)
+    SALCOM_CAT = d;   // 程序/条件 zh 名目录(快照态 _salcomStrings 的组装源;live 态同形)
     $("salcomChips").innerHTML = (d.programs || []).map((p, i) =>
-      `<button class="cp-chip" data-p="${esc(p.key)}" onclick="SALPANEL.salcomProg('${esc(p.key)}')"${snapOff ? ' disabled title="静态快照不含程序级表达查询——需连接实时服务"' : ""}>${esc(p.zh)} <small style="color:var(--text-2)">${p.joined}/${p.n}</small></button>`).join("");
+      `<button class="cp-chip" data-p="${esc(p.key)}" onclick="SALPANEL.salcomProg('${esc(p.key)}')">${esc(p.zh)} <small style="color:var(--text-2)">${p.joined}/${p.n}</small></button>`).join("");
     SALPANEL.salcomProg("spi1");   // 默认亮一个程序
     _busyOff("salcomChips");
   } catch (e) { $("salcomChips").innerHTML = `<span class="err">加载失败: ${esc(_errMsg(e))}</span>`; _busyOff("salcomChips"); }
 }
 async function salcomProg(key) {
-  $("salcomProg").innerHTML = '<span class="note">计算程序中位…</span>';
   document.querySelectorAll("#salcomChips .cp-chip").forEach((c) =>
     c.classList.toggle("on", c.dataset.p === key));
+  const out = $("salcomProg"), seq = ++_scProgSeq;
   try {
-    const d = await api(`/sal/api/salcom?program=${encodeURIComponent(key)}`);
-    if (!d.found) { $("salcomProg").innerHTML = `<div class="err">${esc(d.note)}</div>`; return; }
-    const top = (d.top || []).map((t) => {
+    // live 态:带查询的真求解,与旧版逐字节一致。快照态:先等判决落定,再由浏览器内
+    // 模型按矩阵地板复算(数据地板取一次;首次进入慢在取 dump,重算瞬时)。
+    if ((window.VC_SNAPSHOT_ROOT || "")) await _verdict();
+    if (seq !== _scProgSeq) return;
+    if (_snapOn()) {
+      _outBusy(out, _SC ? SC_RUN_NOTE : SC_LOAD_NOTE);   // 首次才报矩阵体量,此后即时
+      const d = await _salcomLocal("program", key);
+      if (seq !== _scProgSeq) return;
+      _renderSalcomProg(d);
+      _outDone(out);
+    } else {
+      $("salcomProg").innerHTML = '<span class="note">计算程序中位…</span>';
+      const d = await api(`/sal/api/salcom?program=${encodeURIComponent(key)}`);
+      if (seq !== _scProgSeq) return;
+      _renderSalcomProg(d);
+    }
+  } catch (e) {
+    if (seq !== _scProgSeq) return;
+    _outDone(out); _outNote(out, _errMsg(e), true);
+  }
+}
+/* 渲染器模板体保持原缩进(导出 en 树按字面单元映射,缩进变了映射即脱靶) */
+function _renderSalcomProg(d) {
+  if (!d.found) { $("salcomProg").innerHTML = `<div class="err">${esc(d.note)}</div>`; return; }
+  const top = (d.top || []).map((t) => {
       const p4 = ["esp", "anae", "lowfe", "inspi2", "mac"].map((k) => `${k}=${t.tpm[k] ?? 0}`).join(" ");
       return `<tr><td><b>${esc(t.gene)}</b></td><td class="num">${p4}</td></tr>`;
     }).join("");
-    const missing = (d.missing || []).length ? ` 未联上: ${d.missing.map(esc).join(", ")}（株间分歧,诚实缺口）` : "";
-    $("salcomProg").innerHTML = `
+  const missing = (d.missing || []).length ? ` 未联上: ${d.missing.map(esc).join(", ")}（株间分歧,诚实缺口）` : "";
+  $("salcomProg").innerHTML = `
       <div class="nums"><span class="n">基因盒<b>${d.n_joined}/${d.n_genes}</b></span></div>
       ${_strip(d.medians, d.sig_cond)}
       ${top ? `<table style="margin-top:14px"><tr><th>签名条件 top 基因</th><th class="num">TPM（ESP 分泌态/厌氧/铁限制/InSPI2 酸诱导/巨噬细胞胞内）</th></tr>${top}</table>` : ""}
       <div class="note">${esc(d.note)}${missing}</div>`;
-  } catch (e) { $("salcomProg").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
 }
 async function runSalcomGene() {
   const g = $("salcomGene").value.trim();
   if (!g) return;
   $("salcomBtn").disabled = true;
   $("salcomStatus").textContent = "…";
+  const out = $("salcomOut"), seq = ++_scGeneSeq;
   try {
+    if ((window.VC_SNAPSHOT_ROOT || "")) await _verdict();   // 见 salcomProg 同款契约
+    if (seq !== _scGeneSeq) return;
+    if (_snapOn()) {
+      _outBusy(out, _SC ? SC_RUN_NOTE : SC_LOAD_NOTE);
+      const d = await _salcomLocal("gene", g);
+      if (seq !== _scGeneSeq) return;
+      _renderSalcomGene(d);
+      _outDone(out);
+      return;
+    }
     const d = await api(`/sal/api/salcom?gene=${encodeURIComponent(g)}`);
-    if (!d.found) { $("salcomOut").innerHTML = `<div class="err">${esc(d.note || "未联上")}</div>`; return; }
-    const prof = d.profile || {};
-    const mx = Math.max(...Object.values(prof).map((p) => p.tpm), 1);
-    const rows = SALCOM_CONDS.map((c) => {
+    if (seq !== _scGeneSeq) return;
+    _renderSalcomGene(d);
+  } catch (e) {
+    if (seq !== _scGeneSeq) return;
+    _outDone(out); _outNote(out, _errMsg(e), true);
+  }
+  finally { $("salcomBtn").disabled = false; $("salcomStatus").textContent = ""; }
+}
+function _renderSalcomGene(d) {
+  if (!d.found) { $("salcomOut").innerHTML = `<div class="err">${esc(d.note || "未联上")}</div>`; return; }
+  const prof = d.profile || {};
+  const mx = Math.max(...Object.values(prof).map((p) => p.tpm), 1);
+  const rows = SALCOM_CONDS.map((c) => {
       const p = prof[c.key] || { tpm: 0, pct: 0 };
       const w = Math.max(0.8, 100 * Math.log1p(p.tpm) / Math.log1p(mx));
       return `<div class="gbar-row"><span class="zl">${esc(c.zh)}</span>
         <div class="track"><div class="fill" style="width:${w.toFixed(1)}%;background:${_tpmCellColor(p.tpm, mx)}"></div></div>
         <span class="val">${p.tpm >= 1 ? Math.round(p.tpm) : p.tpm.toFixed(1)} · P${Math.round(p.pct * 100)}</span></div>`;
     }).join("");
-    const peak = d.best_cond && prof[d.best_cond]
-      ? `${prof[d.best_cond].tpm.toFixed(0)} TPM · 全基因组 P${Math.round((prof[d.best_cond].pct || 0) * 100)}`
-      : "—";
-    $("salcomOut").innerHTML = `
+  const peak = d.best_cond && prof[d.best_cond]
+    ? `${prof[d.best_cond].tpm.toFixed(0)} TPM · 全基因组 P${Math.round((prof[d.best_cond].pct || 0) * 100)}`
+    : "—";
+  $("salcomOut").innerHTML = `
       <div class="nums"><span class="n">基因<b>${esc(d.gene)}</b></span><span class="n">SL1344 号<b>${esc(d.tag)}</b></span>
         <span class="n">峰条件<b>${esc(d.best_cond)}</b></span><span class="n">峰值<b>${peak}</b></span></div>
       <div style="margin-top:8px">${rows}</div>
       <div class="note">TPM=SalCom v2 实测（${esc(d.how === "a" ? "SL1344 直接注释名" : "同一条蛋白序列（md5 一致）联接")}）；P=同条件全基因组百分位。</div>`;
-  } catch (e) { $("salcomOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
-  finally { $("salcomBtn").disabled = false; $("salcomStatus").textContent = ""; }
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -540,7 +628,11 @@ const TNAME = { alone: "单独", wt: "+野生型", engineered: "+工程(ADI)", s
 let _tumorArgdep = 1.0;
 
 let _tumorSeq = 0, _landSeq = 0, _spatSeq = 0;                       // 竞态守卫:只应用最新一轮(旧轮的迟到结果/失败丢弃)
-async function runTumor() {
+/* syncLand=false = 滑块拖动路径(input 逐帧触发):跳过设计空间扫描(~0.3 s/次),
+ * 让交互帧只承担 ~0.35 s 的共培养复算——扫描挪到拖动结束(change),否则快照态
+ * 带着展开的热图拖滑块每帧串两段重算,主线程 ~0.7 s 整块卡顿。点按/重置/情景芯片
+ * 等显式动作传 Event(真值)→ 照旧顺手刷新热图;live 态只走显式点按,零变化。 */
+async function runTumor(syncLand = true) {
   $("tumorBtn").disabled = true;
   const out = $("tumorOut"), seq = ++_tumorSeq;
   _outBusy(out, "共培养模拟中（4 情景 × Monte-Carlo 不确定性）…");
@@ -565,7 +657,7 @@ async function runTumor() {
       _renderTumor(out, d);
     }
     _outDone(out);
-    if ($("landWrap").style.display !== "none") runLandscape();
+    if (syncLand && $("landWrap").style.display !== "none") runLandscape();
   } catch (e) {
     if (seq !== _tumorSeq) return;
     _outDone(out); _outNote(out, _errMsg(e), true);
@@ -767,21 +859,23 @@ function _spatStatic(d) {
   const totOf = (Bary) => Bary.reduce((a, b) => a + b, 0);
   // ① 4 帧小倍数(各帧独立归一——免疫清除使总菌大幅衰减,共享绝对色标会把后几帧压成近白;
   //    信号在「分布迁移波」: 峰值壳层 t1 在中带 → t3 移到核,总量叙事由核内%与下方曲线承担)
-  const PW = 104, PH = 146, R0 = 42, GAP = 12;
+  const PW = 104, PH = 146, R0 = 42, GAP = 12, LG = 28;   // LG=左注记栏:血管缘标签自备空间,不再挤在帧 1 环面板之间
   let multi = "";
   frames.forEach((f, i) => {
-    const x0 = 8 + i * (PW + GAP), cx = x0 + PW / 2, cy = 66;
+    const x0 = LG + i * (PW + GAP), cx = x0 + PW / 2, cy = 66;
     multi += _spatRing(cx, cy, R0, f.B, Math.max(...f.B) || 1, N);
     multi += `<circle cx="${cx}" cy="${cy}" r="${R0 + 2}" fill="none" stroke="#c9d2cc" stroke-width="0.8"/>`;
     multi += `<text x="${cx}" y="${cy - R0 - 6}" text-anchor="middle" font-size="9" font-weight="600" fill="#4a5563">${esc(f.tag)} · t=${f.t}</text>`;
     multi += `<text x="${cx}" y="${cy + R0 + 15}" text-anchor="middle" font-size="9" fill="${i === frames.length - 1 ? "#a35242" : "#6d7873"}" font-weight="${i === frames.length - 1 ? 700 : 400}">核内 ${coreOf(f.B)}%</text>`;
     multi += `<text x="${cx}" y="${cy + R0 + 26}" text-anchor="middle" font-size="7.5" fill="#6d7873">总菌 ${totOf(f.B).toFixed(2)}</text>`;
     if (i === 0) {
-      multi += `<text x="${cx + R0 + 4}" y="${cy - 2}" font-size="7.5" fill="#6d7873">血管缘</text>`;
+      // 血管缘标注放左注记栏+短线指环缘:原位(环 1 右侧)三字 7.5px 与邻帧环面板贴边
+      multi += `<text x="2" y="${cy + 3}" font-size="7.5" fill="#6d7873">血管缘</text>`;
+      multi += `<line x1="25.5" y1="${cy}" x2="${cx - R0 - 3}" y2="${cy}" stroke="#9aa4b2" stroke-width="0.7"/>`;
       multi += `<text x="${cx - 2}" y="${cy + 3}" text-anchor="middle" font-size="7.5" fill="#2a7f62" font-weight="700">核</text>`;
     }
   });
-  const multiW = 8 + frames.length * PW + (frames.length - 1) * GAP + 34;
+  const multiW = LG + frames.length * PW + (frames.length - 1) * GAP + 34;
   const svgMulti = `<svg width="${multiW}" height="${PH}" viewBox="0 0 ${multiW} ${PH}" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:8px"><defs><linearGradient id="spatGreen" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="rgba(42,127,98,0.05)"/><stop offset="1" stop-color="rgba(42,127,98,0.92)"/></linearGradient></defs>${multi}<rect x="${multiW - 26}" y="30" width="10" height="72" rx="2" fill="url(#spatGreen)" stroke="#e3e7ea" stroke-width="0.6"/><text x="${multiW - 30}" y="26" font-size="7.5" fill="#6d7873" text-anchor="end">相对密度</text><text x="${multiW - 30}" y="108" font-size="7.5" fill="#6d7873" text-anchor="end">0→各帧max</text></svg>`;
   // ② 核内占比时程(selectivity 每步实算)
   const sel = d.selectivity || [];
@@ -866,7 +960,8 @@ function _vesselPngPath() {
   if (Math.abs(+$("cp-o2k").value - 0.08) > 1e-9 || Math.abs(+$("cp-fnrthr").value - 0.5) > 1e-9) return null;
   return _VESSEL_PNGS[_vesselWhich + "_" + _vChan] || null;
 }
-const _V_PNG_LIVE = ' · <a href="#" id="vPng">导出当前通道全分辨率 PNG</a>';
+const _V_PNG_LIVE = ' · <a href="#" id="vPng">导出当前通道全分辨率 PNG</a>';       // live 态 = 后端按原始场逐像素重渲,确为全分辨率
+const _V_PNG_CANVAS = ' · <a href="#" id="vPng">导出当前通道画布分辨率 PNG</a>';   // 快照偏离参数态 = 可见画布即时导出(页面显示尺寸),如实标注不冒充全分辨率
 /* 读图锚一句(两通道共用): 底图是实测/预计算场不随参数动,滑块回应只在门与等值线——
  * 「拖了滑块像素不动」的误读根源即此,显式写出。 */
 const _LEGEND_BASE = '<span style="flex-basis:100%">底图为实测 O₂/μ 场，不随参数变化；参数只移动缺氧门（高亮区）与等值线。</span>';
@@ -874,7 +969,7 @@ function _vPngHtml() {
   if (!_snapOn()) return _V_PNG_LIVE;
   const p = _vesselPngPath();   // 默认参数态仍指随站全分辨率静态副本(最高清)
   return p ? ` · <a href="${p}" download>导出当前通道全分辨率 PNG</a>`
-           : _V_PNG_LIVE;      // 参数偏离:画布即时导出(原「仅默认图」死端退役)
+           : _V_PNG_CANVAS;     // 参数偏离:画布即时导出(原「仅默认图」死端退役)
 }
 function _renderVessel() {
   const d = _VESSEL[_vesselWhich]; if (!d) return;
@@ -898,14 +993,16 @@ function _renderVessel() {
       else { const u = (o - 0.5) / 0.5; r = 127 + u * 115; g = 178 + u * 68; b = 212 + u * 34; }
     }
     // FNR 门语言两通道同款(底图为实测/预计算场,不随参数变化,滑块只动门与等值线):
-    // 门开区保持全色(O₂ 通道再叠绿罩,0.42f→0.30+0.22f 加强);门关区统一降饱和+压暗退后,
-    // 滑块一动门界两侧明暗互换——回应集中在界线上,μ 通道不再「像素不动」。
+    // 门开区保持全色(O₂ 通道再叠绿罩,0.42f→0.30+0.22f 加强);门关区统一降饱和+明显压暗退后。
+    // 压暗系数 0.82→0.55:μ 通道门关区恰是低 μ 近白像素,0.82 时门界内外差 <20/通道——
+    // 只拨阈值的滑块改动几乎看不出像素在动;0.55 后门界翻转处两侧差 ≥60/通道,
+    // 阈值/开启度滑块一动,翻转带清晰可见(O₂ 通道门界对比同款加强)。
     if (f > thr) {
       if (_vChan === "o2") { const alpha = 0.30 + 0.22 * f;
         r = r * (1 - alpha) + 34 * alpha; g = g * (1 - alpha) + 139 * alpha; b = b * (1 - alpha) + 87 * alpha; }
     } else {
       const gy = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = (gy + (r - gy) * 0.45) * 0.82; g = (gy + (g - gy) * 0.45) * 0.82; b = (gy + (b - gy) * 0.45) * 0.82;
+      r = (gy + (r - gy) * 0.45) * 0.55; g = (gy + (g - gy) * 0.45) * 0.55; b = (gy + (b - gy) * 0.45) * 0.55;
     }
     // 阈值等值线: 与右/下邻元穿越阈值 → 该元中性深蓝灰(放大后成界线;两通道同款)
     if ((j + 1 < cols && (f - thr) * (_fnrOf(d.o2_field[i][j + 1], o2k) - thr) < 0) ||
@@ -1461,13 +1558,18 @@ async function boot() {
   });
   // 快照态参数滑块即改即算(浏览器内模型;rAF 合帧防拖动期连跑,MC 带单轮 ~0.35 s);
   // live 态保持「点 ▶ 才算」——真求解贵,零变化。
-  let _tmQueued = false, _spQueued = false;
+  let _tmQueued = false, _spQueued = false, _landQueued = false;
   const _tmAuto = () => { if (!_snapOn() || _tmQueued) return; _tmQueued = true;
-    requestAnimationFrame(() => { _tmQueued = false; runTumor();
+    requestAnimationFrame(() => { _tmQueued = false; runTumor(false); }); };
+  // 设计空间扫描只在拖动结束(change)扫一次:热图 676 轨迹一次 ~0.3 s,不进拖动交互帧
+  const _landAuto = () => { if (!_snapOn() || _landQueued) return; _landQueued = true;
+    requestAnimationFrame(() => { _landQueued = false;
       if ($("landWrap").style.display !== "none") runLandscape(); }); };
   const _spAuto = () => { if (!_snapOn() || _spQueued) return; _spQueued = true;
     requestAnimationFrame(() => { _spQueued = false; runSpatial(); }); };
-  ["cp-dose", "cp-kill", "cp-tgrowth", "cp-quorum"].forEach((id) => $(id).addEventListener("input", _tmAuto));
+  ["cp-dose", "cp-kill", "cp-tgrowth", "cp-quorum"].forEach((id) => {
+    $(id).addEventListener("input", _tmAuto);
+    $(id).addEventListener("change", _landAuto); });
   ["cp-chi", "cp-clear"].forEach((id) => $(id).addEventListener("input", _spAuto));
   $("tumorReset").onclick = _tmReset;
   $("spatReset").onclick = _tmReset;
@@ -1490,10 +1592,11 @@ async function boot() {
         ["#simBtn", "#slBtn", "#condBtn", "#esmBtn", "#regBtn", "#salcomBtn",
          ".cp-vesselchip", ".cp-ass1chip"],
         "sal.snapBanner");
-      // 浏览器内模型接管后,这些控件快照态照常可动(ASS1 表型芯片 / shoulder 实血管场);
+      // 浏览器内模型接管后,这些控件快照态照常可动(ASS1 表型芯片 / shoulder 实血管场 /
+      // 表达剖面钮——表达程序芯片不在禁用清单,点击本就直通浏览器内复算);
       // snapshotUI 只按选择器整组禁,这里逐件放行——maze 实血管场无地板,仍保持禁用。
       if (m === "snapshot") {
-        document.querySelectorAll(".cp-ass1chip, .cp-vesselchip[data-v='shoulder']").forEach((n) => {
+        document.querySelectorAll(".cp-ass1chip, .cp-vesselchip[data-v='shoulder'], #salcomBtn").forEach((n) => {
           n.disabled = false; n.removeAttribute("title"); });
       }
       // 快照判决晚于首进 tab(boot 深链 #tumor):落定后补一次自动渲染(dataset 守卫防重)

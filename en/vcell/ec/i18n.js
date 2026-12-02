@@ -62,6 +62,18 @@ window.VC_I18N = {
   "ec.snapBanner":  { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果（点击图上酶名查看）；组合敲除、合成致死、扰动模拟求解、设计与自由问答需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts (click an enzyme name on the map); combined knockouts, synthetic lethality, live perturbation solving, design and free-form queries need the live service." },
   "ec.snapKoMulti": { zh: "静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。", en: "The static snapshot only contains single-gene or single-reaction-step knockouts; combined knockouts need the live service. The map keeps showing wild-type fluxes." },
   "ec.snapUnavail": { zh: "快照未含该条件或敲除的预计算结果——切换上方条件可回到已预计算的状态。", en: "The snapshot does not include this condition or knockout; switch conditions above to return to a precomputed state." },
+  /* ── 快照横幅按模式 tab 分发(与 sal.snap* 同批): lead/details 两载体由 applySnapBanner
+     按当前 tab 改写 data-i18n 并经 t() 直写(zh 默认 applyI18n 零 DOM 改动);
+     map 档复用 ec.snapLead(首句本就是细胞图口径)。未知模式退回 ec.snapLead/snapBanner。 ── */
+  "ec.snapMapBanner": { zh: "细胞图与全部条件为预计算结果，点击图上酶名可查看单步反应敲除；时程、进化、调控、给药等实时求解按钮（灰色虚线）需连接实时服务。", en: "The map and all conditions are precomputed — click an enzyme name to see a single-reaction-step knockout; the live-solving buttons — timeline, evolution, regulation, dosing (dashed grey) — need the live service." },
+  "ec.snapSimLead": { zh: "静态快照模式：敲除模拟与合成致死需实时求解", en: "Static snapshot mode: knockout simulation and synthetic lethality are solved live" },
+  "ec.snapSimBanner": { zh: "扰动模拟与合成致死由实时服务求解（灰色虚线按钮）；单基因敲除的预计算结果已画在细胞图上，点酶名即可查看。", en: "Perturbation simulation and synthetic lethality are solved by the live service (dashed-grey buttons); single-gene knockout results are precomputed on the map — click an enzyme name to see them." },
+  "ec.snapDrugLead": { zh: "静态快照模式：本页全部为预计算结果", en: "Static snapshot mode: everything on this tab is precomputed" },
+  "ec.snapDrugBanner": { zh: "抗菌靶点筛选与准确率验证（对标真实敲除实验）为预计算结果，可直接查看，无需连接实时服务。", en: "Antibiotic target screening and the accuracy check against real knockout experiments are precomputed — browse them directly; no live service needed." },
+  "ec.snapDesignLead": { zh: "静态快照模式：产物设计求解需连接实时服务", en: "Static snapshot mode: product-design solving needs the live service" },
+  "ec.snapDesignBanner": { zh: "产物过量合成设计为实时求解；实验优先级与跨物种迁移分析为预计算结果，可直接查看。", en: "Product overproduction design is solved live; experiment priority and the cross-species transfer analysis are precomputed — browse them directly." },
+  "ec.snapGeneLead": { zh: "静态快照模式：基因档案为预计算子集", en: "Static snapshot mode: gene dossiers cover a precomputed subset" },
+  "ec.snapGeneBanner": { zh: "细胞图上可查的基因与示例基因的档案随快照提供；集外基因的全基因组档案需连接实时服务。", en: "Dossiers for genes reachable on the map and for the example genes ship with the snapshot; whole-genome dossiers beyond that subset need the live service." },
   /* ── S1/WP8 手机 1:1 平移提示(载体 = #cp-mapwrap 前的 .vc-panhint,≤700px 由皮肤显示) ── */
   "ec.panHint":     { zh: "左右滑动查看完整细胞图", en: "Swipe to pan the map" },
   "ec.methods":    { zh: "方法与数据来源", en: "Methods and data sources" },
@@ -89,8 +101,26 @@ window.VC_I18N = {
      S1/D2: 首句(sal.snapLead)+details(summary sal.snapMore);快照芯片退役 ── */
   "sal.snapLead":   { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts" },
   "sal.snapMore":   { zh: "详情", en: "Details" },
-  "sal.snapBanner": { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；敲除模拟、合成致死、逐条件检查、探针查询、调控与表达剖面等运行按钮（灰色虚线）需连接实时服务。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; the run buttons — knockout simulation, synthetic lethality, per-condition checks, probe query, regulation and expression profiles (dashed grey) — need the live service." },
+  "sal.snapBanner": { zh: "静态快照模式：当前展示预计算的条件与单基因/单步反应敲除结果；敲除模拟、合成致死、逐条件检查、探针查询与调控等运行按钮（灰色虚线）需连接实时服务；表达剖面随快照在本页即时计算。", en: "Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts; the run buttons — knockout simulation, synthetic lethality, per-condition checks, probe query and regulation (dashed grey) — need the live service; expression profiles recompute instantly on this page from the snapshot." },
   "sal.snapKoMulti": { zh: "静态快照仅含单基因/单步反应敲除结果——多基因组合敲除需连接实时服务，当前图仍显示野生型通量。", en: "The static snapshot only contains single-gene or single-reaction-step knockouts; combined knockouts need the live service. The map keeps showing wild-type fluxes." },
+  /* ── 快照横幅按模式/视图分发: lead/details 两载体由 applySnapBanner 按 mode(肿瘤/计算面板)
+     与 view(ic=代谢总览 / spi·vec·flag=解剖视图)改写 data-i18n 并经 t() 直写(zh 默认 applyI18n
+     零 DOM 改动)。map(ic) 档 lead 复用 sal.snapLead;panels 档 details 复用 sal.snapBanner
+     (其完整句本就是面板口径)。未知模式退回 sal.snapLead/sal.snapBanner。 ── */
+  "sal.snapMapBanner": { zh: "细胞图按预计算的条件与单步反应敲除结果绘制，点酶名即可查看；多基因组合敲除与逐基因档案需连接实时服务。", en: "The map is drawn from precomputed conditions and single-reaction-step knockouts — click an enzyme name to see them; multi-gene combinations and per-gene dossiers need the live service." },
+  "sal.snapStaticLead": { zh: "静态快照模式：当前为结构解剖视图——装置组成与机制注记随图提供", en: "Static snapshot mode: this is an anatomy view — its structure and mechanism annotations ship with the page" },
+  "sal.snapStaticBanner": { zh: "解剖视图展示装置组成与机制注记，不需要实时求解；逐基因探针与基因档案未随快照提供——需连接实时服务。", en: "Anatomy views show structure and mechanism annotations and need no live solving; per-gene probes and gene dossiers are not part of the snapshot — they need the live service." },
+  "sal.snapTumorLead": { zh: "静态快照模式：肿瘤互作各图由浏览器内模型即时计算", en: "Static snapshot mode: the tumor-interaction figures are computed instantly by the in-browser model" },
+  "sal.snapTumorBanner": { zh: "共培养时程、设计空间热图与空间定植随滑块在浏览器内即时复算（标定数据随快照提供）；真实血管场仅含 shoulder 数据集——maze 场需连接实时服务。", en: "Co-culture timelines, the design-space heatmap and spatial colonization recompute instantly in the browser as the sliders move (calibration data ships with the snapshot); the real vessel field includes only the shoulder dataset — the maze field needs the live service." },
+  "sal.snapPanelsLead": { zh: "静态快照模式：必需性验证、药靶、实验优先级与 traDIS 互验为预计算结果", en: "Static snapshot mode: essentiality validation, drug targets, experiment priority and traDIS cross-checks are precomputed" },
+  /* ── SalCom 表达查询 note 文案(值 = salmonella/salcom.py 路由 note 原文,parity 门与
+     测试常量逐字钉死,漂移即红;{key}/{cond} = salcom_model.js 的模板占位符,勿改写)。
+     载体 = sal 壳 ⑦ 节 hidden span;JS 经 t() 组装进 S 后渲染,zh 默认零生效。 ── */
+  "sal.salcom.geneNote": { zh: "TPM=SalCom v2 (SL1344 4/74) 实测,按 LT2 基因名联join;百分位=同条件全基因组排名", en: "TPM measured by SalCom v2 (SL1344 4/74), joined to LT2 gene names; percentile = rank across all genes in the same condition" },
+  "sal.salcom.notFoundNote": { zh: "SalCom(SL1344) 无同名同源蛋白 — 该基因在两株间分歧/未注释,不出列(诚实缺口)", en: "No identically named ortholog in SalCom (SL1344) — this gene diverged between the two strains or is unannotated and is not listed (honest gap)" },
+  "sal.salcom.unknownProgram": { zh: "未知程序 {key}", en: "Unknown program {key}" },
+  "sal.salcom.programNote": { zh: "基因盒中位数", en: "Median TPM across the program's gene set" },
+  "sal.salcom.programNoteSig": { zh: "基因盒中位数(对数读感);签名条件={cond}", en: "Median TPM across the gene set; signature condition = {cond}" },
   /* ── S1/WP3 读图指南折叠摘要 + 方法与数据来源小节(SAL 页脚 essay 首词条) ── */
   "sal.guide":      { zh: "读图指南", en: "How to read this map" },
   "sal.methods":    { zh: "方法与数据来源", en: "Methods and data sources" },
