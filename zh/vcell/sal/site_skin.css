@@ -296,6 +296,18 @@ header.vc-appbar .spacer { flex: 1; }
 }
 .mode-tabs .vc-tabs-right .vc-metaline { white-space: normal; }
 
+/* Map-loading hint (fetchMapGenes): one SVG <text class="cp-loadhint"> drawn
+ * top-most inside #cp-cellmap while the first flux payload is in flight, in
+ * both data modes (snapshot floor read / live LP solve). The shells' core JS
+ * positions and sizes it (css-px font size divided back into viewBox units);
+ * this file only owns the colors - the white halo keeps it legible over dark
+ * edges and gene labels. Failure turns the fill to the error color. */
+.cp-loadhint {
+  fill: var(--vc-muted); font-weight: 500;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 8px; stroke-linejoin: round;
+}
+.cp-loadhint.is-fail { fill: var(--error); }
+
 /* ------------------------------------------------------------------ */
 /* 5. Snapshot banner + evidence chips                                  */
 /* ------------------------------------------------------------------ */
@@ -645,23 +657,38 @@ footer.vc-essay a { color: var(--ui-accent); }
   /* --- single scrollable lanes: tabs, view chips, condition pills --- */
   .mode-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .mode-tabs .tabs-hint { white-space: nowrap; }
-  /* Species pill + language pill ride the lane's right edge as a sticky
-   * end cap: they stay reachable while the tabs scroll underneath them.
-   * The cap is inset right:-16px so its opaque backdrop (padding-right:
-   * 16px) covers the lane's right padding gutter too - scrolled-under
-   * tabs never peek out beside the pinned pills (sticky pins the border
-   * box, so a negative margin alone cannot reach the gutter). The
-   * salmonella model meta line is desktop chrome and leaves the lane
-   * here: at 390px it alone measures ~900px, wider than the scrollport,
-   * so as part of the pinned cap it would push the pills off-screen; the
+  /* Species pill + language pill used to ride the lane's right edge as a
+   * sticky end cap - which is exactly what hid the tabs on a phone: the
+   * pinned, opaque cap sat ON TOP of the scrollport and covered every tab
+   * scrolled beneath it (on EC the whole 药物靶点/扰动模拟/产物设计/档案 run,
+   * on SAL the active tumor tab at boot). The cap is back in flow at the
+   * lane's end: nothing overlaps the tabs, all tabs are reachable, and the
+   * pills are reached by the same scroll (edge fade below is the cue). The
+   * salmonella model meta line is desktop chrome and leaves the lane here:
+   * at 390px it alone measures ~900px, wider than the scrollport; the
    * identity line stays in the tabs row at >=861px (and on the landing
-   * cards). */
+   * cards). The shells' core JS additionally scrolls the active tab into
+   * view on switch / deep-link restore (sal_core/compute _tabIntoView). */
   .mode-tabs .vc-tabs-right {
-    position: sticky; right: -16px; flex-wrap: nowrap; flex: 0 0 auto;
+    position: static; flex-wrap: nowrap; flex: 0 0 auto;
     padding-left: 10px; padding-right: 16px;
-    background: var(--vc-bg-soft);
   }
   .mode-tabs .vc-tabs-right .vc-metaline { display: none; }
+  /* Edge fade = "this lane scrolls" cue. The classes are set from measured
+   * overflow state by the shells' core JS (_watchTabsLane): a fully-scrolled-
+   * into-view side never fades, so reachable content is never dimmed. */
+  .mode-tabs.vc-lane-l {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24px);
+  }
+  .mode-tabs.vc-lane-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent 100%);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent 100%);
+  }
+  .mode-tabs.vc-lane-l.vc-lane-r {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  }
   .cp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .cp-chips .cp-chip { flex: 0 0 auto; white-space: nowrap; }
   .cp-condrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }

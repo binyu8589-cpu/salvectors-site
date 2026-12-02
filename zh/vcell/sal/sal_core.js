@@ -240,6 +240,20 @@
   // 深链回写：mode+视图/培养基/O₂/EA/已敲反应 → location.hash（replaceState,不污染历史栈）。
   // 挂点 = setview/setCond/reset/medium change/toggleIC/两页 switchMode。
   // mode 取当前高亮 mode-tab（DOM 为真值,核心不反向依赖页面脚本）;仅细胞图模式携带 query。
+  // 尾部顺手把活动签滚进可视区：≤860px 标签行是横向 scrollport(端帽已摘,皮肤侧),switchMode
+  // 与 boot 深链恢复都汇经这里——活动签停在视口外(如 #tumor 直进)时自动滚到位;桌面上
+  // 行无溢出,scrollIntoView nearest 即空操作。block/inline 都取 nearest:绝不牵动页面纵向滚动。
+  function _tabIntoView() {
+    const tab = document.querySelector(".mode-tab.on");
+    if (!tab || !tab.scrollIntoView) return;
+    try {
+      const lane = tab.parentElement;
+      if (lane && lane.scrollWidth > lane.clientWidth + 1) {
+        const rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        tab.scrollIntoView({ block: "nearest", inline: "nearest", behavior: rm ? "auto" : "smooth" });
+      }
+    } catch (_e) {}
+  }
   function syncHash(modeOverride) {
     const tab = document.querySelector(".mode-tab.on");
     const mode = modeOverride || (tab ? (tab.dataset.mode || tab.dataset.m || null) : null);
@@ -260,6 +274,7 @@
     }
     const h = hashEncode(st);
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
+    _tabIntoView();
   }
   // boot 恢复（批5c）：switchMode(mode) 之后按 view→medium→COND→KO 顺序回放 URL 状态。
   // lab.html 在 switchMode 前置位 SCPX._bootPending（initMap 的 setview("ic") 见位即让位——
@@ -372,6 +387,58 @@
     }
   }
 
+  // ---- 图面加载提示（取数 choke point：ic 首包落地前画布没有通量）----
+  // 快照态首帧空窗还要叠加探测判决等待（漏斗挂起等判决,可达数秒）——渲染后取数前在
+  // #cp-cellmap 顶层放一行提示,WT 基线回包(紧接着的通量上色即首绘)即摘;失败换诚实句,
+  // 由 loadCircuit 的 5 秒自动重试循环接管(重试重发取数,提示随新回合回到载入文案)。
+  // 措辞随快照判决:snapshot=预计算、live=求解;判决在途(pending)用中性句,两种模式都诚实。
+  let _hintView = null;   // 已完成 WT 首绘的视图——换视图再给一次首绘提示
+  function _mapHintText() {
+    const st = (window.CMCORE && CMCORE.snapState) ? CMCORE.snapState() : "live";
+    return st === "snapshot" ? "载入预计算结果…"
+         : st === "live" ? "正在求解代谢通量…"
+         : "载入通量数据…";   // pending/未知:判决未定,中性措辞
+  }
+  function _mapHintShow() {
+    const svg = el("cp-cellmap");
+    if (!svg) return;
+    let n = svg.querySelector("#cp-loadhint");
+    if (!n) {
+      n = svgEl("text", { id: "cp-loadhint", class: "cp-loadhint", "text-anchor": "middle" });
+      svg.appendChild(n);   // 最后入树 = 顶层（SVG 按文档序压盖）
+    }
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = (vb && vb.width) || 1040, h = (vb && vb.height) || 1660;
+    // 锚点 = 视口可见窗的画布坐标中心：≤860px 画布按 1:1 平移(min-width 1040),画布几何
+    // 中心在滚动视口之外——提示要落在读者眼前,不是画布中点。窗算不出(面板隐藏/无 wrap)
+    // 时退回画布中心。字号按 css-px 定标(16px ÷ 缩放反算回单位;隐藏时按 0.75 缩放兜底)。
+    const sr = svg.getBoundingClientRect();
+    const wrap = svg.closest("#cp-mapwrap");
+    const wr = wrap ? wrap.getBoundingClientRect() : sr;
+    const sc = sr.width ? sr.width / w : 0.75;
+    const x0 = Math.max(0, (wr.left - sr.left) / sc), x1 = Math.min(w, Math.max(0, (wr.right - sr.left) / sc));
+    const y0 = Math.max(0, (wr.top - sr.top) / sc), y1 = Math.min(h, Math.max(0, (wr.bottom - sr.top) / sc));
+    n.setAttribute("x", ((x0 + x1) / 2 || w / 2).toFixed(0));
+    n.setAttribute("y", (y1 > y0 ? y0 + (y1 - y0) * 0.35 : h * 0.3).toFixed(0));   // 上三分带:手机上画布在首屏折叠线下,滚到画布即见
+    const cw = sr.width || Math.round(w * 0.75);
+    n.setAttribute("font-size", (16 * w / Math.max(1, cw)).toFixed(1));
+    n.textContent = _mapHintText();
+    n.classList.remove("is-fail");
+  }
+  function _mapHintDone() {
+    const svg = el("cp-cellmap");
+    const n = svg && svg.querySelector("#cp-loadhint");
+    if (n) n.remove();
+    _hintView = curView;   // 本视图 WT 已首绘——后续取数回合(切条件/KO)不再打扰
+  }
+  function _mapHintFail() {
+    const svg = el("cp-cellmap");
+    const n = svg && svg.querySelector("#cp-loadhint");
+    if (!n) return;
+    n.textContent = "通量数据载入失败——稍后自动重试。";
+    n.classList.add("is-fail");
+  }
+
   async function fetchMapGenes(ko, genes, medium, o2, ea) {
     // P4a 快照通道: 配置了 VC_SNAPSHOT_ROOT 时给漏斗带快照描述符(live 态漏斗整体忽略)——
     // cond 键与 _condKey 同款(medium|o2|ea,'|' 于文件名规则转 '_'),sal 视图=ic(bundle 按
@@ -382,7 +449,16 @@
       const mi = el("cp-minfo");
       if (mi && !mi.dataset.busyNote) mi.innerHTML = '<span class="cp-spin">读取预计算敲除结果…</span>';
     }
-    return (await api("/sal/api/map?ko=" + encodeURIComponent(ko) + "&genes=" + encodeURIComponent(genes.join(",")) + "&medium=" + medium + (o2 != null ? "&o2=" + o2 : "") + (ea ? "&ea=" + ea : ""), snap ? { snapshot: snap } : undefined)).data;
+    const _hint = !ko && _hintView !== curView;   // 只挂 WT 首绘回合（KO 回合有既有 busy 注记）
+    if (_hint) _mapHintShow();
+    try {
+      const r = await api("/sal/api/map?ko=" + encodeURIComponent(ko) + "&genes=" + encodeURIComponent(genes.join(",")) + "&medium=" + medium + (o2 != null ? "&o2=" + o2 : "") + (ea ? "&ea=" + ea : ""), snap ? { snapshot: snap } : undefined);
+      if (_hint) _mapHintDone();
+      return r.data;
+    } catch (e) {
+      if (_hint) _mapHintFail();
+      throw e;
+    }
   }
 
   function updateGrowth(d, base) {
@@ -569,10 +645,24 @@
     const k = _HINT_VIEW[v] || "ic";
     // 快照态给诚实引导(基因档案/ESM 卡是实时端点,快照刻意不含逐基因查询):lead 换 snapLead 变体(body 两态同文)
     const snap = !!(k === "flag" && window.CMCORE && CMCORE.snapState && CMCORE.snapState() === "snapshot");
-    const lead = document.querySelector(".cp-hint .cp-hint-lead"), body = document.querySelector(".cp-hint .cp-hint-body");
-    const L = window.CMCORE && CMCORE.t("sal.hint." + k + (snap ? ".snapLead" : ".lead")), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
-    if (lead && L && L.indexOf("sal.hint.") !== 0) lead.textContent = L;
-    if (body && Bd && Bd.indexOf("sal.hint.") !== 0) body.textContent = Bd;
+    const box = document.querySelector(".cp-hint");
+    const lead = box && box.querySelector(".cp-hint-lead"), body = box && box.querySelector(".cp-hint-body");
+    let L = window.CMCORE && CMCORE.t("sal.hint." + k + (snap ? ".snapLead" : ".lead")), Bd = window.CMCORE && CMCORE.t("sal.hint." + k + ".body");
+    // 键缺失时 t() 原样返回键名——旧写法在此静默保留上一视图的文案(串台指南,用户实测踩到)。
+    // 现改为退回 ic 文案(ic 键与页面 data-i18n 载体有对账门,恒在);连 ic 都缺才整块隐藏。
+    if (!L || L.indexOf("sal.hint.") === 0 || !Bd || Bd.indexOf("sal.hint.") === 0) {
+      console.warn("[读图指南] i18n 缺键（退回 ic 文案）: " + "sal.hint." + k);
+      L = window.CMCORE && CMCORE.t("sal.hint.ic.lead");
+      Bd = window.CMCORE && CMCORE.t("sal.hint.ic.body");
+      if (!L || L.indexOf("sal.hint.") === 0 || !Bd || Bd.indexOf("sal.hint.") === 0) {
+        if (box) box.hidden = true;   // 全缺:宁可没有指南,不给错误指南
+        applyFooterScope();
+        return;
+      }
+    }
+    if (box) box.hidden = false;
+    if (lead) lead.textContent = L;
+    if (body) body.textContent = Bd;
     applyFooterScope();
   }
   // 页脚「方法与数据来源」按作用域显隐:肿瘤模式 → tumor 段;细胞图 spi 视图 → 注射装置段;vec 视图 → 治疗载体段;其余 → ic 段。
@@ -654,6 +744,24 @@
     });
   }
 
+  // ---- 标签行滚动渐隐（≤860px 皮肤把 .mode-tabs 变成横向 scrollport）----
+  // 皮肤侧的渐隐类按实测溢出态挂/摘：滚到底的那侧不渐隐(可达内容永不虚化),无溢出
+  // (桌面/宽平板)两类全摘零样式。scroll 用 passive 监听;宽度变化(转屏/i18n 文案互换)
+  // 由 resize + ResizeObserver 兜底重测。
+  function _watchTabsLane() {
+    const lane = document.querySelector(".mode-tabs");
+    if (!lane) return;
+    const upd = () => {
+      const over = lane.scrollWidth > lane.clientWidth + 1;
+      lane.classList.toggle("vc-lane-l", over && lane.scrollLeft > 1);
+      lane.classList.toggle("vc-lane-r", over && lane.scrollLeft < lane.scrollWidth - lane.clientWidth - 1);
+    };
+    lane.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    if (window.ResizeObserver) new ResizeObserver(upd).observe(lane);
+    upd();
+  }
+
   // ---- 视图注册表 + 共享导出面 ----
   window.SCPVIEWS = {};
   window.SCPX = {
@@ -670,4 +778,5 @@
     hashEncode, hashParse, syncHash, applyHashState
   };
   window.SCP = { setview, reset, toggleO2, toggleEA, initMap, animStop, animResume, koList: () => [...KO].map(t => _RID2G[t] || t) };
+  _watchTabsLane();   // 本脚在 body 尾加载,标签行已在 DOM——直接实测挂渐隐类
 })();

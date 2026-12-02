@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-01T12:39:49+00:00",
-  "git_rev": "12956ff8960cda40486637ec36d650bce3aae2a8",
+  "generated_at": "2026-12-02T05:16:20+00:00",
+  "git_rev": "8027911b27436941b23634db4b562abf274ba04f",
   "dest": "prod",
   "flavor": "prod",
   "langs": [
@@ -9,14 +9,14 @@
   ],
   "snapshot": "build/public_snapshot",
   "snapshot_manifest": {
-    "generated_at": "2026-12-01T12:39:37+00:00",
-    "git_rev": "12956ff8960cda40486637ec36d650bce3aae2a8",
-    "files": 351
+    "generated_at": "2026-12-02T05:16:12+00:00",
+    "git_rev": "8027911b27436941b23634db4b562abf274ba04f",
+    "files": 355
   },
   "gates": {
     "freshness": {
       "ok": true,
-      "detail": "manifest generated_at=2026-12-01T12:39:37+00:00 git_rev=12956ff8"
+      "detail": "manifest generated_at=2026-12-02T05:16:12+00:00 git_rev=8027911b"
     },
     "dumps_en": {
       "ok": true,
@@ -73,20 +73,20 @@
   },
   "ok": true,
   "totals": {
-    "files": 443,
-    "bytes": 39495026,
-    "gzip_bytes": 7390524
+    "files": 451,
+    "bytes": 39811038,
+    "gzip_bytes": 7449200
   },
   "dirs": {
     "zh": {
-      "files": 33,
-      "bytes": 2674673,
-      "gzip_bytes": 1843024
+      "files": 34,
+      "bytes": 2722086,
+      "gzip_bytes": 1860842
     },
     "en": {
-      "files": 33,
-      "bytes": 2723292,
-      "gzip_bytes": 1858346
+      "files": 34,
+      "bytes": 2770803,
+      "gzip_bytes": 1876408
     },
     "(root)": {
       "files": 2,
@@ -94,19 +94,15 @@
       "gzip_bytes": 1300
     },
     "snap": {
-      "files": 366,
-      "bytes": 32759285,
-      "gzip_bytes": 2375452
+      "files": 372,
+      "bytes": 32980373,
+      "gzip_bytes": 2398248
     },
     "assets": {
       "files": 9,
       "bytes": 1333426,
       "gzip_bytes": 1312402
     }
-  },
-  "previews": {
-    "ec": true,
-    "sal": true
   },
   "dumps_en": {
     "rendered": {
@@ -124,6 +120,8 @@
         "regulator_tfs",
         "salcom",
         "spatial",
+        "spatial_src_maze",
+        "spatial_src_shoulder",
         "tnseq",
         "tumor",
         "tumor_landscape"
@@ -146,6 +144,8 @@
       "snap/sal/api/regulator_tfs_en.json",
       "snap/sal/api/salcom_en.json",
       "snap/sal/api/spatial_en.json",
+      "snap/sal/api/spatial_src_maze_en.json",
+      "snap/sal/api/spatial_src_shoulder_en.json",
       "snap/sal/api/tnseq_en.json",
       "snap/sal/api/tumor_en.json",
       "snap/sal/api/tumor_landscape_en.json"
@@ -248,6 +248,20 @@
         "translated_occurrences": 2,
         "residual_occurrences": 0,
         "residual_values": []
+      },
+      "snap/sal/api/spatial_src_shoulder_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/spatial_src_maze_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
       }
     }
   },
@@ -268,5 +282,5 @@
       "vesselimg_mu.png"
     ]
   },
-  "cache_bust": "c3496daf"
+  "cache_bust": "87126b3c"
 }

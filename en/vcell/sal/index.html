@@ -272,7 +272,7 @@
 </style>
 <!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
      必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
-<link rel="stylesheet" href="site_skin.css?v=c3496daf">
+<link rel="stylesheet" href="site_skin.css?v=87126b3c">
 </head>
 <body>
 <div id="vcSiteHeader">
@@ -478,6 +478,7 @@
             <input type="range" id="cp-o2k" min="0.02" max="0.50" step="0.01" value="0.08" style="vertical-align:middle"></label>
           <label style="font-size:.76rem;color:var(--text-2)">Activation threshold <b id="cp-fnrthr-v">0.50</b>
             <input type="range" id="cp-fnrthr" min="0.30" max="0.80" step="0.05" value="0.50" style="vertical-align:middle"></label>
+          <span class="note">FNR on <b id="cp-fnr-on">—</b></span>
         </div>
         <div id="vesselOut" class="note">Deep blue = hypoxic low O₂ → pale = well perfused (bacteria cleared by immunity); green overlay = FNR/T3SS on (selective bacterial colonization). Hover for local values. The measured O₂ field here is also the gradient calibration source of the ③ spatial model.</div>
       </div>
@@ -492,6 +493,7 @@
           <label style="font-size:.76rem;color:var(--text-2)">calibration source
             <select id="spatSrc" style="font-size:.78rem;padding:2px 6px"><option value="shoulder">shoulder field</option><option value="maze">maze field</option></select></label>
           <button id="spatBtn">Spatial colonization ▶</button>
+          <button id="spatReset" class="cp-btn ghost">Reset to defaults</button>
         </div>
         <div id="spatAnim"></div>
         <div id="spatOut" class="note" style="margin-top:8px">Bacteria are injected into a vessel → passively retained where blood flow stagnates (universal, not tumor-specific) → the hypoxic core switches FNR/T3SS on (selective) → colonization of the tumor core. The results compare the passive vs gated mechanisms.</div>
@@ -510,6 +512,7 @@
             <input type="range" id="cp-quorum" min="0.10" max="0.60" step="0.05" value="0.20" style="vertical-align:middle"></label>
           <button id="tumorBtn">Run co-culture ▶</button>
           <button id="landBtn" class="cp-btn ghost">Therapeutic-window heatmap</button>
+          <button id="tumorReset" class="cp-btn ghost">Reset to defaults</button>
         </div>
         <details style="margin-top:6px">
           <summary>Secondary dimension — tumor arginine phenotype ASS1⁻/ASS1⁺ (a nutrient-killing layer beyond the oxygen-dependence storyline · expand to switch)</summary>
@@ -537,7 +540,7 @@
 
   <!-- ============ 🧪 计算面板（W0–W2 五面板原样）============ -->
   <section id="panelsPanel" style="display:none">
-    <div class="strip" id="growthStrip"><span class="chip">Loading medium growth profiles…</span></div>
+    <div class="strip" id="growthStrip" aria-busy="true"><span class="cp-spin">Loading…</span></div>
 
     <div class="grid">
       <!-- ① 扰动模拟 -->
@@ -588,7 +591,7 @@
       <!-- ⑤ 蛋白必需性 · ESM-2 (W2) -->
       <section class="panel" style="grid-column: 1 / -1;">
         <h2>⑤ Protein essentiality · ESM-2 <span class="hint">Sequence probe — covers 4,439/4,554 LT2 proteins, ≈97% of genes outside the model (virulence genes included) · consensus ground truth of 5 experimental screens</span></h2>
-        <div class="statcards" id="esmStats"><span class="note">Loading the statistics card…</span></div>
+        <div class="statcards" id="esmStats" aria-busy="true"><span class="cp-spin">Loading…</span></div>
         <div class="row">
           <input id="esmGene" class="gene" list="geneList" placeholder="Gene (dnaK / yidC / STM4534, not limited to metabolism)">
           <button id="esmBtn">Probe query</button>
@@ -601,7 +604,7 @@
       <section class="panel" style="grid-column: 1 / -1;">
         <h2>⑥ Regulation cascade <span class="hint">TF KO → regulon expression shift → E-Flux (STM_v1_0) · 18 literature-curated regulons + SalCom inferred candidate targets + local TRN</span></h2>
         <div class="row">
-          <select id="regTf" style="min-width:210px"></select>
+          <select id="regTf" style="min-width:210px" aria-busy="true"><option value="">Loading…</option></select>
           <select id="regMedium"></select>
           <button id="regBtn">Regulation ▶</button>
           <span id="regStatus" class="note"></span>
@@ -612,7 +615,7 @@
       <!-- ⑦ 胞内生存 · SalCom (W4) -->
       <section class="panel" style="grid-column: 1 / -1;">
         <h2>⑦ Intracellular survival · infection expression <span class="hint">SalCom v2 genome-wide TPM · 17 infection-related conditions (measured in SL1344 · mapped to LT2 gene names)</span></h2>
-        <div class="cp-chips" id="salcomChips"></div>
+        <div class="cp-chips" id="salcomChips" aria-busy="true"><span class="cp-spin">Loading…</span></div>
         <div id="salcomProg" style="margin-top:10px"></div>
         <div class="row" style="margin-top:12px">
           <input id="salcomGene" class="gene" list="geneList" placeholder="Gene (ssrB / pduC / iroB / narG …)">
@@ -646,7 +649,7 @@
       </section>
     </div>
 
-    <datalist id="geneList"></datalist>
+    <datalist id="geneList" aria-busy="true"></datalist>
   </section>
 </main>
 
@@ -684,22 +687,24 @@
 
 
 <!-- builder 直写的静态数据(window.SAL_GEN),必须先于 sal_core.js / sal_map.js 求值 -->
-<script src="sal_gen_lethal.js?v=c3496daf"></script>
-<script src="sal_gen_tracks.js?v=c3496daf"></script>
-<script src="sal_gen_expr.js?v=c3496daf"></script>
-<script src="sal_gen_cpexpr.js?v=c3496daf"></script>
+<script src="sal_gen_lethal.js?v=87126b3c"></script>
+<script src="sal_gen_tracks.js?v=87126b3c"></script>
+<script src="sal_gen_expr.js?v=87126b3c"></script>
+<script src="sal_gen_cpexpr.js?v=87126b3c"></script>
 <!-- 页面配置单点(基址/语言)与字符串表,必须最先加载;两树同文 —— tests/test_api_funnel.py 锁序 -->
-<script src="vcell_config.js?v=c3496daf"></script>
-<script src="i18n.js?v=c3496daf"></script>
+<script src="vcell_config.js?v=87126b3c"></script>
+<script src="i18n.js?v=87126b3c"></script>
 <!-- 公共工具单源(本树副本),必须先于 sal_lab.js/sal_core.js 求值——
      sal_lab.js 的 boot() 在 parse 期就发首批请求(基址漏斗在 cellmap_core.js 里) -->
-<script src="cellmap_core.js?v=c3496daf"></script>
-<script src="sal_lab.js?v=c3496daf"></script>
-<script src="sal_core.js?v=c3496daf"></script>
-<script src="sal_map.js?v=c3496daf"></script>
-<script src="sal_spi.js?v=c3496daf"></script>
-<script src="sal_vec.js?v=c3496daf"></script>
-<script src="sal_flag.js?v=c3496daf"></script>
+<script src="cellmap_core.js?v=87126b3c"></script>
+<!-- 浏览器内肿瘤互作模型(纯函数零请求;快照态滑块任意参数由此复算)——先于 sal_lab.js -->
+<script src="tumor_model.js?v=87126b3c"></script>
+<script src="sal_lab.js?v=87126b3c"></script>
+<script src="sal_core.js?v=87126b3c"></script>
+<script src="sal_map.js?v=87126b3c"></script>
+<script src="sal_spi.js?v=87126b3c"></script>
+<script src="sal_vec.js?v=87126b3c"></script>
+<script src="sal_flag.js?v=87126b3c"></script>
 <script>
   // ---- mode-tabs + 深链（sal_core 的 jumpEsm 经 window.SALPANEL 回到面板 tab）----
   // merge 而非覆盖：sal_lab.js 已往 SALPANEL 挂了 W4 芯片回调(salcomProg/abx/ensureTumor)

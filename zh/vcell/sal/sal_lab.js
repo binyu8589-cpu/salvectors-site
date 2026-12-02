@@ -50,9 +50,57 @@ function _snapOn() {
  * 是 ASCII "|")——token 是机器口径,不进 UI:所有写 DOM 的 catch 统一经 _errMsg 剥前缀
  * ("Error: " 前缀来自 String(err),同批吞掉)。 */
 function _errMsg(e) { return String(e).replace(/^(?:Error:\s*)?snapshot_(mode|unavailable)[｜|]/, ""); }
-/* 治疗载体读端点的快照降级注记(共享一句):dump 只预计算了页面默认参数态(与滑块初值
- * 同款),参数偏离时不冒充默认数据——给诚实句,不合成带 token 的红错。 */
-const _SNAP_DEFAULT_ONLY = "静态快照仅含默认参数的预计算结果——改动参数后需实时服务求解。";
+/* ── 快照态浏览器内肿瘤模型(tumor_model.js,parity 门对账 Python 源模块)────────
+ * 地板 dump 只落默认参数态;模型移植后任意滑块参数由前端逐位复算,「动滑块=快照缺」
+ * 的死端退役。dump 取一次模块级缓存;数据缺席 = 模型 throw → runner 保旧图 + 状态行。 */
+const TM_ENGINE_NOTE = '<div class="note" style="margin-top:4px">结果由浏览器内的同一响应面模型即时计算。</div>';
+const TM_LOAD_FAIL = "静态快照缺少肿瘤模型数据文件——未能按当前参数重算。";
+const TM_MODEL_MISS = "浏览器内模型未加载——结果未能重算。";
+const TM_ASS1_PROF = "PROFICIENT(不依赖)";   // tumor_interaction.py argdep<0.9 表型标签(dump 只落 ≥0.9 档,这句前端自备)
+let _TM = null, _TM_P = null;
+async function _snapData(dump) {
+  const r = await window.CMCORE.apiFetch("/sal/api/" + dump, { snapshot: { species: "sal", dump } });
+  return r.ok ? (await r.json()).data : null;
+}
+async function _tmLoad() {
+  if (!window.TUMOR_MODEL) throw new Error(TM_MODEL_MISS);
+  if (_TM) return _TM;
+  if (!_TM_P) _TM_P = (async () => {
+    const [surf, draws, sh, mz, td, ld] = await Promise.all([
+      _snapData("tumor_surface"), _snapData("mc_draws"),
+      _snapData("spatial_src_shoulder"), _snapData("spatial_src_maze"),
+      _snapData("tumor"), _snapData("tumor_landscape"),               // 后两个只取 prose 字段(引擎/依据/表型档)
+    ]);
+    if (!td || !td.note || !td.refs || !td.ass1 || !td.engine || !ld || !ld.note)
+      throw new Error(TM_LOAD_FAIL);
+    _TM = { surf, draws, spatial: { shoulder: sh, maze: mz },
+            prose: { note: td.note, refs: td.refs, engine: td.engine, ass1_aux: td.ass1,
+                     ass1_prof: TM_ASS1_PROF, note_landscape: ld.note } };
+    return _TM;
+  })();
+  return _TM_P.catch((e) => { _TM_P = null; throw e; });              // 失败不缓存:下次进入重试(地板可后补)
+}
+/* 快照判决落定等待:pending 态 _snapOn() 为 false,分支会误走 live 路径把默认 dump 当
+ * 用户参数渲染(或 maze 拿到 shoulder 地板)——探测走单一探测(并发去重),零额外请求。 */
+async function _verdict() {
+  try { await window.CMCORE.probeBackend("/sal/api/health"); } catch (e) { /* 判决失败照旧走 live 路径 */ }
+}
+/* 滑块 → 路由参数(路由 gfloat 同款兜底:NaN 回默认、越界夹紧;range 输入恒合法,此为防御)。 */
+function _gfl(id, def, lo, hi) {
+  const v = Number($(id).value);
+  return v !== v ? def : Math.min(hi, Math.max(lo, v));
+}
+/* 结果区状态行: 在途/失败不空白已有图(svg 在 = 已有结果,只追加一行诚实注记),无图才整框替换。 */
+function _outNote(out, msg, bad) {
+  const cls = bad ? "err" : "note", tag = bad ? "div" : "span";
+  const s = out.querySelector(".tm-status");
+  if (!out.querySelector("svg") && !s) { out.innerHTML = `<${tag} class="${cls}">${esc(msg)}</${tag}>`; return; }
+  if (s) { s.textContent = msg; return; }
+  out.insertAdjacentHTML("beforeend", `<div class="${cls} tm-status" style="margin-top:6px"></div>`);
+  out.querySelector(".tm-status").textContent = msg;
+}
+function _outBusy(out, msg) { out.setAttribute("aria-busy", "true"); _outNote(out, msg, false); }
+function _outDone(out) { out.removeAttribute("aria-busy"); const s = out.querySelector(".tm-status"); if (s) s.remove(); }
 
 /* ── honesty 契约块渲染(W15-A): 预测类端点响应自带来源档标注 ─────────
  * tier 五档 = /docs 文档站同一体系(文献/数据库/计算/查表/假设),颜色区分;
@@ -82,8 +130,10 @@ async function loadGrowthStrip() {
     const strip = MEDIA.map(([k, zh]) => chip(k, zh)).join("")
       + chip("M9_lactose", "乳糖 M9", 'title="LT2 基因组无 lac 操纵子(经典乳糖不发酵表型)——GEM 无对应反应，通量为 0 属真实缺失"');   // 注释级证据(LT2 GFF 无任何 lac 基因)足以把「模型盲区」升为「真缺」
     $("growthStrip").innerHTML = strip;
+    _busyOff("growthStrip");
   } catch (e) {
     $("growthStrip").innerHTML = `<span class="chip">生长谱加载失败: ${esc(_errMsg(e))}</span>`;
+    _busyOff("growthStrip");
   }
 }
 
@@ -262,8 +312,10 @@ async function loadEsmStats() {
     let foot = $("esmFoot");                                    // 稳定节点:重复加载不重复插入
     if (!foot) { box.insertAdjacentHTML("afterend", '<div id="esmFoot"></div>'); foot = $("esmFoot"); }
     foot.innerHTML = evo2Line + salfitLine + baseRows + _honestyBox(d.honesty);
+    _busyOff("esmStats");
   } catch (err) {
     box.innerHTML = `<span class="err">统计卡加载失败: ${esc(_errMsg(err))}</span>`;
+    _busyOff("esmStats");
   }
 }
 
@@ -329,7 +381,8 @@ async function loadRegTfs() {
     const tfs = await api("/sal/api/regulator/tfs");
     $("regTf").innerHTML = tfs.map((t) =>
       `<option value="${esc(t.key)}">${esc(t.key)} · ${esc(t.zh || "TRN regulon " + t.n)}${t.prog_zh ? " · " + esc(t.prog_zh) : ""}</option>`).join("");
-  } catch (e) { $("regTf").innerHTML = `<option value="">调控子加载失败</option>`; }
+    _busyOff("regTf");
+  } catch (e) { $("regTf").innerHTML = `<option value="">调控子加载失败</option>`; _busyOff("regTf"); }
 }
 
 async function runRegulator() {
@@ -414,7 +467,8 @@ async function loadSalcomChips() {
     $("salcomChips").innerHTML = (d.programs || []).map((p, i) =>
       `<button class="cp-chip" data-p="${esc(p.key)}" onclick="SALPANEL.salcomProg('${esc(p.key)}')"${snapOff ? ' disabled title="静态快照不含程序级表达查询——需连接实时服务"' : ""}>${esc(p.zh)} <small style="color:var(--text-2)">${p.joined}/${p.n}</small></button>`).join("");
     SALPANEL.salcomProg("spi1");   // 默认亮一个程序
-  } catch (e) { $("salcomChips").innerHTML = `<span class="err">加载失败: ${esc(_errMsg(e))}</span>`; }
+    _busyOff("salcomChips");
+  } catch (e) { $("salcomChips").innerHTML = `<span class="err">加载失败: ${esc(_errMsg(e))}</span>`; _busyOff("salcomChips"); }
 }
 async function salcomProg(key) {
   $("salcomProg").innerHTML = '<span class="note">计算程序中位…</span>';
@@ -485,21 +539,39 @@ const TCOLOR = { alone: "#aeb9c4", wt: "#c9a028", engineered: "#2a7f62", slc: "#
 const TNAME = { alone: "单独", wt: "+野生型", engineered: "+工程(ADI)", slc: "+SLC(同步裂解)" };
 let _tumorArgdep = 1.0;
 
+let _tumorSeq = 0, _landSeq = 0, _spatSeq = 0;                       // 竞态守卫:只应用最新一轮(旧轮的迟到结果/失败丢弃)
 async function runTumor() {
   $("tumorBtn").disabled = true;
-  $("tumorOut").innerHTML = '<span class="note">共培养模拟中（4 情景 × Monte-Carlo 不确定性）…</span>';
+  const out = $("tumorOut"), seq = ++_tumorSeq;
+  _outBusy(out, "共培养模拟中（4 情景 × Monte-Carlo 不确定性）…");
   try {
-    // 快照态:漏斗 _SNAP_DUMPS 表键是字面路径,页面调用带滑块 query → 须显式定向 dump
-    // (dump 参数 = 路由默认 = 滑块初值)。描述符按「根已配置」附带:live 态漏斗整体忽略,
-    // pending 态由漏斗挂起等判决后定向。参数被拨过则不冒充默认数据,给诚实句。
+    // live 态:带滑块 query 的真求解,与旧版逐字节一致。快照态:先等判决落定,再由
+    // 浏览器内模型按当前滑块值复算(数据地板取一次;首次进入慢在取 dump,重算 ~0.35 s)。
     const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "tumor" } } : undefined;
-    if (_snapOn() && (_tumorArgdep !== 1 || +$("cp-dose").value !== 0.045 || +$("cp-kill").value !== 0.17
-        || +$("cp-tgrowth").value !== 0.16 || +$("cp-quorum").value !== 0.2)) {
-      $("tumorOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
-      return;
+    if (snap) await _verdict();
+    if (_snapOn()) {
+      const data = await _tmLoad();
+      const d = window.TUMOR_MODEL.interaction(data, {
+        dose: _gfl("cp-dose", 0.045, 0, 1), kill: _gfl("cp-kill", 0.17, 0, 1),
+        tgrowth: _gfl("cp-tgrowth", 0.16, 0, 3), quorum: _gfl("cp-quorum", 0.2, 0, 1),
+        argdep: _tumorArgdep, mc: true });
+      if (seq !== _tumorSeq) return;
+      _renderTumor(out, d);
+      out.insertAdjacentHTML("beforeend", TM_ENGINE_NOTE);
+    } else {
+      const d = await api(`/sal/api/tumor?dose=${$("cp-dose").value}&kill=${$("cp-kill").value}` +
+        `&tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
+      if (seq !== _tumorSeq) return;
+      _renderTumor(out, d);
     }
-    const d = await api(`/sal/api/tumor?dose=${$("cp-dose").value}&kill=${$("cp-kill").value}` +
-      `&tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
+    _outDone(out);
+    if ($("landWrap").style.display !== "none") runLandscape();
+  } catch (e) {
+    if (seq !== _tumorSeq) return;
+    _outDone(out); _outNote(out, _errMsg(e), true);
+  } finally { $("tumorBtn").disabled = false; }
+}
+function _renderTumor(out, d) {
     const S = d.scenarios, U = d.unc;
     const W = 640, H = 300, L = 48, R = 54, T = 18, B = 42;
     const tend = S.alone[S.alone.length - 1].t;
@@ -546,7 +618,7 @@ async function runTumor() {
       `<line x1="${L + 8}" y1="${T + 64}" x2="${L + 26}" y2="${T + 64}" stroke="#3a7ca5" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${L + 31}" y="${T + 67}" fill="#4a5563">工程菌载(右轴)</text>` +
       `<line x1="${L + 8}" y1="${T + 78}" x2="${L + 26}" y2="${T + 78}" stroke="#8e44ad" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${L + 31}" y="${T + 81}" fill="#4a5563">SLC 菌载(右轴)</text></g></svg>`;
     const mb = d.peaks_bact;
-    $("tumorOut").innerHTML = `
+    out.innerHTML = `
       <div style="font-size:.93rem;line-height:1.7"><b>终末肿瘤负荷（相对单独）：</b>
         +野生型 <b style="color:${TCOLOR.wt}">${d.tumor_vs_alone.wt}%</b> ·
         +工程 <b style="color:${TCOLOR.engineered}">${d.tumor_vs_alone.engineered}%</b> ·
@@ -559,9 +631,6 @@ async function runTumor() {
         _miniNutrient(S, k, ["葡萄糖", "精氨酸", "乳酸"][i], W / 3 - 8)).join("")}</div>
       <div class="note">${esc(d.note)}</div>
       <div class="note">依据：${d.refs.map((r) => `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.k)}</a>`).join(" · ")}</div>`;
-    if ($("landWrap").style.display !== "none") runLandscape();
-  } catch (e) { $("tumorOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
-  finally { $("tumorBtn").disabled = false; }
 }
 function _miniNutrient(S, key, zh, w) {
   const H = 86, arrs = [["alone", "#aeb9c4"], ["engineered", "#2a7f62"], ["slc", "#8e44ad"]];
@@ -578,14 +647,35 @@ function _miniNutrient(S, key, zh, w) {
 /* ── T-b 治疗窗口热图: dose × payload 设计空间, 点击任意格 → 滑块联动 + 重跑 ── */
 let _landScen = "engineered";
 async function runLandscape() {
-  $("landOut").innerHTML = '<span class="note">扫描设计空间（15×15 剂量-杀伤网格 × 3 情景；首次约 20 s——675 条轨迹逐格插值，相同参数即时返回）…</span>';   // 冷启动实测 17.7 s,旧文「约 1 s」差 18 倍会被当卡死重试
+  const out = $("landOut"), seq = ++_landSeq;
+  // live 冷启动实测 17.7 s(旧文「约 1 s」差 18 倍会被当卡死重试);快照态浏览器内 ~0.5 s,挂起语如实分开
+  const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "tumor_landscape" } } : undefined;   // 见 runTumor 同款契约
+  if (snap) await _verdict();
+  _outBusy(out, _snapOn()
+    ? "扫描设计空间（15×15 剂量-杀伤网格 × 3 情景，浏览器内即时计算）…"
+    : "扫描设计空间（15×15 剂量-杀伤网格 × 3 情景；首次约 20 s——675 条轨迹逐格插值，相同参数即时返回）…");
   try {
-    const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "tumor_landscape" } } : undefined;   // 见 runTumor 同款契约
-    if (_snapOn() && (_tumorArgdep !== 1 || +$("cp-tgrowth").value !== 0.16 || +$("cp-quorum").value !== 0.2)) {
-      $("landOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
-      return;
+    let d;
+    if (_snapOn()) {
+      const data = await _tmLoad();
+      d = window.TUMOR_MODEL.landscape(data, {
+        tgrowth: _gfl("cp-tgrowth", 0.16, 0, 3), quorum: _gfl("cp-quorum", 0.2, 0, 1),
+        argdep: _tumorArgdep });                                   // dose×kill 网格 = 路由模块常量,模型内固定
+      if (seq !== _landSeq) return;
+      _renderLandscape(out, d);
+      out.insertAdjacentHTML("beforeend", TM_ENGINE_NOTE);
+    } else {
+      d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
+      if (seq !== _landSeq) return;
+      _renderLandscape(out, d);
     }
-    const d = await api(`/sal/api/tumor/landscape?tgrowth=${$("cp-tgrowth").value}&quorum=${$("cp-quorum").value}&argdep=${_tumorArgdep}`, snap);
+    _outDone(out);
+  } catch (e) {
+    if (seq !== _landSeq) return;
+    _outDone(out); _outNote(out, _errMsg(e), true);
+  }
+}
+function _renderLandscape(out, d) {
     const nD = d.dose.length, nK = d.kill.length, CW = 26, CH = 18, PX = 46, PY = 26;
     const col = (v) => { const t = Math.max(0, Math.min(100, v)) / 100;
       const mix = (a, b, u) => a.map((x, i) => Math.round(x + (b[i] - x) * u));
@@ -598,7 +688,7 @@ async function runLandscape() {
         ` style="cursor:pointer" onclick="SALPANEL.landPick(${d.dose[di]},${d.kill[ki]})">` +
         `<title>剂量 ${d.dose[di]} · 杀伤 ${d.kill[ki]} → 终末 ${v}%</title></rect>`; }
     const er = d.final_pct[_landScen].flat().filter((v) => v < d.eradication_pct).length;
-    $("landOut").innerHTML = `
+    out.innerHTML = `
       <div style="font-size:.9rem"><b>治疗窗口（${esc(_landScen === "engineered" ? "工程/ADI" : _landScen === "slc" ? "SLC 同步裂解" : "野生型")}）：</b>
         清除格(<${d.eradication_pct}%) <b>${er}/${nD * nK}</b> · 肿瘤表型 ${esc(d.ass1)} · <span class="note">点击任意格 → 联动滑块并重跑时间线</span></div>
       <svg width="${PX + nD * CW + 14}" height="${PY + nK * CH + 34}" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:6px">
@@ -609,7 +699,6 @@ async function runLandscape() {
         <text transform="translate(13,${PY + nK * CH / 2}) rotate(-90)" font-size="10" fill="#4a5563" text-anchor="middle">payload 杀伤</text>
       </svg>
       <div class="note">颜色 = 终末肿瘤负荷 %(相对未治疗)：绿=抑制强 → 红=无效。清除区随情景/表型移动 — 工程菌赢在 ASS1⁻ 依赖型；SLC 以 <b>自限菌载</b> 换同等抑制(安全性)，ASS1⁺ 时靠 payload 直杀补足 arg 剥夺的失效。</div>`;
-  } catch (e) { $("landOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
 }
 /* ── T-c 空间定植: 三联静态学术图(小倍数环图时程 + 核占比曲线 + 机制对比) ──
    旧"播放同心环动画"已退役(与 W12 退役 YB1 杆菌动画同因——动画无信息量)。
@@ -617,16 +706,32 @@ async function runLandscape() {
    曲线 ③ 被动滞留 vs 缺氧门控分布条(shells.retention×fnr 前端派生,回答"为什么")。 */
 async function runSpatial() {
   $("spatBtn").disabled = true;
-  $("spatOut").innerHTML = '<span class="note">空间定植模拟中（逐壳代谢求解 + 反应-扩散-趋化）…</span>';
+  const out = $("spatOut"), seq = ++_spatSeq;
+  _outBusy(out, "空间定植模拟中（逐壳代谢求解 + 反应-扩散-趋化）…");
   try {
     const src = $("spatSrc").value;
     const snap = (window.VC_SNAPSHOT_ROOT || "") ? { snapshot: { dump: "spatial" } } : undefined;   // 见 runTumor 同款契约
-    if (_snapOn() && (src !== "shoulder" || +$("cp-chi").value !== 0.42 || +$("cp-clear").value !== 0.55)) {
-      $("spatOut").innerHTML = `<div class="note">${esc(_SNAP_DEFAULT_ONLY)}</div>`;
-      $("spatAnim").innerHTML = "";   // 旧三联图是默认参数态,参数已偏离不再陪衬
-      return;
+    if (snap) await _verdict();
+    if (_snapOn()) {
+      // 标定源两场(shoulder/maze)各有地板 dump;梯度公式在模型内按 dump 的 k/mu 重放(parity 门钉死)
+      const data = await _tmLoad();
+      const d = window.TUMOR_MODEL.spatial(data, {
+        chi: _gfl("cp-chi", 0.42, 0, 3), clear: _gfl("cp-clear", 0.55, 0, 1), src });
+      if (seq !== _spatSeq) return;
+      _renderSpatial(d);
+      out.insertAdjacentHTML("beforeend", TM_ENGINE_NOTE);
+    } else {
+      const d = await api(`/sal/api/spatial?chi=${$("cp-chi").value}&clear=${$("cp-clear").value}&src=${src}`, snap);
+      if (seq !== _spatSeq) return;
+      _renderSpatial(d);
     }
-    const d = await api(`/sal/api/spatial?chi=${$("cp-chi").value}&clear=${$("cp-clear").value}&src=${src}`, snap);
+    _outDone(out);
+  } catch (e) {
+    if (seq !== _spatSeq) return;
+    _outDone(out); _outNote(out, _errMsg(e), true);
+  } finally { $("spatBtn").disabled = false; }
+}
+function _renderSpatial(d) {
     const sh = d.shells, N = d.n_shells, W = 560, H = 240, L = 46, R = 18, T = 14, B = 42;
     const bx = (i) => L + (i / (N - 1)) * (W - L - R);
     const ny = (v) => (H - B) - v * (H - T - B);
@@ -645,8 +750,6 @@ async function runSpatial() {
       <div class="note"><span style="color:#3a7ca5">━</span> O₂　<span style="color:#aeb9c4">━</span> 血流　<span style="color:#c0392b">━</span> FNR/T3SS　<span style="color:#2a7f62">━</span> 菌分布（各归一化到自身最大值）</div>
       <div class="note">${esc(d.calib.note)}</div>`;
     $("spatAnim").innerHTML = _spatStatic(d);
-  } catch (e) { $("spatOut").innerHTML = `<div class="err">${esc(_errMsg(e))}</div>`; }
-  finally { $("spatBtn").disabled = false; }
 }
 /* 环面板绘制器: 每层壳 = 一条 annulus 描边环(fill 会把外层壳画成实心盘), alpha ∝ 菌密度/max */
 function _spatRing(cx, cy, R0, Bary, mx, N) {
@@ -735,6 +838,7 @@ async function runVessel(which) {
   which = which || _vesselWhich; _vesselWhich = which;
   document.querySelectorAll(".cp-vesselchip").forEach((c) => c.classList.toggle("on", c.dataset.v === which));
   if ($("spatSrc")) $("spatSrc").value = which;                        // ⑧b 梯度标定源跟随 ⑧c 视图
+  if ((window.VC_SNAPSHOT_ROOT || "") && !_VESSEL[which]) await _verdict();   // 判决落定才允许 shoulder-only 守卫分支(pending 误判 false 会让 maze 拿到 shoulder 地板)
   try {
     if (!_VESSEL[which]) {
       // 快照态只预计算了 shoulder 场(dump 即路由默认参数);maze 无 dump,不冒充 shoulder 数据。
@@ -759,14 +863,18 @@ const _VESSEL_PNGS = {
   maze_mu: "img/vesselimg_maze_mu.png",
 };
 function _vesselPngPath() {
-  if (+$("cp-o2k").value !== 0.08 || +$("cp-fnrthr").value !== 0.5) return null;
+  if (Math.abs(+$("cp-o2k").value - 0.08) > 1e-9 || Math.abs(+$("cp-fnrthr").value - 0.5) > 1e-9) return null;
   return _VESSEL_PNGS[_vesselWhich + "_" + _vChan] || null;
 }
+const _V_PNG_LIVE = ' · <a href="#" id="vPng">导出当前通道全分辨率 PNG</a>';
+/* 读图锚一句(两通道共用): 底图是实测/预计算场不随参数动,滑块回应只在门与等值线——
+ * 「拖了滑块像素不动」的误读根源即此,显式写出。 */
+const _LEGEND_BASE = '<span style="flex-basis:100%">底图为实测 O₂/μ 场，不随参数变化；参数只移动缺氧门（高亮区）与等值线。</span>';
 function _vPngHtml() {
-  if (!_snapOn()) return ' · <a href="#" id="vPng">导出当前通道全分辨率 PNG</a>';
-  const p = _vesselPngPath();
+  if (!_snapOn()) return _V_PNG_LIVE;
+  const p = _vesselPngPath();   // 默认参数态仍指随站全分辨率静态副本(最高清)
   return p ? ` · <a href="${p}" download>导出当前通道全分辨率 PNG</a>`
-           : ' · <span>静态快照仅含默认参数的全分辨率图</span>';
+           : _V_PNG_LIVE;      // 参数偏离:画布即时导出(原「仅默认图」死端退役)
 }
 function _renderVessel() {
   const d = _VESSEL[_vesselWhich]; if (!d) return;
@@ -780,24 +888,29 @@ function _renderVessel() {
     const o = d.o2_field[i][j], f = _fnrOf(o, o2k), k = (i * cols + j) * 4;
     let r, g, b;
     if (_vChan === "mu") {
-      // μ 底图: 顺序绿(0=近白·不长 → 1=深绿·有氧呼吸平台); FNR 阈值等值线=深蓝灰
+      // μ 底图: 顺序绿(0=近白·不长 → 1=深绿·有氧呼吸平台)
       const u = Math.max(0, Math.min(1, mu[i][j] / muMax));
       r = 247 + u * (22 - 247); g = 250 + u * (84 - 250); b = 248 + u * (62 - 248);
-      if ((j + 1 < cols && (f - thr) * (_fnrOf(d.o2_field[i][j + 1], o2k) - thr) < 0) ||
-          (i + 1 < rows && (f - thr) * (_fnrOf(d.o2_field[i + 1][j], o2k) - thr) < 0)) {
-        r = 30; g = 45; b = 58; }
     } else {
-      // O₂ 底图: 顺序蓝(0=深蓝·缺氧 → 1=近白·灌注);FNR 激活=绿罩;阈值等值线=中性深蓝灰
+      // O₂ 底图: 顺序蓝(0=深蓝·缺氧 → 1=近白·灌注)
       // （旧版 RdBu 饱和红绿对红绿色盲不友好且刺眼,已退役;等值线原深绿 #0e4a30 在 tritan 下贴蓝底,CVD 批换 #1e2d3a）
       if (o < 0.5) { const u = o / 0.5; r = 31 + u * 96; g = 78 + u * 100; b = 121 + u * 91; }
       else { const u = (o - 0.5) / 0.5; r = 127 + u * 115; g = 178 + u * 68; b = 212 + u * 34; }
-      const alpha = f > thr ? 0.42 * f : 0;                            // 绿色 FNR 门叠加(半透明)
-      r = r * (1 - alpha) + 34 * alpha; g = g * (1 - alpha) + 139 * alpha; b = b * (1 - alpha) + 87 * alpha;
-      // 阈值等值线: 与右/下邻元穿越阈值 → 该元深绿(放大后成界线)
-      if ((j + 1 < cols && (f - thr) * (_fnrOf(d.o2_field[i][j + 1], o2k) - thr) < 0) ||
-          (i + 1 < rows && (f - thr) * (_fnrOf(d.o2_field[i + 1][j], o2k) - thr) < 0)) {
-        r = 30; g = 45; b = 58; }
     }
+    // FNR 门语言两通道同款(底图为实测/预计算场,不随参数变化,滑块只动门与等值线):
+    // 门开区保持全色(O₂ 通道再叠绿罩,0.42f→0.30+0.22f 加强);门关区统一降饱和+压暗退后,
+    // 滑块一动门界两侧明暗互换——回应集中在界线上,μ 通道不再「像素不动」。
+    if (f > thr) {
+      if (_vChan === "o2") { const alpha = 0.30 + 0.22 * f;
+        r = r * (1 - alpha) + 34 * alpha; g = g * (1 - alpha) + 139 * alpha; b = b * (1 - alpha) + 87 * alpha; }
+    } else {
+      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = (gy + (r - gy) * 0.45) * 0.82; g = (gy + (g - gy) * 0.45) * 0.82; b = (gy + (b - gy) * 0.45) * 0.82;
+    }
+    // 阈值等值线: 与右/下邻元穿越阈值 → 该元中性深蓝灰(放大后成界线;两通道同款)
+    if ((j + 1 < cols && (f - thr) * (_fnrOf(d.o2_field[i][j + 1], o2k) - thr) < 0) ||
+        (i + 1 < rows && (f - thr) * (_fnrOf(d.o2_field[i + 1][j], o2k) - thr) < 0)) {
+      r = 30; g = 45; b = 58; }
     im.data[k] = r; im.data[k + 1] = g; im.data[k + 2] = b; im.data[k + 3] = 255;
   }
   octx.putImageData(im, 0, 0);
@@ -806,7 +919,7 @@ function _renderVessel() {
   const muDis = !mu, muTip = muDis ? 'title="表面表未含 O₂ 轴,需重建 tumor_bac_surface.npz"' : "";
   $("vesselOut").innerHTML = `
     <div style="font-size:.93rem"><b>真实瘤血管 O₂ 场 · ${esc(_vesselWhich)}</b>
-      <span class="note">｜缺氧(O₂&lt;0.2,≈38 µM) <b>${Math.round((d.hypoxic_frac || 0) * 100)}%</b> · 零流滞留血管边 <b>${d.retention_edges || 0}/${d.n_edges || 0}（${Math.round((d.retention_frac || 0) * 100)}%）</b> · FNR 翻开 <b id="vFnPct">—</b>(门中点 K=0.08,≈15 µM——两阈值口径不同,FNR 区是其严格子集)</span></div>
+      <span class="note">｜缺氧(O₂&lt;0.2,≈38 µM) <b>${Math.round((d.hypoxic_frac || 0) * 100)}%</b> · 零流滞留血管边 <b>${d.retention_edges || 0}/${d.n_edges || 0}（${Math.round((d.retention_frac || 0) * 100)}%）</b> · FNR 翻开 <b id="vFnPct">—</b>(门中点 K=${o2k.toFixed(2)},≈${Math.round(o2k * 190)} µM——两阈值口径不同,FNR 区是其严格子集)</span></div>
     <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
       <button class="cp-btn ghost cp-vchan ${_vChan === "o2" ? "on" : ""}" data-c="o2" style="padding:3px 10px">O₂ 场 × FNR 门</button>
       <button class="cp-btn ghost cp-vchan ${_vChan === "mu" ? "on" : ""}" data-c="mu" style="padding:3px 10px" ${muTip}>生长率 μ（GEM 逐像素解）</button>
@@ -821,6 +934,7 @@ function _renderVessel() {
            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:13px;height:13px;border-radius:3px;background:rgba(34,139,87,.5)"></span>FNR 激活（菌选择性定植）</span>
            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:13px;height:2.4px;background:#1e2d3a"></span>激活阈值等值线</span>
            <span style="flex-basis:100%">单位：O₂ 值 = 空气饱和度归一（1.0 ≈ 190 µM 溶氧 @37°C；换算 1% O₂(气相) ≈ 0.048 空气饱和 ≈ 9 µM）；肿瘤低氧区 1–2% O₂(气相) ≈ 0.05–0.095 空气饱和 ≈ 9–18 µM。FNR 文献锚：O₂ 使 [4Fe-4S] 簇失活的二级速率 k₁ ≈ 250 M⁻¹s⁻¹（空气饱和下活性半衰期 ~15 s），体内 FNR 开关区间 = 0–10% 空气饱和——默认 K = 0.08（≈15 µM）取区间偏上段（靠关闭端一侧），滑块仍为剂量参数。</span>`}
+      ${_LEGEND_BASE}
     </div>
     <div class="note" id="vProbe">悬停查看局部数值${_vPngHtml()}</div>`;
   document.querySelectorAll(".cp-vchan").forEach((c) => c.onclick = () => { _vChan = c.dataset.c; _renderVessel(); });
@@ -828,7 +942,9 @@ function _renderVessel() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.drawImage(off, 0, 0, W, H);
   let on = 0; for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) if (_fnrOf(d.o2_field[i][j], o2k) > thr) on++;
-  $("vFnPct").textContent = Math.round((100 * on) / (rows * cols)) + "%";
+  const fnrPct = Math.round((100 * on) / (rows * cols)) + "%";
+  $("vFnPct").textContent = fnrPct;
+  const fnOn = $("cp-fnr-on"); if (fnOn) fnOn.textContent = fnrPct;   // 滑块行同步一枚(拖动即读,不等整块重绘)
   cv.onmousemove = (ev) => { const rc = cv.getBoundingClientRect();
     const j = Math.floor(((ev.clientX - rc.left) / rc.width) * cols), i = Math.floor(((ev.clientY - rc.top) / rc.height) * rows);
     if (i < 0 || j < 0 || i >= rows || j >= cols) return;
@@ -836,15 +952,33 @@ function _renderVessel() {
     const muSeg = _vChan === "mu" && mu ? ` · μ = <b>${mu[i][j].toFixed(3)}</b> /h` : "";
     $("vProbe").innerHTML = `位置 [${i},${j}] · O₂ = <b>${o.toFixed(2)}</b> · FNR = <b>${f.toFixed(2)}</b> ${f > thr ? "● T3SS 翻开（定植）" : "○ 静默（免疫清除区）"}${muSeg}${_vPngHtml()}`; };
   // 导出走事件委托挂容器(vProbe)上:mousemove 重写 innerHTML 会换掉 <a>,直挂其上的 onclick 一次悬停后就随旧节点销毁(导出静默失效);
-  // onclick 属性赋值幂等,重渲染不会叠加监听。快照态链接直指随站静态副本 → 浏览器原生处理,不过漏斗。
+  // onclick 属性赋值幂等,重渲染不会叠加监听。快照默认参数态链接直指随站静态副本 → 浏览器原生处理,不过漏斗。
   $("vProbe").onclick = (ev) => {
     const a = ev.target && ev.target.closest && ev.target.closest("#vPng");
     if (!a) return;
-    if (_snapOn()) return;
-    ev.preventDefault();                    // PNG 带不了 header → fetch blob 再下载
-    (async () => { try { const r = await window.CMCORE.apiFetch(`/sal/api/vesselimg?which=${_vesselWhich}&o2k=${o2k}&fnrthr=${thr}&chan=${_vChan}`, { headers: { "X-Auth-Token": AUTH_TOKEN } });
-      const el2 = document.createElement("a"); el2.href = URL.createObjectURL(await r.blob());
-      el2.download = `vessel_${_vesselWhich}_${_vChan}_o2k${o2k}_thr${thr}.png`; el2.click(); } catch (e) {} })();
+    const probe = $("vProbe");
+    if (_snapOn() && a.getAttribute("href") !== "#") return;            // 随站静态副本:原生下载,不过 JS
+    ev.preventDefault();
+    const fail = (m) => { probe.innerHTML = `<span class="err">导出失败：${esc(m)}</span>`; };
+    const handoff = (url) => {                                          // 下载启动后回收 object URL
+      const el2 = document.createElement("a"); el2.href = url;
+      el2.download = `vessel_${_vesselWhich}_${_vChan}_o2k${o2k}_thr${thr}.png`; el2.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      probe.innerHTML = `悬停查看局部数值${_vPngHtml()}`;
+    };
+    probe.innerHTML = '<span class="note">正在导出 PNG…</span>';
+    if (_snapOn()) {                       // 快照态画布导出:toBlob 当前帧,任意滑块组合可用
+      cv.toBlob((blob) => {
+        if (!blob) { fail("浏览器未返回图像"); return; }
+        handoff(URL.createObjectURL(blob));
+      }, "image/png");
+      return;
+    }
+    (async () => { try {                  // live:全分辨率后端渲染(旧版空 catch 静默吞错,已补失败面)
+      const r = await window.CMCORE.apiFetch(`/sal/api/vesselimg?which=${_vesselWhich}&o2k=${o2k}&fnrthr=${thr}&chan=${_vChan}`, { headers: { "X-Auth-Token": AUTH_TOKEN } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      handoff(URL.createObjectURL(await r.blob()));
+    } catch (e) { fail(_errMsg(e)); } })();
   };
 }
 
@@ -1261,8 +1395,22 @@ async function loadGenes() {
     const cat = await api("/sal/api/genes");
     $("geneList").innerHTML = cat.map((g) =>
       `<option value="${esc(g.name || g.id)}">${esc(g.id)}${g.name && g.name !== g.id ? " · " + esc(g.name) : ""}</option>`).join("");
-  } catch (e) { /* autocomplete 是非关键增强 */ }
+    _busyOff("geneList");
+  } catch (e) { _busyOff("geneList"); console.warn("gene list unavailable:", e); /* autocomplete 是非关键增强 */ }
 }
+/* 恢复默认参数: 七个模型滑块回路由默认 + ASS1 表型回敏感档并重跑(FNR 门呈现参数
+ * o2k/fnrthr 是渲染口径不是模型参数,不动)。live/快照两态同款。 */
+function _tmReset() {
+  [["cp-dose", 0.045, 3], ["cp-kill", 0.17, 2], ["cp-tgrowth", 0.16, 2], ["cp-quorum", 0.2, 2],
+   ["cp-chi", 0.42, 2], ["cp-clear", 0.55, 2]].forEach(([id, v, d]) => {
+    $(id).value = v; $(id + "-v").textContent = Number(v).toFixed(d);
+  });
+  _tumorArgdep = 1.0;
+  document.querySelectorAll(".cp-ass1chip").forEach((x) => x.classList.toggle("on", x.dataset.a === "1"));
+  runTumor(); runSpatial();
+  if ($("landWrap").style.display !== "none") runLandscape();
+}
+function _busyOff(id) { const el = $(id); if (el) el.removeAttribute("aria-busy"); }
 
 async function boot() {
   fillMedia($("simMedium"), "M9_glucose");
@@ -1311,6 +1459,18 @@ async function boot() {
     const el = $(id);
     el.addEventListener("input", () => $(id + "-v").textContent = Number(el.value).toFixed(d));
   });
+  // 快照态参数滑块即改即算(浏览器内模型;rAF 合帧防拖动期连跑,MC 带单轮 ~0.35 s);
+  // live 态保持「点 ▶ 才算」——真求解贵,零变化。
+  let _tmQueued = false, _spQueued = false;
+  const _tmAuto = () => { if (!_snapOn() || _tmQueued) return; _tmQueued = true;
+    requestAnimationFrame(() => { _tmQueued = false; runTumor();
+      if ($("landWrap").style.display !== "none") runLandscape(); }); };
+  const _spAuto = () => { if (!_snapOn() || _spQueued) return; _spQueued = true;
+    requestAnimationFrame(() => { _spQueued = false; runSpatial(); }); };
+  ["cp-dose", "cp-kill", "cp-tgrowth", "cp-quorum"].forEach((id) => $(id).addEventListener("input", _tmAuto));
+  ["cp-chi", "cp-clear"].forEach((id) => $(id).addEventListener("input", _spAuto));
+  $("tumorReset").onclick = _tmReset;
+  $("spatReset").onclick = _tmReset;
   // cookie 已带 token 仍可能过期 → 靠首次 401 弹门; 先探测一次避免白屏闪失败。
   // 探测走单一健康探测(cellmap_core.js probeBackend: 1.5s 超时/并发去重/页面级缓存,
   // 结果落 window.VC_BACKEND 供快照模式读取)——不再单独发第二个 health 请求。
@@ -1330,6 +1490,12 @@ async function boot() {
         ["#simBtn", "#slBtn", "#condBtn", "#esmBtn", "#regBtn", "#salcomBtn",
          ".cp-vesselchip", ".cp-ass1chip"],
         "sal.snapBanner");
+      // 浏览器内模型接管后,这些控件快照态照常可动(ASS1 表型芯片 / shoulder 实血管场);
+      // snapshotUI 只按选择器整组禁,这里逐件放行——maze 实血管场无地板,仍保持禁用。
+      if (m === "snapshot") {
+        document.querySelectorAll(".cp-ass1chip, .cp-vesselchip[data-v='shoulder']").forEach((n) => {
+          n.disabled = false; n.removeAttribute("title"); });
+      }
       // 快照判决晚于首进 tab(boot 深链 #tumor):落定后补一次自动渲染(dataset 守卫防重)
       if (m === "snapshot" && SALPANEL._mode === "tumor") SALPANEL.ensureTumor();
     });
@@ -1340,8 +1506,11 @@ async function boot() {
 window.SALPANEL = Object.assign(window.SALPANEL || {}, {
   salcomProg,
   landPick: (dose, kill) => {                                          // 热图格点击 → 滑块联动 + 重跑时间线
-    $("cp-dose").value = dose; $("cp-dose-v").textContent = Number(dose).toFixed(3);
-    $("cp-kill").value = kill; $("cp-kill-v").textContent = Number(kill).toFixed(2);
+    // 格心值非滑块刻度值:写进 range 后读回吸步结果,读数/滑块/复算三方一致(都是确切刻度值)
+    $("cp-dose").value = dose; const dv = +$("cp-dose").value;
+    $("cp-dose-v").textContent = dv.toFixed(3);
+    $("cp-kill").value = kill; const kv = +$("cp-kill").value;
+    $("cp-kill-v").textContent = kv.toFixed(2);
     $("blk-tumor").scrollIntoView({ behavior: "smooth", block: "center" });
     runTumor(); },
   ensureTumor: () => {                                                 // W6 肿瘤 tab 首次进入 → 自动取真实 O₂ 场(缓存后零成本)

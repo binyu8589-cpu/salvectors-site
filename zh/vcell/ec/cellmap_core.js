@@ -145,12 +145,20 @@ window.CMCORE = (function () {
   // ── 快照地板(P4a/规划 §2.2·§3.3 L3): 状态机 = live(在线/未配置根,行为与今日一致)
   // → snapshot(根已配置+探测离线+manifest 核验通过) / offline(根配置了但 manifest 缺)。
   // pending = 根已配置而探测判决在途——漏斗数据读挂起等判决(「探测结论选数据源」)。
+  // 判决在途含「探测已判离线、同链 manifest 核验还在飞」这一段:探测先同步写 B.online=false,
+  // B.mode 要等 manifest 回包才落定——这段若报 offline,首个 WT 图读会误走 live 网络并在
+  // 静态站 404(实测=图面闪 ~5 s 失败句后由 5 s 重试经快照补绘)。mode 仍 unknown = 判决
+  // 未落,照 pending 挂起;mode 已落 offline(manifest 缺)才真离线。
   const _SNAP = { manifest: null, manifestP: null, bundles: new Map(), koIndex: {}, koIndexP: {} };
   function _snapState() {
     const B = window.VC_BACKEND;
     if (!(window.VC_SNAPSHOT_ROOT || "")) return "live";   // 未配置快照根:一切与未引入本层时逐字节一致
     if (B.online === true) return "live";
-    if (B.online === false) return (B.mode === "snapshot" && _SNAP.manifest) ? "snapshot" : "offline";
+    if (B.online === false) {
+      if (B.mode === "snapshot" && _SNAP.manifest) return "snapshot";
+      if (B.mode === "unknown") return "pending";   // 探测判离线、manifest 核验在途:等判决,不误走 live
+      return "offline";
+    }
     return "pending";
   }
   function _snapJoin(rel) {
