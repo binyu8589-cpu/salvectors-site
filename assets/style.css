@@ -149,3 +149,37 @@ footer .todo, footer a { white-space: nowrap; }
 .photos img { border-radius: 12px; border: 1px solid var(--line);
   width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
 @media (max-width: 860px) { .photos { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+/* 机理动画 —— canvas 不写字,文字都在外面(学 T3 pharma 的做法) */
+.moa-anim { margin: 40px 0 0; padding: 0; }
+.moa-anim canvas {
+  display: block; width: 100%; border-radius: 14px;
+  border: 1px solid var(--line); background: #eef2f8;
+}
+.moa-anim figcaption { margin-top: 18px; }
+.anim-caps { position: relative; min-height: 3.6em; }
+.anim-caps p {
+  margin: 0; position: absolute; inset: 0; max-width: 40em;
+  color: var(--ink); opacity: 0; transform: translateY(6px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.anim-caps p.on { opacity: 1; transform: none; }
+.anim-legend {
+  display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px;
+  font-size: 14px; color: var(--muted);
+}
+.anim-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.anim-legend span::before {
+  content: ""; width: 14px; height: 8px; border-radius: 4px; flex: none;
+}
+.anim-legend .lg-rod::before { background: #d9433f; }
+.anim-legend .lg-o2::before { background: #5ec8e8; width: 8px; border-radius: 50%; }
+.anim-legend .lg-core::before { background: #0a2a52; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-caps { min-height: 0; }
+  .anim-caps p { position: static; opacity: 1; transform: none; margin-bottom: 6px; }
+}
+@media (max-width: 860px) {
+  .anim-caps { min-height: 7.2em; }
+  .moa-anim figcaption { margin-top: 14px; }
+}
