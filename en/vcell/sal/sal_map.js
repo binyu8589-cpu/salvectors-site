@@ -54,7 +54,7 @@
   // 两侧 x<150 / x>890 = 周生鞭毛/SPI-1 针/菌毛位；y1470+ = SCV 宿主腔(淡紫洗底, 虚线膜框全菌)。
   // 分区（上→下）：顶部呼吸穹顶(85-235, 含 Nar/Ttr/Tor 无氧臂) → 🧬 肠道营养入口带(左 258-600, teal·W11 加乙醇胺行) +
   //   糖酵解柱(470 列)/PPP/芳香族 → TCA 环(645,700)+乙醛酸支 → 发酵条(560-700 列)+分泌外排(左壁) →
-  //   氨基酸骨干(右上 770-835) + 壁·LPS 柱(742-884 列 790-990, W8 周质节点贴内膜带 x884) + 拟核(420-660, 1030-1140) →
+  //   氨基酸骨干(右上 770-835) + 壁·LPS 柱(742-884 列 790-990, W8 周质节点贴内膜带 x884) + 拟核(402-628, 859-990) + 基因组面板 x186-866 双栏 →
   //   🩸 胞内生存带(186-866, 1184-1448, crimson：salmochelin/B12/⬡pdu 微区室) → 底极主鞭毛。
   // 两层语义：共有核心=各通路色细线低存在感；沙门专属带=彩色 tint+加粗(e.sal)。_ 前缀=结构连接(无通量/KO)。
   // ==================================================================
@@ -109,9 +109,10 @@
     "wall.MurNAc":[810,880], "wall.LipidII":[810,928],
     "wall.LipidA":[742,955], "wall.KDO":[688,990], "wall.KDOLipA":[768,990],
     "per.PG":[884,940], "wall.PGx":[884,905], "per.LPS":[884,985],
-    // 基因组层（拟核带·左格核苷酸网格:R5P←PPP·PRPP 总入口·thyA=5-FU 靶;右格 SPI-1/2 岛详图见 _renderGenome）
-    "nuc.R5P":[228,1052], "nuc.PRPP":[296,1052], "nuc.PUR":[364,1052],
-    "nuc.PYR":[228,1112], "nuc.dNTP":[296,1112], "nuc.DNA":[364,1112],
+    // 基因组层:拟核(压缩带)在面板上方走廊,基因组面板 x186-866 双栏常显;核苷酸网格
+    //   (R5P←PPP·PRPP 总入口·thyA=5-FU 靶)随拟核入走廊,SPI-1/2 岛详图见 _renderGenome
+    "nuc.R5P":[430,914], "nuc.PRPP":[496,914], "nuc.PUR":[562,914],
+    "nuc.PYR":[430,962], "nuc.dNTP":[496,962], "nuc.DNA":[562,962],
     // 🩸 胞内生存带（沙门专属·crimson tint x186-872 y1156-1448）—— salmochelin / B12 / ⬡pdu
     "scv.Fe3":[215,1205], "scv.Sal4Fe":[305,1205], "scv.Sal4FeP":[385,1240], "scv.Sal4C":[385,1300],
     "scv.Fe2":[300,1345], "scv.FeEnt":[212,1300], "scv.Sal1":[212,1395], "scv.DHBS":[305,1418],
@@ -908,7 +909,7 @@
 
     // —— 胞质背景虚影（参考 5098021 ghost 结构，极低不透明度，不抢通路）——
     // 核糖体云（淡灰点簇，提示胞质里满满的翻译机器）
-    [[540,480,6],[300,700,5],[760,900,4],[420,930,4]].forEach(rc => {
+    [[540,480,6],[300,700,5],[760,900,4]].forEach(rc => {   // (420,930) 一簇随拟核上移批删除——落进新拟核带内
       for (let i = 0; i < rc[2]; i++) { const a = i * 1.7, r = 13 + (i % 2) * 11;
         B.appendChild(svgEl("circle", { cx: rc[0] + r * Math.cos(a), cy: rc[1] + r * Math.sin(a) * 0.7, r: 5.5, fill: "#e2e8e3", opacity: 0.5, stroke: "#cfd8d2", "stroke-width": 0.6 })); }
     });
@@ -919,7 +920,7 @@
     B.appendChild(svgEl("rect", { x: 34, y: 258, width: 356, height: 342, rx: 10, fill: "#1f6f8b", opacity: 0.07, stroke: "#1f6f8b", "stroke-width": 1.3, "stroke-dasharray": "6 4" }));
     lb(42, 252, "Gut nutrient-entry band (Salmonella host scenario · absent from the E. coli map): maltodextrin (mucus glycans) + galactose (LPS turnover) + ethanolamine (phospholipid turnover · B12-dependent)", "#1f6f8b", "start");
     B.appendChild(svgEl("rect", { x: 186, y: 1184, width: 680, height: 264, rx: 12, fill: "#a35242", opacity: 0.075, stroke: "#a35242", "stroke-width": 1.4, "stroke-dasharray": "6 4" }));
-    lb(194, 1180, "intracellular survival band (activated under SCV: salmochelin iron uptake / B12 / pdu×ttr)", "#a35242", "start");   // 缩短:原 313px 尾段压基因组面板(x456+),压字即「B12/pdu×ttr」读不清
+    lb(526, 1199, "SCV survival band (salmochelin iron uptake / B12 / pdu×ttr)", "#a35242", "middle");   // 居中锚 x526:左扩面板(x186-866)底角压住原 (194,1180) 字形,移带内居中且两侧净距 45/74px
     lb(560, 1440, "B12 branch = activated once cofactor turnover is included in the model accounting · without external B12 it synthesizes its own anaerobically", "#6f572b", "start");
 
     // —— 穿膜转运体（跨膜桶 + 载体名，严谨标注跨膜通道）—— _barrel(x,y,h,col,lab)
@@ -1188,7 +1189,7 @@
    // 渲染后防碰撞：可点标签贪心微调（消 O₂/离子泵/壁链/扇形标签最后残余重叠）
 
     const _introHtml = "<b>Salmonella metabolic overview (LT2) · a portrait of the pathogen inside the host phagosome</b> — a compartment-anatomy frame + pathway modules + a pathogenicity-island genome-coordinate panel (schematic zoning, not histology); a two-layer composition <b>telling it apart from the E. coli map at a glance</b>: <b style='color:#a35242'>colored and thickened = Salmonella-specific</b> (gut sugar entries · the four anaerobic respiration arms Nar/Tor/Ttr/Dms + the Frd fumarate branch · the intracellular survival band salmochelin/B12/pdu), <b style='color:#6b7670'>thin lines = the Enterobacteriaceae-shared core (same pathway colors)</b> (glycolysis/TCA skeleton + key drug targets, isomorphic to E. coli — the full 200+ step version is on the E. coli cell map; the Salmonella map keeps only representative edges)." +
-      "Envelope identity (surface apparatus E. coli lacks): peritrichous flagella (6 drawn · literature counts several to ~10 per cell) · SPI-1 needles ×3 · SPI-2 trans-envelope needle · O-antigen Abequose (rfbJ/rfbV) brush · fimbriae ×4.<b>Genome panel (two pages)</b>: the default «Expression» page = a CGView-style chromosome circle (62.0–62.7c = SPI-1 · 30.4–30.9c = SPI-2) + a <b>pSLT virulence-plasmid mini-ring</b> (93.9 kb · 102 CDS · rep/pef/rck/spv/tra function-arc segments; spv brightness is drawn as reported in the literature, not measured) + median-TPM summary bars (SalCom S5 measured); the «Genome tracks» page at the upper right holds Artemis-style linear to-scale dual tracks (real LT2 GFF3 coordinates · arrow boxes = transcription direction · color = functional class) + the category legend + the off-island effector loci row (measured centisome positions).<b>Expression state switches with the scenario</b> — extracellular·lumen = SPI-1 expression (invasion phase), intracellular·SCV = SPI-2 expression (survival phase); the <b>median TPM bars</b> and gene boxes scale in real time, and a pulsing gene cassette indicates ongoing expression; click a gene for its ESM card. The nucleoid is literally the cytosolic DNA region." +
+      "Envelope identity (surface apparatus E. coli lacks): peritrichous flagella (6 drawn · literature counts several to ~10 per cell) · SPI-1 needles ×3 · SPI-2 trans-envelope needle · O-antigen Abequose (rfbJ/rfbV) brush · fimbriae ×4.<b>Genome panel (left and right columns, always side by side — no page flipping)</b>: the left column = the infection scenario + a CGView-style chromosome circle (62.0–62.7c = SPI-1 · 30.4–30.9c = SPI-2) + a <b>pSLT virulence-plasmid mini-ring</b> (93.9 kb · 102 CDS · rep/pef/rck/spv/tra function-arc segments; spv brightness is drawn as reported in the literature, not measured); the right column = Artemis-style linear to-scale dual tracks (real LT2 GFF3 coordinates · arrow boxes = transcription direction · color = functional class) + the category legend + the off-island effector loci row (measured centisome positions).<b>Expression state switches with the scenario</b> — extracellular·lumen = SPI-1 expression (invasion phase), intracellular·SCV = SPI-2 expression (survival phase); the <b>median TPM bars</b> on the track heads and the gene boxes scale in real time, and a pulsing gene cassette indicates ongoing expression; click a gene for its ESM card. The nucleoid is literally the cytosolic DNA region (drawn in the corridor above the panel)." +
       "<b>Key interactions</b>: ① <b>click the O₂ node at the top right</b> to toggle aerobic ↔ anaerobic (recomputed via pFBA): the respiratory chain flux falls to zero, ATP synthase reverses, fermentation surges, µ 0.478→0.052; the anaerobic arm offers <b>four acceptors NO₃⁻/TMAO/S₄O₆²⁻/DMSO</b> (Ttr = Salmonella-specific); <b>choosing the SCV intracellular (stress) medium</b> = anaerobic + tetrathionate receptor + host iron limitation (trace Fe³⁺ / limited Mg²⁺) → <b>salmochelin+pdu+ttr+B12 all four uptake/recycling pathways are activated, iroC becomes essential, µ = 0.233</b> — 12-PD coupled to ttr respiration (the classic inflamed-gut story);<b>the B12 branch is activated because cofactor turnover is included in the model accounting</b> (1% PPDD cofactor inactivation per turnover → the uptake and reactivation routes are activated; de novo synthesis backs them up, taking over only when external B12 is off — see /docs chapter 07);" +
       "② <b>asd</b> · essential (the only source of ASA → Lys/Met/Thr and of wall mDAP); ③ <b>amber enzyme names</b> = lethal when knocked out under the current condition (GEM ground truth · changes with carbon source/O₂/SCV), hover for ESM protein essentiality;" +
       "④ <b>SPI-1/SPI-2 needles and flagellar genes</b> → ESM card on click (virulence genes are not in the GEM); ⑤ <b>click an enzyme name to knock out that reaction step</b> and watch fluxes re-route (the perturbation panel knocks out a single gene); ⑥ E. coli-isomorphic details trimmed here (mid amino-acid families / purine fan / full cofactor chains) remain queryable gene by gene in the perturbation panel and ESM cards.";
@@ -1446,15 +1447,7 @@
     [["SPI-1", "#b03a2e", "needles = 3 on the left wall"], ["SPI-2", "#7a3b9c", "needle = the trans-envelope needle on the SCV face"]].forEach(([key, col, ndl]) => {
       const med = medOf(key), on = med > 30;
       SPI_STATE[key] = { med, on };
-      // 表达态摘要面(默认面)的 TPM 中位条/读数——与轨道面的 cp-spi-bar-* 同源同刷新,
-      // null 守卫写:面板翻到轨道面时这两枚元素仍在 DOM,照常刷新(见 _setGenomeFace 不变量)。
-      const mb = el("cp-spi-med-" + key);
-      if (mb) {
-        mb.setAttribute("width", (188 * Math.min(1, Math.log1p(med) / Math.log1p(1500))).toFixed(1));   // 上限 188:条尾与右端锚定的数值文本留 ≥10px
-        mb.setAttribute("opacity", on ? 0.92 : 0.3);
-      }
-      const mv = el("cp-spi-medv-" + key);
-      if (mv) mv.textContent = (on ? "● " : "○ ") + (med >= 100 ? Math.round(med) : med.toFixed(1));
+      // 右栏轨道头的 TPM 中位条/读数——null 守卫写:两栏常显,这些元素恒在 DOM,照常刷新。
       const bar = el("cp-spi-bar-" + key);
       if (bar) {
         bar.setAttribute("width", (100 * Math.min(1, Math.log1p(med) / Math.log1p(1500))).toFixed(1));
@@ -1470,7 +1463,7 @@
     });
     const pt = el("cp-spi-phase");
     if (pt) {
-      pt.textContent = scv ? "current scenario: intracellular SCV · survival phase (SPI-2 being expressed)" : "current scenario: extracellular lumen · invasion phase (SPI-1 being expressed)";
+      pt.textContent = scv ? "Scenario: SCV — survival (SPI-2 on)" : "Scenario: gut lumen — invasion (SPI-1 on)";
       pt.setAttribute("fill", scv ? "#7a3b9c" : "#b03a2e");
     }
     [["gut", !scv, "#b03a2e"], ["scv", scv, "#7a3b9c"]].forEach(([k, on, col]) => {   // 活动态:明暗之外再给描边染色(与相位标题同源),不只靠 opacity
@@ -1735,28 +1728,17 @@
   //  · TPM 中位条(cp-spi-bar-*): 宽度=岛内基因 TPM 中位(log 标度),随场景伸缩
   //  · 表达岛基因盒组(cp-spi-g-*)加 cp-spi-live 脉冲;静默岛整组淡出
   //  · 数据:SPI_TRACKS(LT2 GFF3 实坐标) + SPI_EXPR(SalCom S5 实测 TPM)
-  //  · 双面切换(cp-genome-tab-expr/tracks): 表达态摘要(默认面) ⇄ 基因组轨道详图(按需面),
-  //    同锚点翻面 DOM 恒在只切 visibility(_setGenomeFace);翻面态不进深链 hash、不进快照
-  //    (静态导出恒默认面,与 floors 一致);render 重建面板即复位默认面
+  //  · 双栏常显(cp-genome-face-expr/tracks): 左栏=感染场景表达态摘要,右栏=基因组轨道详图,
+  //    并排常显无需翻页;无翻面状态——翻面态不进深链 hash、不进快照的旧约束自然消解
+  //    (静态导出/快照恒两栏全量,与 floors 一致);render 重建两栏同建
   const SPI_CATCOL = { reg: "#6a1b9a", app: "#1d7fa8", ndl: "#d97a29", tls: "#7fb2d4", cha: "#9cb85c", eff: "#5e4306", island: "#5a635c" };   // v3 CVD 重排(scripts/check_cvd_colors.py 把门;残差 cha-ndl deutan 7.7 显式豁免)
   const SPI_CATLAB = { reg: "Regulation", app: "apparatus/secretion pump", ndl: "needle body", tls: "translocon", cha: "chaperones", eff: "effectors", island: "on-island (unclassified)" };   // 与 build_spi_tracks.py CAT_LABEL 同句
   const SPI_LABEL = { hilA: 1, invG: 1, prgI: 1, sipD: 1, sptP: 1, invF: 1, avrA: 1, ssrB: 1, ssaG: 1, ssaN: 1, sseB: 1, sseD: 1, sicA: 1 };
   const SPI_NUDX = { sseD: 9, sicA: -6, invF: 15 };
   const SPI_STATE = {};
-  // 面板翻面状态(表达态摘要=默认 / 基因组轨道=按需)。不变量:SPI_STATE(med/on)的计算与
-  // 全部 DOM 写在 loadCircuit 内独立完成(el() null 守卫)——翻面/隐藏绝不进刷新路径,
-  // 两组 <g> 恒在 DOM 里,只切 visibility,任何一面都不充当刷新前置条件。
-  let _genomeFace = "expr";
-  function _setGenomeFace(f) {
-    _genomeFace = f === "tracks" ? "tracks" : "expr";
-    const fe = el("cp-genome-face-expr"), ft = el("cp-genome-face-tracks");
-    if (fe) fe.style.display = _genomeFace === "expr" ? "" : "none";
-    if (ft) ft.style.display = _genomeFace === "tracks" ? "" : "none";
-    [["expr", _genomeFace === "expr"], ["tracks", _genomeFace === "tracks"]].forEach(([k, on]) => {   // 活动页实心,非活动页降透明(镜像场景钮写法)
-      const n = el("cp-genome-tab-" + k); if (n) n.setAttribute("opacity", on ? 1 : 0.55);
-    });
-  }
-  window.SALPANEL = Object.assign(window.SALPANEL || {}, { genomeFaceTo: _setGenomeFace });   // 合并赋值勿整体覆盖(sal_lab.jumpPai 先翻面再滚动/闪框)
+  // 双栏常显(表达态摘要=左栏 / 基因组轨道=右栏)。不变量:SPI_STATE(med/on)的计算与
+  // 全部 DOM 写在 loadCircuit 内独立完成(el() null 守卫)——显隐绝不进刷新路径,
+  // 两栏 <g> 恒在 DOM 里,任何一栏都不充当刷新前置条件。
 
   // 基因箭头盒(Artemis/SnapGene 惯例:箭头指向转录方向)
   function _geneArrow(x, y, w, h, strand) {
@@ -1776,7 +1758,10 @@
     const lo = t.span[0], hi = t.span[1];
     const px = bp => x0 + (bp - lo) / (hi - lo) * w;
     const axisY = headY + 25;
-    lb(x0, headY, key + " · " + t.centisome[0].toFixed(1) + "–" + t.centisome[1].toFixed(1) + "c · " + t.kb + "kb", headCol, "start");
+    const head = lb(x0, headY, key + " · " + t.centisome[0].toFixed(1) + "–" + t.centisome[1].toFixed(1) + "c · " + t.kb + "kb", headCol, "start");
+    head.style.cursor = "help";   // 装饰性 help 元素(与 tc/pSLT cap/缝合线先例一致)
+    head.addEventListener("mouseenter", (ev) => tip(ev, "median TPM · measured (SalCom S5, log scale) · a bright bar indicates ongoing expression"));   // 轨道头悬停 = TPM 口径(原表达态面 mcap 串换位至此,键不换)
+    head.addEventListener("mousemove", moveTip); head.addEventListener("mouseleave", hideTip);
     // 动态 TPM 中位条(宽度随场景伸缩;loadCircuit 刷新)
     B.appendChild(svgEl("rect", { x: x0 + w - 108, y: headY - 8, width: 0, height: 9, rx: 2, fill: headCol, opacity: 0.9, id: "cp-spi-bar-" + key }));
     const bv = svgEl("text", { x: x0 + w - 2, y: headY - 1, "font-size": 8, "font-weight": 700, fill: headCol, "text-anchor": "end", id: "cp-spi-val-" + key });
@@ -1785,11 +1770,16 @@
     const G = svgEl("g", { id: "cp-spi-g-" + key });
     t.flanks.forEach(f => {
       const fx = px(f[1]), fw = Math.max(2, px(f[2]) - fx);
-      G.appendChild(svgEl("path", { d: _geneArrow(fx, axisY - 4, fw, 8, f[3]), fill: "#c9d2cc" }));
+      // 翼侧基因在岛窗外:箭头盒夹进轨道窗 [x0, x0+w],整条在窗外则连标签一起跳过——
+      // 否则 SPI-1 右翼 pphB(px 超出 span 上限)画到 x888-896,戳出面板右缘 866 并跨内膜 x870,
+      // #cp-genome-panel getBBox 宽 710≠rect 680,jumpPai 闪框随 bbox 溢出到面板外
+      const fx2 = Math.max(fx, x0), fw2 = Math.min(fx + fw, x0 + w) - fx2;
+      if (fw2 <= 0) return;
+      G.appendChild(svgEl("path", { d: _geneArrow(fx2, axisY - 4, fw2, 8, f[3]), fill: "#c9d2cc" }));
       const left = f[2] < lo;
       const flx = left ? fx - 2 : fx + fw + 2;
-      if (flx < x0 + 4 || flx > x0 + w - 4) return;    // 侧翼标签锚点落在面板外 → 不标(面板双面后轨道起点左移,flank 标签会戳出面板边框)
-      const fl = svgEl("text", { x: flx, y: axisY + 3, "font-size": 6.5, fill: "#5a635c", "text-anchor": left ? "end" : "start" });
+      if (flx < x0 + 4 || flx > x0 + w - 4) return;    // 侧翼标签锚点落在面板外 → 不标(右栏起点 x466,flank 标签会戳出面板边框)
+      const fl = svgEl("text", { x: flx, y: axisY + 3, "font-size": 7, fill: "#5a635c", "text-anchor": left ? "end" : "start" });
       fl.textContent = f[0]; G.appendChild(fl);
     });
     let topN = 0;
@@ -1811,7 +1801,7 @@
       r.dataset.island = key; r.dataset.gene = name;
       G.appendChild(r);
       if (SPI_LABEL[name]) {
-        const lt = svgEl("text", { x: (gx + gw / 2 + (SPI_NUDX[name] || 0)).toFixed(1), y: (up ? axisY - 12 - (topN++ % 2) * 8 : axisY + 14).toFixed(1), "font-size": 7.5, "font-weight": 600, fill: SPI_CATCOL[cat] || "#5a6b6b", "text-anchor": "middle" });
+        const lt = svgEl("text", { x: (gx + gw / 2 + (SPI_NUDX[name] || 0)).toFixed(1), y: (up ? axisY - 12 - (topN++ % 2) * 8 : axisY + 14).toFixed(1), "font-size": 8, "font-weight": 600, fill: SPI_CATCOL[cat] || "#5a6b6b", "text-anchor": "middle" });
         lt.textContent = name; lt.dataset.island = key; G.appendChild(lt);
       }
     });
@@ -1825,7 +1815,7 @@
     B.appendChild(svgEl("line", { x1: bx.toFixed(1), y1: by, x2: (bx + barW).toFixed(1), y2: by, stroke: "#5a6b6b", "stroke-width": 1 }));
     B.appendChild(svgEl("line", { x1: bx.toFixed(1), y1: by - 3, x2: bx.toFixed(1), y2: by + 3, stroke: "#5a6b6b", "stroke-width": 1 }));
     B.appendChild(svgEl("line", { x1: (bx + barW).toFixed(1), y1: by - 3, x2: (bx + barW).toFixed(1), y2: by + 3, stroke: "#5a6b6b", "stroke-width": 1 }));
-    const sb = svgEl("text", { x: (bx + barW / 2).toFixed(1), y: (by + 9).toFixed(1), "font-size": 6.5, fill: "#5a6b6b", "text-anchor": "middle" });
+    const sb = svgEl("text", { x: (bx + barW / 2).toFixed(1), y: (by + 9).toFixed(1), "font-size": 7, fill: "#5a6b6b", "text-anchor": "middle" });
     sb.textContent = "10 kb"; B.appendChild(sb);
   }
   // —— pSLT 毒性质粒环(CGView 式,角度∝bp)——
@@ -1870,17 +1860,6 @@
       arc.addEventListener("mousemove", moveTip); arc.addEventListener("mouseleave", hideTip);
       G.appendChild(arc);
     });
-    // 区域就地标注(大区三个:pef 外·spv/tra 环内;小区 rep/res/sta 走悬停)
-    // 环内标签手工定位避让:SPI-2 左翼标签 orf242 伸到 x≈506,故 spv 标注走环内正下、tra 内收。
-    const rl = (x, y, txt, key, anc) => {
-      const t = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "font-size": 5.5, "font-weight": 600, fill: PL_CATCOL[key], "text-anchor": anc });
-      t.textContent = txt; G.appendChild(t);
-    };
-    {
-      const p = aPt(r + 7, 43); rl(p[0], p[1], "fimbriae pef", "pef", "start");
-      rl(cx, cy + 10, "virulence spv", "spv", "middle");
-      const q = aPt(r - 6, 295); rl(Math.max(q[0], cx - 4), q[1], "conjugation tra", "tra", "end");
-    }
     // 基因刻度(102 CDS·真实角度)+ 加宽楔形悬停/点击
     P.genes.forEach(g => {
       const name = g[0], loc = g[1], st = g[2], en = g[3], strand = g[4], cat = g[5], prod = g[6];
@@ -1897,45 +1876,47 @@
       w.addEventListener("mousemove", moveTip); w.addEventListener("mouseleave", hideTip);
       G.appendChild(w);
     });
+    // 区域就地标注(大区三个:pef 外·spv/tra 环内;小区 rep/res/sta 走悬停)——
+    // 必须后于基因刻度绘制:刻度楔先画会压住「毒力 spv」「接合 tra」环内标签(z 序;两语言同治)
+    // 环内标签手工定位避让:SPI-2 左翼标签 orf242 伸到 x≈506,故 spv 标注走环内正下、tra 内收。
+    const rl = (x, y, txt, key, anc) => {
+      const t = svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "font-size": 5.5, "font-weight": 600, fill: PL_CATCOL[key], "text-anchor": anc });
+      t.textContent = txt; G.appendChild(t);
+    };
+    {
+      const p = aPt(r + 7, 43); rl(p[0], p[1], "fimbriae pef", "pef", "start");
+      rl(cx, cy + 10, "virulence spv", "spv", "middle");
+      const q = aPt(r - 6, 295); rl(Math.max(q[0], cx - 4), q[1], "conjugation tra", "tra", "end");
+    }
     // 底注(环名/分区在 caption 悬停里;环心留给区域标注,避免环内文字过密)
-    const cap = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 6, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" });
-    cap.textContent = "virulence plasmid pSLT · 93.9 kb"; G.appendChild(cap);
+    const cap = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 7.5, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" });
+    cap.textContent = "pSLT · 93.9 kb"; G.appendChild(cap);   // 与染色体 caption 同字号同基线;「毒性质粒」全名留上方 tooltip
     cap.addEventListener("mouseenter", (ev) => tip(ev, "<b>pSLT virulence plasmid</b> (NC_003277.2) · 93,933 bp · 102 CDS<br><span class='rx'>F-family plasmid: rep replication / par-ccd-psi stable maintenance / pef fimbriae / rck-srg serum resistance / spv virulence / tra-trb conjugation (finOP inhibition; natural transfer is extremely rare)</span><br><span style='color:#6b6b6b'>the mini-ring is a localization schematic (arc angle proportional to bp length); 102 gene ticks, hover for genes. spv is the master virulence switch of the intracellular survival phase — spv brightness is drawn as reported in the literature (not measured).</span><br><span style='color:#6b6b6b'>Plasmid genes are not in the STM_v1_0 GEM (the plasmid is not in the metabolic model), and the proteome probe does not cover PSLT loci either.</span>"));
     cap.addEventListener("mousemove", moveTip); cap.addEventListener("mouseleave", hideTip);
   }
   function _renderGenome(B, lb) {
-    // —— 拟核(左·亚细胞结构本义:胞质内 DNA 区,不承载基因组坐标信息)——
-    B.appendChild(svgEl("path", { d: "M 252 1004 C 322 990 390 996 422 1012 C 444 1032 440 1082 434 1114 C 446 1152 406 1172 338 1174 C 270 1176 214 1160 208 1120 C 200 1080 206 1026 252 1004 Z", fill: "#f6f1fb", "fill-opacity": 0.72, stroke: "#7b1fa2", "stroke-width": 1.2, "stroke-dasharray": "6 4" }));
-    lb(214, 1022, "Nucleoid", "#6a1b9a", "start");
-    // —— 致病岛基因组坐标面板(右·独立于亚细胞空间;含表达态动态组件)——
+    // —— 拟核(面板上方走廊·亚细胞结构本义:胞质内 DNA 区,不承载基因组坐标信息;压缩重绘入走廊)——
+    B.appendChild(svgEl("path", { d: "M 447 866 C 502 854 572 858 606 876 C 630 890 632 936 624 960 C 636 984 596 990 534 990 C 474 992 412 978 406 946 C 396 908 404 878 447 866 Z", fill: "#f6f1fb", "fill-opacity": 0.72, stroke: "#7b1fa2", "stroke-width": 1.2, "stroke-dasharray": "6 4" }));
+    lb(440, 886, "Nucleoid", "#6a1b9a", "start");
+    // 缝合线:拟核底→面板顶,兑现「面板=拟核基因组的坐标展开」叙事(装饰 help 元素,照 tc/cap 先例不入 focusable)
+    { const st = svgEl("path", { d: "M 519 989 L 519 999", fill: "none", stroke: "#7b1fa2", "stroke-width": 0.9, "stroke-dasharray": "2 3", opacity: 0.55, style: "cursor:help" });
+      st.addEventListener("mouseenter", (ev) => tip(ev, "One genome, two renderings: left = whole-chromosome centisome locator, right = island scaled in bp"));
+      st.addEventListener("mousemove", moveTip); st.addEventListener("mouseleave", hideTip);
+      B.appendChild(st); }
+    // —— 致病岛基因组坐标面板(左扩吞并拟核腾出的槽位;左|右双栏常显,含表达态动态组件)——
     // G = 面板锚点组(W7): jumpPai() 滚动定位 + 闪框高亮都取这个 bbox
     const G = svgEl("g", { id: "cp-genome-panel" }); B.appendChild(G);
-    G.appendChild(svgEl("rect", { x: 456, y: 1000, width: 406, height: 180, rx: 10, fill: "#fbf9fd", "fill-opacity": 0.85, stroke: "#b9a8d6", "stroke-width": 1 }));   // W8: 416→406,右缘 862 不戳内膜(x870)
-    // —— 面板 chrome:两枚 mini-tab 翻面(同锚点双面,rect 406×180 不扩地盘)——
-    // DOM 恒在只切 visibility;活动页实心、非活动页描边降透明(镜像场景钮写法)。
-    const mkTab = (id, tx, tw, lab2, face) => {
-      const g = svgEl("g", { id: id, style: "cursor:pointer" });
-      g.appendChild(svgEl("rect", { x: tx, y: 1004, width: tw, height: 14, rx: 7, fill: face === "expr" ? "#eef4f8" : "none", stroke: face === "expr" ? "#b9c6cf" : "#d8d2e4", "stroke-width": 0.8 }));
-      const t = svgEl("text", { x: tx + tw / 2, y: 1014, "font-size": 7.5, "font-weight": 600, fill: face === "expr" ? "#34433d" : "#6b7670", "text-anchor": "middle" });
-      t.textContent = lab2; g.appendChild(t);
-      const _run = () => _setGenomeFace(face);
-      const _tipH = () => "<b>Genome panel (two pages)</b><br><span class='rx'>" + lab2 + "</span><br><span style='color:#6b6b6b'>" + (face === "expr" ? "scenario phase · chromosome locator · pSLT plasmid ring · median-TPM summary" : "to-scale dual tracks · category legend · off-island effector loci") + "</span>";
-      g.addEventListener("mouseenter", (ev) => tip(ev, _tipH()));
-      g.addEventListener("mousemove", moveTip); g.addEventListener("mouseleave", hideTip);
-      focusable(g, "switch genome panel page:" + lab2, _run, _tipH);
-      G.appendChild(g);
-    };
-    mkTab("cp-genome-tab-expr", 738, 50, "Expression", "expr");
-    mkTab("cp-genome-tab-tracks", 792, 60, "Genome tracks", "tracks");   // 右缘 852≤面板 862(缩钮不缩 W8 内膜间隙,评审修正:不加宽 bg 的 406)
-    // —— face A(默认面):表达态摘要——
+    G.appendChild(svgEl("rect", { x: 186, y: 1000, width: 680, height: 180, rx: 10, fill: "#fbf9fd", "fill-opacity": 0.85, stroke: "#b9a8d6", "stroke-width": 1 }));   // 左扩 406→680:右缘 866 与胞内生存带 rect(x186 w680)精确对齐,距内膜 x870 留 4px(scv 带先例)
+    G.appendChild(svgEl("line", { x1: 457, y1: 1008, x2: 457, y2: 1172, stroke: "#d8d2e4", "stroke-width": 0.8, "stroke-dasharray": "2 4" }));   // 左|右分栏细线(既有中性色)
+    // —— 左栏(表达态摘要,x196-444)——
     const FA = svgEl("g", { id: "cp-genome-face-expr" }); G.appendChild(FA);
-    const ph = svgEl("text", { x: 466, y: 1036, "font-size": 10, "font-weight": 700, fill: "#b03a2e", id: "cp-spi-phase" });
-    ph.textContent = "current scenario: extracellular lumen · invasion phase (SPI-1 being expressed)"; FA.appendChild(ph);
+    const ph = svgEl("text", { x: 196, y: 1020, "font-size": 10, "font-weight": 700, fill: "#b03a2e", id: "cp-spi-phase" });
+    ph.textContent = "Scenario: gut lumen — invasion (SPI-1 on)"; FA.appendChild(ph);
     // 场景切换按钮(与碳源选择器联动;按钮面用正式措辞,包外/包内口语降入 tooltip)
     const sceneBtn = (x, w2, lab2, medium, key, tipTxt) => {
       const g = svgEl("g", { style: "cursor:pointer", id: "cp-scene-" + key });
-      g.appendChild(svgEl("rect", { x: x, y: 1044, width: w2, height: 20, rx: 10, fill: "#eef4f8", stroke: "#b9c6cf", "stroke-width": 0.8 }));
-      const t = svgEl("text", { x: x + w2 / 2, y: 1058, "font-size": 9, "font-weight": 600, fill: "#34433d", "text-anchor": "middle" });
+      g.appendChild(svgEl("rect", { x: x, y: 1148, width: w2, height: 20, rx: 10, fill: "#eef4f8", stroke: "#b9c6cf", "stroke-width": 0.8 }));
+      const t = svgEl("text", { x: x + w2 / 2, y: 1162, "font-size": 9, "font-weight": 600, fill: "#34433d", "text-anchor": "middle" });
       t.textContent = lab2; g.appendChild(t);
       const _run = () => { const sel = el("cp-medium"); if (sel && sel.value !== medium) { sel.value = medium; sel.dispatchEvent(new Event("change")); } };
       const _tipH = () => "<b>Switch infection scenario</b><br><span class='rx'>" + lab2 + "</span><br><span style='color:#6b6b6b'>" + tipTxt + "</span>";
@@ -1944,71 +1925,55 @@
       focusable(g, "switch infection scenario:" + lab2, _run, _tipH);
       FA.appendChild(g);
     };
-    sceneBtn(466, 93, "Extracellular · lumen", "M9_glucose", "gut", "outside the cell (intestinal lumen, extracellular): switches the medium to M9_glucose — SPI-1 on (invasion needle assembled), SPI-2 silent; linked to the carbon-source selector");
-    sceneBtn(563, 93, "Intracellular · SCV", "M9_SCV", "scv", "inside the cell (phagosome lumen): switches the medium to M9_SCV — acidic pH induces SPI-2 via SsrA/B (survival needle), SPI-1 silent; linked to the carbon-source selector");   // 宽 93: en 钮面「Extracellular · lumen」88.6px 也要装得下;563+93=656,下方留 pSLT 环顶 1074 起的 10px 净空
-    // CGView 式染色体定位圆图(centisome 弧段;左列 r30,与 pSLT 质粒环并排)
-    const cx = 500, cy = 1100, r = 30;
+    sceneBtn(194, 116, "Extracellular · lumen", "M9_glucose", "gut", "outside the cell (intestinal lumen, extracellular): switches the medium to M9_glucose — SPI-1 on (invasion needle assembled), SPI-2 silent; linked to the carbon-source selector");
+    sceneBtn(322, 116, "Intracellular · SCV", "M9_SCV", "scv", "inside the cell (phagosome lumen): switches the medium to M9_SCV — acidic pH induces SPI-2 via SsrA/B (survival needle), SPI-1 silent; linked to the carbon-source selector");   // 宽 116: en 钮面「Extracellular · lumen」88.6px 也要装得下;322+116=438 ≤ 左栏右缘 444
+    // CGView 式染色体定位圆图(centisome 弧段;左栏定位列 r30,与 pSLT 质粒环并排,底缘对齐 y1120)
+    const cx = 240, cy = 1090, r = 30;
     FA.appendChild(svgEl("circle", { cx: cx, cy: cy, r: r, fill: "none", stroke: "#c5b8dd", "stroke-width": 3 }));
     [["SPI-1", 62.0, 62.7, "#b03a2e"], ["SPI-2", 30.4, 30.9, "#7a3b9c"]].forEach(([nm, c1, c2, col]) => {
       const p1 = _csPt(cx, cy, r, c1), p2 = _csPt(cx, cy, r, c2);
       FA.appendChild(svgEl("path", { d: "M" + p1[0].toFixed(1) + " " + p1[1].toFixed(1) + " A" + r + " " + r + " 0 0 1 " + p2[0].toFixed(1) + " " + p2[1].toFixed(1), fill: "none", stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }));
       const po = _csPt(cx, cy, r * 0.55, (c1 + c2) / 2);
-      const lt = svgEl("text", { x: po[0].toFixed(1), y: (po[1] + 2).toFixed(1), "font-size": 5.5, "font-weight": 700, fill: col, "text-anchor": ((po[0] - cx) >= 0) ? "start" : "end" });
+      const lt = svgEl("text", { x: po[0].toFixed(1), y: (po[1] + 2).toFixed(1), "font-size": 6.5, "font-weight": 700, fill: col, "text-anchor": ((po[0] - cx) >= 0) ? "start" : "end" });
       lt.textContent = nm; FA.appendChild(lt);
     });
     [[0, "0"], [50, "50"]].forEach(([cs, lab]) => {
       const p = _csPt(cx, cy, r, cs);
       FA.appendChild(svgEl("line", { x1: cx + (p[0] - cx) * 0.85, y1: cy + (p[1] - cy) * 0.85, x2: p[0], y2: p[1], stroke: "#5a635c", "stroke-width": 0.8 }));
       const pin = _csPt(cx, cy, r * 0.58, cs);
-      const t = svgEl("text", { x: pin[0], y: pin[1] + 2, "font-size": 5, fill: "#5a635c", "text-anchor": "middle" }); t.textContent = lab + "c"; FA.appendChild(t);
+      const t = svgEl("text", { x: pin[0], y: pin[1] + 2, "font-size": 6, fill: "#5a635c", "text-anchor": "middle" }); t.textContent = lab + "c"; FA.appendChild(t);
     });
-    const tc = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 6.5, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" }); tc.textContent = "chromosome 4.86 Mb"; FA.appendChild(tc);
-    tc.addEventListener("mouseenter", (ev) => tip(ev, "<b>Chromosome NC_003197.2</b> · 4,857,450 bp<br><span class='rx'>arcs = SPI-1 62.0–62.7c (red) · SPI-2 30.4–30.9c (violet) — to-scale tracks on the «Genome tracks» page (switch at the panel upper-right)</span><br><span style='color:#6b6b6b'>LT2 genome (GCF_000006945.2 RefSeq real coordinates)</span>"));
+    const tc = svgEl("text", { x: cx, y: cy + r + 10, "font-size": 7.5, fill: "#5a635c", "text-anchor": "middle", style: "cursor:help" }); tc.textContent = "chromosome 4.86 Mb"; FA.appendChild(tc);
+    tc.addEventListener("mouseenter", (ev) => tip(ev, "<b>Chromosome NC_003197.2</b> · 4,857,450 bp<br><span class='rx'>arcs = SPI-1 62.0–62.7c (red) · SPI-2 30.4–30.9c (violet) — the same-colored track in the right column is that arc blown up to scale (SPI-1 red / SPI-2 violet; hover a track head to jump across)</span><br><span style='color:#6b6b6b'>LT2 genome (GCF_000006945.2 RefSeq real coordinates)</span>"));
     tc.addEventListener("mousemove", moveTip); tc.addEventListener("mouseleave", hideTip);
-    // —— pSLT 毒性质粒环(CGView 惯例;详见 _renderPslt)——
-    _renderPslt(FA, 584, 1100, 19);
-    // —— TPM 中位摘要(表达态摘要面右列;宽度/读数由 loadCircuit 刷新,log 标度与轨道面同源)——
-    const medRow = (key, y, col) => {
-      const lt = svgEl("text", { x: 648, y: y, "font-size": 7.5, "font-weight": 600, fill: col });
-      lt.textContent = key + " median expression"; FA.appendChild(lt);
-      FA.appendChild(svgEl("rect", { x: 648, y: y + 4, width: 0, height: 9, rx: 2, fill: col, id: "cp-spi-med-" + key }));
-      FA.appendChild(svgEl("text", { x: 848, y: y + 12, "font-size": 8, "font-weight": 700, fill: col, "text-anchor": "end", id: "cp-spi-medv-" + key }));
-    };
-    medRow("SPI-1", 1091, "#b03a2e");
-    medRow("SPI-2", 1121, "#7a3b9c");
-    const mcap = svgEl("text", { x: 648, y: 1150, "font-size": 6.8, fill: "#6b7670" });
-    mcap.textContent = "median TPM · measured (SalCom S5, log scale) · a bright bar indicates ongoing expression"; FA.appendChild(mcap);
-    // 指路行(常驻非定时):轨道面收进按需页后补发现性(悬停另给轨道面数据口径)
-    const ptr = svgEl("text", { x: 466, y: 1172, "font-size": 6.8, fill: "#6b7670", style: "cursor:help" });
-    ptr.textContent = "to-scale genome tracks and the category legend → «Genome tracks» page (upper right)";
-    ptr.addEventListener("mouseenter", (ev) => tip(ev, "<b>Genome tracks page</b><br><span class='rx'>to-scale genome tracks and the category legend → «Genome tracks» page (upper right)</span><br><span style='color:#6b6b6b'>The tracks page uses real LT2 GFF3 coordinates × SalCom TPM; click a gene for expression and essentiality</span>"));
-    ptr.addEventListener("mousemove", moveTip); ptr.addEventListener("mouseleave", hideTip);
-    FA.appendChild(ptr);
-    // —— face B(按需面):基因组轨道——默认 display:none,_setGenomeFace 只切 visibility
-    const FB = svgEl("g", { id: "cp-genome-face-tracks", style: "display:none" }); G.appendChild(FB);
-    const lbG = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; FB.appendChild(t); return t; };   // 组内标签助手:lb 落背景层不随面隐藏,漏改=翻面后轨道头残影
-    // —— 线性等比轨道(Artemis 惯例;翻面腾出左列,466+380=846<852)——
-    _spiTrack(FB, lbG, 466, 380, 1034, "SPI-1", "#b03a2e");
-    _spiTrack(FB, lbG, 466, 380, 1108, "SPI-2", "#7a3b9c");
+    // —— pSLT 毒性质粒环(CGView 惯例;详见 _renderPslt;底缘 1120 与大圆对齐)——
+    _renderPslt(FA, 352, 1101, 19);
+    // —— 右栏(基因组轨道,x466-856):常显——
+    const FB = svgEl("g", { id: "cp-genome-face-tracks" }); G.appendChild(FB);
+    const lbG = (x, y, s, c, anc) => { const t = svgEl("text", { x, y, fill: c, "font-size": 9, "font-weight": 400, "text-anchor": anc || "start" }); t.textContent = s; FB.appendChild(t); return t; };   // 组内标签助手:lb 落背景层会被面板底色 rect 盖住,轨道头标签必须落面板组内(z 序层级理由仍在)
+    { const hn = svgEl("text", { x: 466, y: 1014, "font-size": 7, fill: "#6b7670" });   // 栏头微注(右栏口径一句话)
+      hn.textContent = "To-scale tracks (real LT2 GFF3 coordinates × SalCom TPM) · click a gene for expression and essentiality"; FB.appendChild(hn); }
+    // —— 线性等比轨道(Artemis 惯例;右栏起点 466,466+380=846<面板右缘 866)——
+    _spiTrack(FB, lbG, 466, 380, 1028, "SPI-1", "#b03a2e");
+    _spiTrack(FB, lbG, 466, 380, 1102, "SPI-2", "#7a3b9c");
     {   // F4-11(体检): 岛外效应子座位行——builder 只实发出 5 个有坐标的(buidler 注释里的 7 个
         // 含 pipB2/sopD2 两个坐标未解析者,不照抄);本行兑现 cp-minfo 的「按实测 centisome 注明」。
       const EE = SPI_TRACKS.external_effectors || {};
       const row = Object.keys(EE).sort((a, b) => EE[a] - EE[b])
         .map(k => k + " " + EE[k].toFixed(1) + "c").join(" · ");
-      const t = svgEl("text", { x: 466, y: 1184, "font-size": 6.2, fill: "#5a6b6b", style: "cursor:help" });
+      const t = svgEl("text", { x: 466, y: 1174, "font-size": 6.2, fill: "#5a6b6b", style: "cursor:help" });
       t.textContent = "off-island effector loci: " + row;
       t.addEventListener("mouseenter", (ev) => tip(ev, "<b>Off-island effectors = the actual chromosomal loci of T3SS effector genes (outside the SPI islands)</b><br><span class='rx'>parenthetical = centisome position (genome 0–100c)</span><br><span style='color:#6b6b6b'>sseI/sseJ/sifA are SPI-2-encoded effectors whose loci lie outside the islands — effectors and their secretion apparatus are not adjacent in the genome</span>"));
       t.addEventListener("mousemove", moveTip); t.addEventListener("mouseleave", hideTip);
       FB.appendChild(t);
     }
-    // 分类图例(轨道面底行·两行)
+    // 分类图例(右栏底行·两行)
     { const row = (items, y) => { let x = 466; items.forEach(c => {
         FB.appendChild(svgEl("rect", { x: x, y: y, width: 6, height: 6, fill: SPI_CATCOL[c] }));
         const t = svgEl("text", { x: x + 8, y: y + 6, "font-size": 6.2, fill: "#5a6b6b" }); t.textContent = SPI_CATLAB[c]; FB.appendChild(t);
         x += 8 + SPI_CATLAB[c].length * 6.3 + 6;
       }); };
-      row(["reg", "app", "ndl", "tls"], 1150); row(["cha", "eff", "island"], 1166); }
-    _setGenomeFace("expr");   // render 重建面板 → 复位默认面(状态变量与 DOM 同步)
+      row(["reg", "app", "ndl", "tls"], 1144); row(["cha", "eff", "island"], 1158); }
   }
   // SCV 框(全时): 宿主吞噬体膜虚线框住全菌 + SPI-2 针穿膜(厌氧/SCV 模式下脉冲更亮) + 腔标注
   function _renderScvFrame(B, lb) {

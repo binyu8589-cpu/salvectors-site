@@ -204,9 +204,9 @@
 
     // PAI 桥接(本视图 ↔ 基因组轨道)
     const pai = svgEl("text", { x: 16, y: 544, fill: "#7a3b9c", "font-size": 9, "font-weight": 700, style: "cursor:pointer", "text-decoration": "underline" });
-    pai.textContent = "本页入侵/破膜/转位装置的基因位于 SPI-1/SPI-2 致病岛——点此跳转基因组等比坐标轨道（自动翻到「基因组轨道」页）";
+    pai.textContent = "本页入侵/破膜/转位装置的基因位于 SPI-1/SPI-2 致病岛——点此跳转基因组等比坐标轨道（代谢总览面板右栏常显）";
     const _paiRun = () => { if (window.SALPANEL && SALPANEL.jumpPai) SALPANEL.jumpPai(); };
-    const _paiTip = "<b>致病岛 = 本视图注射装置基因的基因组来源（YB1 载体复用同一套装置）</b><br><span style='color:#6b6b6b'>跳到代谢总览右侧基因组坐标面板的「基因组轨道」页：SPI-1(62c)/SPI-2(30c) 等比轨道+表达态</span>";
+    const _paiTip = "<b>致病岛 = 本视图注射装置基因的基因组来源（YB1 载体复用同一套装置）</b><br><span style='color:#6b6b6b'>跳到代谢总览右侧基因组坐标面板右栏：SPI-1(62c)/SPI-2(30c) 等比轨道+表达态</span>";
     pai.addEventListener("mouseenter", (ev) => tip(ev, _paiTip));
     pai.addEventListener("mousemove", moveTip); pai.addEventListener("mouseleave", hideTip);
     focusable(pai, "跳转基因组致病岛 to-scale 轨道", _paiRun, _paiTip);

@@ -204,9 +204,9 @@
 
     // PAI 桥接(本视图 ↔ 基因组轨道)
     const pai = svgEl("text", { x: 16, y: 544, fill: "#7a3b9c", "font-size": 9, "font-weight": 700, style: "cursor:pointer", "text-decoration": "underline" });
-    pai.textContent = "The invasion/lysis/translocation apparatus genes on this page = the SPI-1/SPI-2 islands → jump to the genome to-scale tracks (auto-switches to the «Genome tracks» page)";
+    pai.textContent = "The invasion/lysis/translocation apparatus genes on this page = the SPI-1/SPI-2 islands → jump to the genome to-scale tracks (always visible in the right column of the metabolic-overview panel)";
     const _paiRun = () => { if (window.SALPANEL && SALPANEL.jumpPai) SALPANEL.jumpPai(); };
-    const _paiTip = "<b>The islets are the genomic source of this view's injection-apparatus genes (the YB1 vector reuses the same apparatus)</b><br><span style='color:#6b6b6b'>Jump to the «Genome tracks» page of the genome-coordinate panel on the right of the metabolic overview: to-scale SPI-1 (62c) / SPI-2 (30c) tracks + expression state</span>";
+    const _paiTip = "<b>The islets are the genomic source of this view's injection-apparatus genes (the YB1 vector reuses the same apparatus)</b><br><span style='color:#6b6b6b'>Jump to the right column of the genome-coordinate panel on the right of the metabolic overview: to-scale SPI-1 (62c) / SPI-2 (30c) tracks + expression state</span>";
     pai.addEventListener("mouseenter", (ev) => tip(ev, _paiTip));
     pai.addEventListener("mousemove", moveTip); pai.addEventListener("mouseleave", hideTip);
     focusable(pai, "jump to the genomic to-scale island tracks", _paiRun, _paiTip);

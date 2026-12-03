@@ -1628,7 +1628,6 @@ window.SALPANEL = Object.assign(window.SALPANEL || {}, {
   jumpPai: () => {                                                     // W7: 药物递送视图 → 基因组致病岛轨道
     if (window.SALPANEL && SALPANEL.switchMode) SALPANEL.switchMode("map");
     if (window.SCP && window.SCPX && SCPX.curView() !== "ic") SCP.setview("ic");
-    if (window.SALPANEL && SALPANEL.genomeFaceTo) SALPANEL.genomeFaceTo("tracks");   // 落点即轨道面(#cp-genome-panel 恒含 rect,bbox 恒非空,display:none 不影响)
     setTimeout(() => {
       const svg = $("cp-cellmap"), g = $("cp-genome-panel");
       if (!svg || !g) return;

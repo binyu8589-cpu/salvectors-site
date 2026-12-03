@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T06:33:26+00:00",
-  "git_rev": "1f5d4c3498701c634bbe98f47a2377d90be22832",
+  "generated_at": "2026-12-03T01:52:07+00:00",
+  "git_rev": "10a8a865386a89963c973863ca8d9709960fa101",
   "dest": "prod",
   "flavor": "prod",
   "langs": [
@@ -9,14 +9,14 @@
   ],
   "snapshot": "build/public_snapshot",
   "snapshot_manifest": {
-    "generated_at": "2026-12-02T06:33:17+00:00",
-    "git_rev": "1f5d4c3498701c634bbe98f47a2377d90be22832",
+    "generated_at": "2026-12-03T01:51:55+00:00",
+    "git_rev": "10a8a865386a89963c973863ca8d9709960fa101",
     "files": 356
   },
   "gates": {
     "freshness": {
       "ok": true,
-      "detail": "manifest generated_at=2026-12-02T06:33:17+00:00 git_rev=1f5d4c34"
+      "detail": "manifest generated_at=2026-12-03T01:51:55+00:00 git_rev=10a8a865"
     },
     "dumps_en": {
       "ok": true,
@@ -74,19 +74,19 @@
   "ok": true,
   "totals": {
     "files": 454,
-    "bytes": 40296005,
-    "gzip_bytes": 7595293
+    "bytes": 40291015,
+    "gzip_bytes": 7594746
   },
   "dirs": {
     "zh": {
       "files": 35,
-      "bytes": 2762856,
-      "gzip_bytes": 1874709
+      "bytes": 2760417,
+      "gzip_bytes": 1874445
     },
     "en": {
       "files": 35,
-      "bytes": 2812135,
-      "gzip_bytes": 1890442
+      "bytes": 2809585,
+      "gzip_bytes": 1890158
     },
     "(root)": {
       "files": 2,
@@ -95,8 +95,8 @@
     },
     "snap": {
       "files": 373,
-      "bytes": 33383238,
-      "gzip_bytes": 2516440
+      "bytes": 33383237,
+      "gzip_bytes": 2516441
     },
     "assets": {
       "files": 9,
@@ -282,5 +282,5 @@
       "vesselimg_mu.png"
     ]
   },
-  "cache_bust": "07d5101f"
+  "cache_bust": "2005b437"
 }
