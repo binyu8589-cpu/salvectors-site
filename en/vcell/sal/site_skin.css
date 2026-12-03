@@ -1,0 +1,758 @@
+/* site_skin.css - salvectors.com chrome skin for the two cell-map shells.
+ *
+ * Canonical copy lives in salvagent/static/; salmonella/static/ holds a
+ * byte-identical twin (tests/test_cellmap_core.py enforces byte equality:
+ * edit the canonical file, then `cp` it across the two trees).
+ *
+ * Load order: LAST in <head>, after the shell's inline <style> and before
+ * the first <script>. That cascade position lets this file override the
+ * shells' token values and chrome rules at equal specificity - no
+ * !important wars (the single sanctioned exception is the [hidden] guard).
+ *
+ * Boundaries:
+ *   - Canvas/CVD-gated colours (--accent, --accent-dim, --error/--bad,
+ *     --good, --warning/--warn and every hex inside #cp-cellmap / legend
+ *     swatch rules) are pinned. This skin never re-tints them; chrome
+ *     surfaces read --ui-accent instead. scripts/check_cvd_colors.py scope
+ *     is untouched by design.
+ *   - No shadows, no transitions, no icon set, no webfonts, no dark mode.
+ *     The canvas stays the only saturated surface on the page.
+ *   - English comments only: this file is on the zh->en export surface
+ *     (site_i18n/extract_cjk.py) and CSS must not carry CJK.
+ *
+ * Scope (batch S1 / WP1 + WP3/WP4 + WP5 + WP8): sections 0-13 (section 2
+ * also restates the injected site header's inner grammar, section 13 the
+ * injected footer) and section 14 (mobile: 1:1 map pan, scrollable chip
+ * lanes, stacked toolbar/KPIs/legend, pan-hint pill). Section 6 also
+ * carries the S3 docked-compact fold (class pair set by
+ * cellmap_core.dockRail(); CSS only reacts). Section 15 is a deliberate
+ * no-op (the skin adds no animation, so there is nothing to guard).
+ */
+
+/* ------------------------------------------------------------------ */
+/* 0. Tokens                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Site palette. Values mirror the fork's assets/style.css custom
+ * properties (--navy/--blue/--teal/--green/--ink/--muted/--line/
+ * --bg-soft and the table-head background). They are mirrored by hand:
+ * if the site palette changes, update this block in the same change. */
+:root {
+  --vc-navy: #004797;     /* site --navy; source of --ui-accent (8.94:1 on #fff) */
+  --vc-blue: #23a6ed;     /* graphics and hover only: 2.71:1 on white, never text */
+  --vc-teal: #2bb5b4;     /* snapshot callout left rule, tags */
+  --vc-green: #6ace41;    /* capsule dot, KPI left rule */
+  --vc-ink: #1c2433;      /* body text */
+  --vc-muted: #5b6678;    /* secondary text */
+  --vc-line: #e3e8f0;     /* every border */
+  --vc-bg-soft: #f5f6f8;  /* page background, soft bands */
+  --vc-band: #00306a;     /* injected footer band */
+  --vc-th: #eef3fa;       /* table heads; active pill fills */
+  --vc-font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Source Han Sans SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --vc-r-btn: 6px;        /* action buttons */
+  --vc-r-tile: 8px;       /* callout band, tooltip */
+  --vc-r-img: 12px;       /* imagery */
+  --vc-r-card: 14px;      /* cards, panels */
+  --vc-r-pill: 999px;     /* every selectable/chip state */
+  /* The one chrome accent voice. Everything this skin restyles reads
+   * these two tokens, never the canvas accents. */
+  --ui-accent: var(--vc-navy);
+  --ui-accent-soft: var(--vc-th);
+}
+
+/* Honesty guard: an element carrying the hidden attribute stays hidden
+ * even when a class would give it a CSS display value (kills the
+ * "ghost pill" accident where display:inline-block outranked the UA
+ * default). Audited safe in both shells: no element pairs `hidden` with
+ * a CSS display rule today. If a future element ever needs `hidden` plus
+ * a display rule, toggle the attribute in JS instead of using display
+ * CSS - do not weaken this guard. */
+[hidden] { display: none !important; }
+
+/* Shell token bridge. The shells define a warm chalk palette in their
+ * inline :root blocks; this file re-points the chrome-safe subset onto
+ * the site tokens (the source blocks stay untouched, so the whole bridge
+ * sits in one reviewable place). --accent / --accent-dim / --error /
+ * --bad / --good / --warning / --warn are deliberately absent: they are
+ * the canvas/CVD-gated voices and every canvas rule keeps reading them. */
+:root {
+  --bg: var(--vc-bg-soft);               /* #f5f5f0 -> site soft grey */
+  --surface: #ffffff;
+  --text: var(--vc-ink);                 /* #2c2c2c -> site ink */
+  --text-secondary: var(--vc-muted);     /* #6b6b6b -> site muted */
+  --text-2: var(--vc-muted);             /* salmon alias of --text-secondary */
+  --border: var(--vc-line);              /* #e0e0d8 -> site line */
+  --radius: var(--vc-r-card);            /* 12/10px -> site card radius */
+  --shadow: none;                        /* site elevation = borders only;
+                                            functional popups keep their own
+                                            hard-coded shadows (#cp-tip) */
+  --accent-light: var(--ui-accent-soft); /* chrome hover fills -> site th bg */
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Base / type                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Chrome body voice: 13.5px/1.7 on the CJK-first site stack (site
+ * --font). Landing pages use the site reading scale (17px/1.8) and are
+ * authored separately - this file only drives the two shells. Canvas
+ * text keeps its own font stack and sizes. */
+body {
+  background: var(--vc-bg-soft);
+  color: var(--vc-ink);
+  font-family: var(--vc-font);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+/* Selection in the site's navy voice (no pale wash: must read on white
+ * and on the soft band). */
+::selection { background: var(--vc-navy); color: #ffffff; }
+
+/* One navy focus ring for chrome controls (matches the site's link
+ * voice). Canvas elements keep the shells' own focus rules. */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+/* Form controls inherit the chrome font instead of the browser default. */
+button, input, select, textarea { font-family: inherit; }
+
+/* Growth read-out and KPI figures line up digit by digit. */
+#cp-glab, .cp-kpi-v, .cp-kpi-l, .cp-kpi-u { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ */
+/* 2. Injected site header (inert until the exporter fills the         */
+/*    VC:SITE_HEADER placeholder with <div id="vcSiteHeader">).        */
+/*    Without that node none of these selectors match: the local       */
+/*    instrument never renders a site header.                          */
+/* ------------------------------------------------------------------ */
+
+/* The exporter wraps the fork header in this single-child div. A sticky
+ * element only travels within its containing block, so the pin must sit on
+ * the wrapper: its own box is exactly the 68px band that the rail offset
+ * below assumes, and the inner header (fork-verbatim rules kept) then has
+ * no room to move - the painted result matches the fork's own sticky
+ * header. In the EC shell the wrapper is a non-scrolling flex child, so
+ * this is a no-op there (the header already sat above the inner
+ * scrollport). Local state has no #vcSiteHeader: inert. */
+#vcSiteHeader { flex-shrink: 0; position: sticky; top: 0; z-index: 10; }
+
+/* Site header grammar inside the shells. The shells do not load the
+ * fork's assets/style.css, so the injected header's inner layout is
+ * restated here 1:1 from the fork (assets/style.css "header" block):
+ * sticky white band, 68px .wrap row, 38px logo, 15px ink nav with the
+ * instant --blue hover. Keep in sync by hand if the fork header changes. */
+#vcSiteHeader header.top {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--vc-line);
+  /* Both shells style a bare `header { padding; display:flex }` rule that
+   * would leak into the injected header.top and inflate it past the site's
+   * 68px band - neutralize it so the height comes from .wrap alone. */
+  padding: 0; display: block; justify-content: normal; align-items: stretch;
+  gap: normal; flex-wrap: nowrap; box-shadow: none;
+}
+#vcSiteHeader header.top .wrap {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 32px; height: 68px;
+}
+#vcSiteHeader img { max-width: 100%; display: block; }
+#vcSiteHeader header.top .brand { text-decoration: none; }
+#vcSiteHeader header.top .brand img { height: 38px; }
+#vcSiteHeader header.top nav { display: flex; gap: 26px; margin-left: auto; }
+#vcSiteHeader header.top nav a {
+  color: var(--vc-ink); text-decoration: none; font-size: 15px;
+}
+#vcSiteHeader header.top nav a:hover { color: var(--vc-blue); }
+/* Site language pill (mirrors the fork .lang); hidden in the shells - the
+ * deep-link-aware #vc-lang-switch in the tabs row takes over its job. */
+#vcSiteHeader .lang { display: none; }
+/* Current-page marker: miniature of the card .dot signature. */
+#vcSiteHeader header.top nav a.on { position: relative; color: var(--vc-navy); font-weight: 600; }
+#vcSiteHeader header.top nav a.on::after {
+  content: ""; position: absolute; left: 50%; bottom: -4px;
+  transform: translateX(-50%); width: 20px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--vc-blue), var(--vc-teal), var(--vc-green));
+}
+#vcSiteHeader header.top nav a:focus-visible { outline: 2px solid var(--vc-navy); outline-offset: 2px; }
+/* Site breakpoint behaviour: the nav collapses away on narrow screens
+ * (the site's own <=860px rule); the app bar / tabs row carry species +
+ * language instead. */
+@media (max-width: 860px) {
+  #vcSiteHeader header.top nav { display: none; }
+  #vcSiteHeader header.top .lang { margin-left: auto; }
+}
+
+/* D2 sited collapse: with the site header present the app bar hides
+ * entirely - its brand and back link are redundant next to the injected
+ * header, and everything else it used to hold (species pill, language
+ * switch, model meta line) has moved into the tabs row at the source.
+ * General-sibling selectors only (no body class, no :has()), so the rule
+ * stays inert whenever #vcSiteHeader is absent (local state keeps the
+ * app bar with brand + back link). */
+#vcSiteHeader ~ header.vc-appbar { display: none; }
+
+/* D2 sited tightening: tabs and one-line banner compress under the site
+ * header. The tabs row also loses the deep-link share sentence on the
+ * salmonella page (the live-service paths it names do not exist on the
+ * static site; the row would wrap with the relocated meta line). EC
+ * selectors key the row as a direct .main-area child, SAL as a descendant
+ * of the sibling <main>. All inert without #vcSiteHeader. */
+#vcSiteHeader ~ .mode-tabs { padding: 4px 16px; }
+#vcSiteHeader ~ main .mode-tabs { padding: 4px 16px; }
+/* Sited: the deep-link share sentence leaves the tabs row. It names the
+ * live-service paths (/lab, /sal/lab) which do not exist on the static
+ * site, and the row must stay single-line for the D2 fold budget. The
+ * local instrument keeps it (app bar state). */
+#vcSiteHeader ~ .mode-tabs .tabs-hint,
+#vcSiteHeader ~ main .mode-tabs .tabs-hint { display: none; }
+#vcSiteHeader ~ #vc-snap-banner,
+#vcSiteHeader ~ main #vc-snap-banner { margin: 6px 16px; padding: 7px 14px; }
+
+/* ------------------------------------------------------------------ */
+/* 3. App bar (both shells, both states)                                */
+/* ------------------------------------------------------------------ */
+
+header.vc-appbar {
+  min-height: 44px; display: flex; align-items: center; gap: 12px;
+  padding: 6px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--vc-line); box-shadow: none;
+}
+header.vc-appbar .vc-appbar-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;
+}
+/* Brand wordmark with the 36x4 gradient dot signature. */
+header.vc-appbar .vc-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 600; color: var(--ui-accent); white-space: nowrap;
+}
+header.vc-appbar .vc-brand::before {
+  content: ""; width: 36px; height: 4px; border-radius: 2px; flex-shrink: 0;
+  background: linear-gradient(90deg, var(--vc-blue), var(--vc-teal), var(--vc-green));
+}
+header.vc-appbar h1.vc-brand { font-size: 15px; margin: 0; }
+/* Back-home link: quiet muted text. */
+header.vc-appbar .vc-home {
+  font-size: 13px; color: var(--vc-muted); text-decoration: none; white-space: nowrap;
+}
+header.vc-appbar .vc-home:hover { color: var(--ui-accent); }
+/* Species cross-link pill: lives at the tabs row's right end in both
+ * states (moved there so the sited app bar can hide entirely). */
+.vc-species {
+  font-size: 13px; font-weight: 600; color: var(--ui-accent); text-decoration: none;
+  border: 1px solid var(--vc-line); border-radius: var(--vc-r-pill);
+  padding: 3px 12px; background: #fff; white-space: nowrap;
+}
+.vc-species:hover {
+  border-color: var(--ui-accent); background: var(--ui-accent-soft);
+}
+/* Model identity line (salmonella keeps it in the bar; E. coli in the rail). */
+header.vc-appbar .sub { font-size: 12.5px; font-weight: 400; color: var(--vc-muted); }
+header.vc-appbar .spacer { flex: 1; }
+.vc-metaline { font-size: 12.5px; font-weight: 400; color: var(--vc-muted); white-space: nowrap; }
+/* Language pill in the site .lang voice. */
+#vc-lang-switch a {
+  font-size: 13.5px; color: var(--vc-muted); text-decoration: none;
+  border: 1px solid var(--vc-line); border-radius: var(--vc-r-pill);
+  padding: 2px 12px; background: #fff; white-space: nowrap;
+}
+#vc-lang-switch a:hover { color: var(--ui-accent); border-color: var(--ui-accent); }
+
+/* ------------------------------------------------------------------ */
+/* 4. View tabs                                                         */
+/* ------------------------------------------------------------------ */
+
+/* One flattened tab strip on both shells (kills the flat-strip vs
+ * rounded-card divergence). */
+.mode-tabs {
+  background: transparent; border: 0; box-shadow: none;
+  padding: 10px 16px; margin-bottom: 0;
+}
+.mode-tab {
+  background: transparent; border: 1px solid transparent;
+  border-radius: var(--vc-r-pill); padding: 6px 14px; font-size: 14px;
+  color: var(--vc-muted); cursor: pointer; white-space: nowrap;
+}
+.mode-tab:hover { background: transparent; border-color: var(--vc-line); color: var(--vc-ink); }
+.mode-tab.on {
+  background: var(--ui-accent-soft); color: var(--ui-accent);
+  border-color: var(--ui-accent); font-weight: 600;
+}
+.mode-tabs .tabs-hint { font-size: 13px; color: var(--vc-muted); }
+
+/* Tabs-row right-end cluster (S1/WP5 D2 fold): species cross-link pill +
+ * language mirror pill (+ salmonella's model meta line). The shell hint
+ * keeps its own auto margin; the cluster takes the row's right edge and
+ * wraps as one unit onto its own right-aligned line when the row runs
+ * out of width (salmonella's long meta line does this in local state). */
+.mode-tabs .vc-tabs-right {
+  margin-left: auto; display: flex; align-items: center;
+  flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px;
+}
+.mode-tabs .vc-tabs-right .vc-metaline { white-space: normal; }
+
+/* Map-loading hint (fetchMapGenes): one SVG <text class="cp-loadhint"> drawn
+ * top-most inside #cp-cellmap while the first flux payload is in flight, in
+ * both data modes (snapshot floor read / live LP solve). The shells' core JS
+ * positions and sizes it (css-px font size divided back into viewBox units);
+ * this file only owns the colors - the white halo keeps it legible over dark
+ * edges and gene labels. Failure turns the fill to the error color. */
+.cp-loadhint {
+  fill: var(--vc-muted); font-weight: 500;
+  paint-order: stroke; stroke: var(--surface); stroke-width: 8px; stroke-linejoin: round;
+}
+.cp-loadhint.is-fail { fill: var(--error); }
+
+/* ------------------------------------------------------------------ */
+/* 5. Snapshot banner + evidence chips                                  */
+/* ------------------------------------------------------------------ */
+
+/* Snapshot banner: white card, teal left rule (the site .release idiom).
+ * The shells carry no inline style any more; everything visual lives here. */
+#vc-snap-banner {
+  margin: 12px 16px; padding: 10px 14px;
+  background: #fff; border: 1px solid var(--vc-line);
+  border-left: 3px solid var(--vc-teal); border-radius: var(--vc-r-tile);
+  font-size: 13.5px; line-height: 1.7; color: var(--vc-muted); box-shadow: none;
+}
+/* One-line lead + a details summary (the leading capsule was retired in the
+ * polish batch: the sentence itself opens with the snapshot-mode prefix and the
+ * rail already carries the evidence chip — three capsules within ~100 px read
+ * as a bug). The full sentence stays reachable inside the details block (D2). */
+#vc-snap-banner .vc-snaplead { color: var(--vc-ink); }
+#vc-snap-banner .vc-snapmore { display: inline; margin-left: 10px; }
+#vc-snap-banner .vc-snapmore summary {
+  display: inline; list-style: none; cursor: pointer;
+  font-weight: 600; color: var(--ui-accent);
+}
+#vc-snap-banner .vc-snapmore summary::-webkit-details-marker { display: none; }
+#vc-snap-banner .vc-snapmore summary::after { content: " \25B8"; font-size: 11px; }
+#vc-snap-banner .vc-snapmore[open] summary::after { content: " \25BE"; }
+#vc-snap-banner .vc-snapmore[open] { display: block; margin: 6px 0 0; }
+
+/* Provenance note beside the growth read-out: plain muted text in the
+ * .vc-metaline voice (no pill chrome). The old snapshot chip is retired -
+ * the snapshot banner's first sentence is the snapshot-mode marker, and
+ * snapshotUI's [data-vc-snap-only] sweep simply finds no elements now. */
+.vc-refnote {
+  display: inline-block; margin-left: 8px;
+  font-size: 12.5px; font-weight: 400; color: var(--vc-muted);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Instrument rail (toolbar + conditions + KPIs, sticky)             */
+/* ------------------------------------------------------------------ */
+
+.vc-rail {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border-bottom: 1px solid var(--vc-line);
+}
+/* The 36x4 gradient dot species marker, planted at the rail's left end. */
+.vc-rail::before {
+  content: ""; position: absolute; left: 0; bottom: -1px;
+  width: 36px; height: 4px; border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, var(--vc-blue), var(--vc-teal), var(--vc-green));
+}
+/* Full-bleed inside each tree's panel card (padding values measured from
+ * the shells: EC .cpanel 20px 22px 60px, SAL .panel 16px 18px). */
+#computeRoot .vc-rail { margin: -20px -22px 8px; padding: 10px 22px; }
+main .vc-rail { margin: -16px -18px 8px; padding: 10px 18px; }
+/* Salmonella sited state: stick below the 68px injected site header.
+ * Local state has no site header, so the base top:0 applies. */
+#vcSiteHeader ~ main .vc-rail { top: 68px; }
+@media (max-width: 700px) {
+  .vc-rail { position: static; }
+}
+
+/* Docked-compact fold (S3). While the rail is pinned and the reader keeps
+ * scrolling down, cellmap_core.dockRail() marks it .is-stuck and folds it
+ * to .is-docked: a single ~44px row (growth read-out, medium select,
+ * condition pills) so the canvas gets the viewport back. Scrolling up,
+ * hovering the rail, keyboard focus, or tapping the folded row unfolds it
+ * again - that state machine lives in the JS; this file only reacts to the
+ * two classes and never adds or removes text (the zh->en export surface
+ * stays untouched). Inert by construction on <=700px: the rail is static
+ * there, so the JS never sets the classes. (.is-stuck alone carries no
+ * chrome today - the bottom rule already reads as the pinned edge; it is
+ * the JS state hook both modes share.) */
+.vc-rail.is-docked {
+  flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+  padding-top: 4px; padding-bottom: 4px;
+  /* Narrow desktops: the folded row is one lane and never wraps. */
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+/* Horizontal clipping would cut the species marker off the rail's bottom
+ * edge - keep it inside the fold's padding box. */
+.vc-rail.is-docked::before { bottom: 0; }
+/* Both rows on one line: growth + medium left, condition pills after.
+ * nowrap and the margin reset outrank the shells' stacked-state rules at
+ * higher specificity (no !important). */
+.vc-rail.is-docked .cp-toolbar,
+.vc-rail.is-docked .cp-condrow { flex: 0 0 auto; flex-wrap: nowrap; margin: 0; overflow: visible; }
+/* The fold: model meta line, action buttons, the carbon label, the
+ * condition label/hint and the whole KPI band leave the row - the
+ * provenance note (.vc-refnote below) is the one honesty marker that
+ * stays - #cp-kpis needs the id in the selector to outrank the shells'
+ * display rules (and it is rewritten by innerHTML at runtime, so its
+ * content is never relied on). */
+.vc-rail.is-docked .cp-toolbar .vc-metaline,
+.vc-rail.is-docked .cp-btn,
+.vc-rail.is-docked label[for="cp-medium"],
+.vc-rail.is-docked .cp-condlab,
+.vc-rail.is-docked .cp-condhint,
+.vc-rail.is-docked #cp-kpis { display: none; }
+/* Docked fold keeps the provenance note at the fold's smaller voice. */
+.vc-rail.is-docked .vc-refnote { font-size: 11px; }
+/* The padding-block override must beat #computeRoot .vc-rail (EC) and
+ * main .vc-rail (SAL). */
+#computeRoot .vc-rail.is-docked,
+main .vc-rail.is-docked { padding-top: 4px; padding-bottom: 4px; }
+/* Affordance: a quiet caret glued to the row's right edge (same glyph
+ * family as the toggle buttons) hints that the rail unfolds on hover; it
+ * stays pinned to the scrollport edge when the folded row overflows. */
+.vc-rail.is-docked::after {
+  content: "\25BE"; flex: 0 0 auto;
+  position: sticky; right: 0;
+  margin-left: 6px; padding-left: 8px;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  color: var(--vc-muted); background: var(--surface);
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Toolbar and action buttons                                        */
+/* ------------------------------------------------------------------ */
+
+#cp-glab { font-size: 15px; font-weight: 600; color: var(--vc-ink); }
+/* Growth row may wrap its evidence chips below the read-out on narrow
+ * viewports (the chips never overflow the panel edge). */
+.cp-growth { flex-wrap: wrap; }
+.cp-toolbar select, .cp-regrow select, .cpanel select {
+  border: 1px solid var(--vc-line); border-radius: var(--vc-r-btn);
+  background: #fff; padding: 8px 10px;
+}
+/* Action buttons: navy outline on white (hierarchy carried by type, not
+ * saturated slabs). The generic-button scope keeps the salmonella global
+ * `button` rule from leaking (and out of any injected footer link row). */
+.cp-btn, #cp-map button:not(.cp-chip):not(.cp-condpill),
+          .panel button:not(.cp-chip):not(.cp-condpill), footer button:not(.cp-chip):not(.cp-condpill) {
+  background: #fff; color: var(--ui-accent);
+  border: 1px solid var(--ui-accent); border-radius: var(--vc-r-btn);
+  padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.cp-btn:hover, #cp-map button:not(.cp-chip):not(.cp-condpill):hover,
+          .panel button:not(.cp-chip):not(.cp-condpill):hover, footer button:not(.cp-chip):not(.cp-condpill):hover {
+  background: var(--ui-accent-soft);
+}
+/* Disabled live-only controls finally look off: dashed outline + muted
+ * text + faded body + not-allowed cursor (unmistakable off-state at a
+ * glance; hover guard keeps parity if sheets reorder). */
+.cp-btn:disabled, #cp-map button:not(.cp-chip):not(.cp-condpill):disabled,
+          .panel button:not(.cp-chip):not(.cp-condpill):disabled, footer button:not(.cp-chip):not(.cp-condpill):disabled {
+  background: #fff; border: 1px dashed var(--vc-line);
+  color: var(--vc-muted); cursor: not-allowed; opacity: .55;
+}
+.cp-btn:disabled:hover, #cp-map button:not(.cp-chip):not(.cp-condpill):disabled:hover,
+          .panel button:not(.cp-chip):not(.cp-condpill):disabled:hover,
+          footer button:not(.cp-chip):not(.cp-condpill):disabled:hover {
+  background: #fff;
+}
+.cp-btn.ghost { background: #fff; color: var(--vc-ink); border: 1px solid var(--vc-line); }
+.cp-btn.ghost:hover { background: var(--vc-bg-soft); }
+.cp-btn.toggle::after { content: " \25B6"; font-size: .8em; font-weight: 700; opacity: .75; }
+.cp-btn.toggle.open { background: var(--ui-accent-soft); color: var(--ui-accent); }
+.cp-btn.toggle.open::after { content: " \25BE"; }
+.toolgroup {
+  background: var(--vc-bg-soft); border: 1px solid var(--vc-line);
+  border-radius: var(--vc-r-card);
+}
+.toolgroup .tg-label { font-size: 13px; font-weight: 600; color: var(--vc-ink); }
+
+/* Hint split: visible lead sentence + collapsible reading guide. */
+.cp-hint-lead { color: var(--vc-ink); }
+.vc-guide { margin: 4px 0 0; }
+.vc-guide summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--ui-accent);
+}
+.vc-guide summary::-webkit-details-marker { display: none; }
+.vc-guide summary::before { content: "\25B8"; font-size: 11px; color: var(--vc-muted); }
+.vc-guide[open] summary::before { content: "\25BE"; }
+.cp-hint-body { font-size: 13px; color: var(--vc-muted); margin-top: 2px; }
+
+/* ------------------------------------------------------------------ */
+/* 8. View chips, condition pills (echo palettes re-asserted)           */
+/* ------------------------------------------------------------------ */
+
+.cp-chip {
+  border: 1px solid var(--vc-line); background: #fff;
+  border-radius: var(--vc-r-pill); padding: 4px 13px;
+  font-size: 13.5px; color: var(--vc-muted); cursor: pointer;
+}
+.cp-chip:hover { border-color: var(--ui-accent); color: var(--ui-accent); background: #fff; }
+.cp-viewchip.on {
+  background: var(--ui-accent-soft); color: var(--ui-accent);
+  border-color: var(--ui-accent); font-weight: 600;
+}
+/* Condition pills: same pill base, hue fills preserved - these are canvas
+ * echo state signals (anoxic purple / EA green / numeric blue); the base
+ * restyle above must not bleed into them. */
+.cp-condpill {
+  border: 1px solid var(--vc-line); background: #fff;
+  border-radius: var(--vc-r-pill); padding: 3px 11px;
+  font-size: 13px; font-weight: 600; color: var(--vc-ink); cursor: pointer;
+}
+.cp-condpill:hover { border-color: var(--ui-accent); }
+.cp-condpill.anoxic { background: #3b2f5a; color: #e8e2f7; border-color: #8b5e9e; }
+.cp-condpill.ea { color: #5a8f3a; }
+.cp-condpill.ea.on { background: #eaf4e4; border-color: #5a8f3a; }
+.cp-condpill.num.on { background: #eef4fb; border-color: #2c5fa8; color: #2c5fa8; }
+
+/* ------------------------------------------------------------------ */
+/* 9. KPI fact cards                                                    */
+/* ------------------------------------------------------------------ */
+
+#cp-kpis .cp-kpi {
+  background: #fff; border: 1px solid var(--vc-line);
+  border-left: 3px solid var(--vc-green);
+  border-radius: var(--vc-r-btn); padding: 10px 12px;
+}
+#cp-kpis .cp-kpi-v { font-size: 22px; font-weight: 600; color: var(--ui-accent); line-height: 1.15; }
+#cp-kpis .cp-kpi-u, #cp-kpis .cp-kpi-l { font-size: 12.5px; font-weight: 400; color: var(--vc-muted); }
+#cp-kpis .cp-kpi-csrc { background: #eff6ff; border-color: #bcd5f5; border-left-color: var(--vc-blue); }
+
+/* ------------------------------------------------------------------ */
+/* 10. Canvas frame, legend caption band, reading guide extras          */
+/* ------------------------------------------------------------------ */
+
+/* The canvas is glass: the frame is chrome, every pixel inside is not. */
+#cp-mapwrap {
+  background: #fff; border: 1px solid var(--vc-line);
+  border-radius: var(--vc-r-card) var(--vc-r-card) 0 0; border-bottom: 0;
+}
+/* Legend fused as the frame's caption band (adjacent sibling in both shells). */
+.cp-maplegend {
+  background: var(--vc-bg-soft); border: 1px solid var(--vc-line); border-top: 0;
+  border-radius: 0 0 var(--vc-r-card) var(--vc-r-card);
+  font-size: 12.5px; color: var(--vc-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. Tooltip / toast                                                  */
+/* ------------------------------------------------------------------ */
+
+/* The tooltip keeps its functional shadow (the one sanctioned elevation). */
+#cp-tip {
+  background: #fff; border: 1px solid var(--vc-line);
+  border-radius: var(--vc-r-tile); font-size: 13.5px;
+  box-shadow: 0 8px 24px rgba(12, 30, 60, .14);
+}
+#cp-tip b { color: var(--ui-accent); }
+
+/* ------------------------------------------------------------------ */
+/* 12. Cards, tables, result pills, focus voices                        */
+/* ------------------------------------------------------------------ */
+
+.cp-card { border-radius: var(--vc-r-card); box-shadow: none; }
+.cp-card .gh { font-size: 16px; font-weight: 600; color: var(--vc-ink); }
+.cp-ptab th { background: var(--vc-th); color: var(--ui-accent); }
+.cp-target {
+  background: var(--ui-accent-soft); border-color: var(--ui-accent); color: var(--vc-ink);
+}
+.stat b { color: var(--ui-accent); }
+input:focus, select:focus { outline-color: var(--ui-accent); }
+.cp-input input:focus { border-color: var(--ui-accent); }
+.cp-chip:focus-visible, .cp-btn:focus-visible, .cp-condpill:focus-visible,
+.mode-tab:focus-visible, #cp-cellmap [role="button"]:focus-visible {
+  outline: 2px solid var(--ui-accent); outline-offset: 1px;
+}
+/* Result pills keep their hue families (ess/ko echoes); radius to the site
+ * button vocabulary. */
+.cp-pill { border-radius: var(--vc-r-btn); }
+
+/* ------------------------------------------------------------------ */
+/* 13. Footer bands and essays                                          */
+/* ------------------------------------------------------------------ */
+
+/* Salmonella methods essay: a proper soft section with a top hairline,
+ * sitting above the injected site footer. */
+footer.vc-essay {
+  background: var(--vc-bg-soft); border-top: 1px solid var(--vc-line);
+  margin: 26px 0 0; max-width: none;
+  padding: 18px max(24px, calc((100% - 1132px) / 2));
+  font-size: 13.5px; line-height: 1.8; color: var(--vc-muted);
+}
+footer.vc-essay b { color: var(--ui-accent); font-weight: 600; }
+footer.vc-essay a { color: var(--ui-accent); }
+
+/* Injected site footer + disclaimer band (the exporter fills the
+ * VC:SITE_FOOTER placeholder with <div id="vcSiteFooter">; inert until
+ * then). Voices restated 1:1 from the fork (assets/style.css "contact +
+ * footer" block). Inside the E. coli shell the wrapper sits at the end of
+ * the #computeRoot scrollport; in the salmonella shell it follows the
+ * methods essay as a body-level sibling. */
+#vcSiteFooter img { max-width: 100%; display: block; }
+#vcSiteFooter footer {
+  /* Full-bleed band: the salmonella shell styles a bare `footer` (essay
+   * measure, 1180px centered) - neutralize max-width/margin so the band
+   * reads like the fork's own footer. */
+  background: var(--vc-band); color: #a9bbd8;
+  font-size: 14px; line-height: 1.8; padding: 36px 0;
+  max-width: none; margin: 26px 0 0;
+}
+#vcSiteFooter footer .wrap {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center;
+  justify-content: space-between;
+}
+#vcSiteFooter footer a { color: #a9bbd8; white-space: nowrap; }
+#vcSiteFooter footer img { height: 40px; }
+#vcSiteFooter .disclaimer {
+  background: #00265a; color: #8295b6;
+  font-size: 12.5px; line-height: 1.7; padding: 18px 0;
+}
+#vcSiteFooter .disclaimer .wrap {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 14. Responsive                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Mobile strategy (SPEC section 6 / batch S1 WP8): the map is a desktop
+ * instrument; on narrow screens it is made pannable at 1:1 instead of
+ * fake-responsive. One chrome breakpoint (860px = the site's own) reflows
+ * every chrome surface. A second, deliberately narrow cut (700px) exists
+ * only for the two device-class decisions the SPEC pins: the instrument
+ * rail stops sticking (the stacked rail would eat >20% of a phone
+ * viewport and it already reflows at 860px), and the pan-hint pill shows.
+ * Nothing else may introduce a third breakpoint. */
+@media (max-width: 860px) {
+  /* --- 1:1 pan: the canvas becomes a horizontal scrollport --- */
+  /* The shells set overflow:hidden on the frame; this file loads last, so
+   * the equal-specificity override wins. touch-action:pan-x pan-y (WP8
+   * measured deviation from the SPEC's literal "pan-x"): touch-action is
+   * intersected along the whole gesture chain, so pan-x alone DISABLES
+   * vertical scrolling for any touch that starts on the map - the map
+   * fills a phone viewport and page scroll would be dead on it. pan-x
+   * pan-y lets the browser axis-lock instead: horizontal swipes pan the
+   * map, vertical swipes scroll the page / #computeRoot (verified with a
+   * touch-emulated CDP context). Pinch-zoom starting on the map stays
+   * disabled - accepted, the map already renders at full size. */
+  #cp-mapwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  /* min-width pins the render to 1:1 so gene/enzyme labels keep their
+   * designed 8.5-9.5px sizes instead of shrinking to ~3px at 390px.
+   * 1040 = viewBox width of the portrait whole-cell maps (EC ic
+   * 1040x1420; SAL ic 1040x1660, spi 1040x2052). Wider tile views (up to
+   * 1160 units) still shrink a little (>=0.9x); narrower ones (carb 920,
+   * SAL flag 780) upscale - every view stays pannable and readable. */
+  #cp-cellmap { min-width: 1040px; }
+
+  /* --- single scrollable lanes: tabs, view chips, condition pills --- */
+  .mode-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .mode-tabs .tabs-hint { white-space: nowrap; }
+  /* Species pill + language pill used to ride the lane's right edge as a
+   * sticky end cap - which is exactly what hid the tabs on a phone: the
+   * pinned, opaque cap sat ON TOP of the scrollport and covered every tab
+   * scrolled beneath it (on EC the whole 药物靶点/扰动模拟/产物设计/档案 run,
+   * on SAL the active tumor tab at boot). The cap is back in flow at the
+   * lane's end: nothing overlaps the tabs, all tabs are reachable, and the
+   * pills are reached by the same scroll (edge fade below is the cue). The
+   * salmonella model meta line is desktop chrome and leaves the lane here:
+   * at 390px it alone measures ~900px, wider than the scrollport; the
+   * identity line stays in the tabs row at >=861px (and on the landing
+   * cards). The shells' core JS additionally scrolls the active tab into
+   * view on switch / deep-link restore (sal_core/compute _tabIntoView). */
+  .mode-tabs .vc-tabs-right {
+    position: static; flex-wrap: nowrap; flex: 0 0 auto;
+    padding-left: 10px; padding-right: 16px;
+  }
+  .mode-tabs .vc-tabs-right .vc-metaline { display: none; }
+  /* Edge fade = "this lane scrolls" cue. The classes are set from measured
+   * overflow state by the shells' core JS (_watchTabsLane): a fully-scrolled-
+   * into-view side never fades, so reachable content is never dimmed. */
+  .mode-tabs.vc-lane-l {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24px);
+  }
+  .mode-tabs.vc-lane-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent 100%);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent 100%);
+  }
+  .mode-tabs.vc-lane-l.vc-lane-r {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .cp-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .cp-chips .cp-chip { flex: 0 0 auto; white-space: nowrap; }
+  .cp-condrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .cp-condrow .cp-condpill, .cp-condrow .cp-condlab,
+  .cp-condrow .cp-condhint { flex: 0 0 auto; }
+
+  /* --- toolbar stacks: growth row, carbon select, then action buttons --- */
+  .cp-toolbar { row-gap: 8px; }
+  .cp-toolbar .cp-growth { flex: 1 1 100%; }
+  /* min-width:0 lets a native select shrink below its widest option text
+   * (the SAL medium list carries long labels); the chosen option then
+   * truncates instead of pushing the row wide. */
+  .cp-toolbar select { flex: 1 1 130px; min-width: 0; }
+  /* The docked fold (S3) reuses this breakpoint (dock only engages while
+   * the rail is sticky, i.e. above 700px): un-stack the toolbar pieces the
+   * mobile rules above would force so the folded line stays one line. */
+  .vc-rail.is-docked .cp-toolbar .cp-growth { flex: 0 0 auto; }
+  .vc-rail.is-docked .cp-toolbar select { flex: 0 1 auto; }
+
+  /* --- KPI grid: two columns; carbon-source + note tiles take full rows --- */
+  #cp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #cp-kpis .cp-kpi { min-width: 0; }
+  #cp-kpis .cp-kpi-csrc, #cp-kpis .cp-kpi-note { grid-column: 1 / -1; }
+
+  /* --- legend stacks: items wrap their text, separators become rules --- */
+  .cp-maplegend { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cp-maplegend .lg { white-space: normal; }
+  .cp-maplegend .lgsep { width: auto; height: 1px; align-self: stretch; margin: 2px 0; }
+
+  /* --- tumour panel ⓪ YB1 chart + ③ spatial strip: fixed-width figures on a
+   * phone lane --- The ⓪ banner (fixed 520px figure + one-line slider row) and
+   * the ③ spatial small-multiples strip pin their figure wrappers flex:0 0 auto
+   * inline (untouchable from a stylesheet without !important), so at phone
+   * width each pair measures 494-578px and used to drag the whole page into
+   * horizontal scroll. Same answer as the map above: the fixed-size instrument
+   * stays 1:1 and its own block becomes the horizontal scrollport - #blk-yb1 /
+   * #spatAnim take the lane, the chart rows scroll inside them, and the page
+   * itself stops overflowing. The rules key on salmonella tumour panel ids
+   * only, so they are inert in the EC shell. Desktop (>860px) unchanged. */
+  #blk-yb1, #spatAnim { overflow-x: auto; max-width: 100%; }
+  #tumorPanel .row { overflow-x: auto; max-width: 100%; }
+}
+
+/* Pan-hint pill: shown only on the device class where panning is the
+ * primary reading gesture (SPEC section 6 pins <=700px). CSS-only: the
+ * markup is a plain div in both shells (data-i18n carrier ec.panHint /
+ * sal.panHint) and this file toggles it with display - never with the
+ * hidden attribute, because the global [hidden] guard would outrank any
+ * media-query display rule. */
+.vc-panhint {
+  display: none; align-items: center; justify-content: center; gap: 8px;
+  margin: 0 0 8px; padding: 4px 14px;
+  border: 1px solid var(--vc-line); border-radius: var(--vc-r-pill);
+  background: var(--surface); font-size: 12.5px; color: var(--vc-muted);
+}
+.vc-panhint::before { content: "\2194"; font-size: 13px; color: var(--ui-accent); }
+@media (max-width: 700px) {
+  .vc-panhint { display: flex; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 15. Reduced motion                                                   */
+/* ------------------------------------------------------------------ */
+
+/* Deliberate no-op: this skin defines no transition, animation or smooth
+ * scroll, so there is nothing to degrade. The shells' own reduced-motion
+ * fallbacks stay untouched. */

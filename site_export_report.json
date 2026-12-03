@@ -1,0 +1,286 @@
+{
+  "generated_at": "2026-12-03T01:52:07+00:00",
+  "git_rev": "10a8a865386a89963c973863ca8d9709960fa101",
+  "dest": "prod",
+  "flavor": "prod",
+  "langs": [
+    "zh",
+    "en"
+  ],
+  "snapshot": "build/public_snapshot",
+  "snapshot_manifest": {
+    "generated_at": "2026-12-03T01:51:55+00:00",
+    "git_rev": "10a8a865386a89963c973863ca8d9709960fa101",
+    "files": 356
+  },
+  "gates": {
+    "freshness": {
+      "ok": true,
+      "detail": "manifest generated_at=2026-12-03T01:51:55+00:00 git_rev=10a8a865"
+    },
+    "dumps_en": {
+      "ok": true,
+      "detail": "双语 dump 变体齐全且零残余中文;死清单排除 3 个 dump"
+    },
+    "chat_zero": {
+      "ok": true,
+      "detail": "chat.js/ChatKit/data-mode=chat/对话/copilotRoot 零命中"
+    },
+    "endpoints_unreachable": {
+      "ok": true,
+      "detail": "sessions/auth/query/status 零引用"
+    },
+    "override_anchors": {
+      "ok": true,
+      "detail": "全部 override 源侧锚串命中(单条≥1/多重等数/正则恰1)+键名随壳外链"
+    },
+    "internal_codes_zero": {
+      "ok": true,
+      "detail": "内部代号 SAL-00x/IND- 全导出面零命中(YB1=公司产品名随 2026-12-01 拍板恢复进站;公司自有公开文本两类豁免:官网镜像页+注入站点 chrome;报告自身不带门禁词)"
+    },
+    "product_present": {
+      "ok": true,
+      "detail": "sal tumor 恢复面在场(tab/面板/渲染器/invasion 显微图)"
+    },
+    "tumor_flag": {
+      "ok": true,
+      "detail": "ec 壳模式枚举零 tumor 残留;sal 壳 tumor 面在场(拍板正向)"
+    },
+    "cjk_en": {
+      "ok": true,
+      "detail": "en 树 CJK 全部映射或白名单"
+    },
+    "links": {
+      "ok": true,
+      "detail": "内部 href/src 全部可达"
+    },
+    "no_root_absolute": {
+      "ok": true,
+      "detail": "无根绝对 href/src"
+    },
+    "js_assets": {
+      "ok": true,
+      "detail": "JS 内媒体资产字面量全部落到产出"
+    },
+    "tiles_order": {
+      "ok": true,
+      "detail": "tiles_data.js 先于 tiles.js"
+    },
+    "js_syntax": {
+      "ok": true,
+      "detail": "node --check 全部 .js 产物通过"
+    }
+  },
+  "ok": true,
+  "totals": {
+    "files": 454,
+    "bytes": 40291015,
+    "gzip_bytes": 7594746
+  },
+  "dirs": {
+    "zh": {
+      "files": 35,
+      "bytes": 2760417,
+      "gzip_bytes": 1874445
+    },
+    "en": {
+      "files": 35,
+      "bytes": 2809585,
+      "gzip_bytes": 1890158
+    },
+    "(root)": {
+      "files": 2,
+      "bytes": 4350,
+      "gzip_bytes": 1300
+    },
+    "snap": {
+      "files": 373,
+      "bytes": 33383237,
+      "gzip_bytes": 2516441
+    },
+    "assets": {
+      "files": 9,
+      "bytes": 1333426,
+      "gzip_bytes": 1312402
+    }
+  },
+  "dumps_en": {
+    "rendered": {
+      "ec": [
+        "drugtargets",
+        "prioritize",
+        "transfer"
+      ],
+      "sal": [
+        "drugtargets",
+        "esm_stats",
+        "infection",
+        "prioritize",
+        "realvessel",
+        "regulator_tfs",
+        "salcom",
+        "spatial",
+        "spatial_src_maze",
+        "spatial_src_shoulder",
+        "tnseq",
+        "tumor",
+        "tumor_landscape"
+      ]
+    },
+    "dead_excluded": [
+      "ec/api/wholecell_layout.json",
+      "sal/api/salfit.json",
+      "sal/api/validate.json"
+    ],
+    "variants": [
+      "snap/ec/api/drugtargets_en.json",
+      "snap/ec/api/prioritize_en.json",
+      "snap/ec/api/transfer_en.json",
+      "snap/sal/api/drugtargets_en.json",
+      "snap/sal/api/esm_stats_en.json",
+      "snap/sal/api/infection_en.json",
+      "snap/sal/api/prioritize_en.json",
+      "snap/sal/api/realvessel_en.json",
+      "snap/sal/api/regulator_tfs_en.json",
+      "snap/sal/api/salcom_en.json",
+      "snap/sal/api/spatial_en.json",
+      "snap/sal/api/spatial_src_maze_en.json",
+      "snap/sal/api/spatial_src_shoulder_en.json",
+      "snap/sal/api/tnseq_en.json",
+      "snap/sal/api/tumor_en.json",
+      "snap/sal/api/tumor_landscape_en.json"
+    ],
+    "stats": {
+      "snap/ec/api/prioritize_en.json": {
+        "han_occurrences": 21,
+        "unique_values": 2,
+        "translated_occurrences": 21,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/ec/api/transfer_en.json": {
+        "han_occurrences": 1,
+        "unique_values": 1,
+        "translated_occurrences": 1,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/ec/api/drugtargets_en.json": {
+        "han_occurrences": 5,
+        "unique_values": 4,
+        "translated_occurrences": 5,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/esm_stats_en.json": {
+        "han_occurrences": 26,
+        "unique_values": 20,
+        "translated_occurrences": 26,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/regulator_tfs_en.json": {
+        "han_occurrences": 31,
+        "unique_values": 24,
+        "translated_occurrences": 31,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/drugtargets_en.json": {
+        "han_occurrences": 93,
+        "unique_values": 31,
+        "translated_occurrences": 93,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/prioritize_en.json": {
+        "han_occurrences": 37,
+        "unique_values": 13,
+        "translated_occurrences": 37,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/tnseq_en.json": {
+        "han_occurrences": 43,
+        "unique_values": 23,
+        "translated_occurrences": 43,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/infection_en.json": {
+        "han_occurrences": 40,
+        "unique_values": 35,
+        "translated_occurrences": 40,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/salcom_en.json": {
+        "han_occurrences": 24,
+        "unique_values": 24,
+        "translated_occurrences": 24,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/tumor_en.json": {
+        "han_occurrences": 7,
+        "unique_values": 7,
+        "translated_occurrences": 7,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/tumor_landscape_en.json": {
+        "han_occurrences": 2,
+        "unique_values": 2,
+        "translated_occurrences": 2,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/spatial_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/realvessel_en.json": {
+        "han_occurrences": 2,
+        "unique_values": 2,
+        "translated_occurrences": 2,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/spatial_src_shoulder_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
+      },
+      "snap/sal/api/spatial_src_maze_en.json": {
+        "han_occurrences": 3,
+        "unique_values": 3,
+        "translated_occurrences": 3,
+        "residual_occurrences": 0,
+        "residual_values": []
+      }
+    }
+  },
+  "en_note": {
+    "visible": false,
+    "residual_cjk": 0,
+    "residual_dumps": 0
+  },
+  "media_shipped": {
+    "invasion": [
+      "invasion_a.jpg",
+      "invasion_b.jpg"
+    ],
+    "vesselimg": [
+      "vesselimg.png",
+      "vesselimg_maze.png",
+      "vesselimg_maze_mu.png",
+      "vesselimg_mu.png"
+    ]
+  },
+  "cache_bust": "2005b437"
+}

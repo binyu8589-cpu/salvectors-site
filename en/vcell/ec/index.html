@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="canonical" href="https://salvectors.com/en/vcell/ec/">
+<link rel="alternate" hreflang="zh-CN" href="https://salvectors.com/en/vcell/ec/">
+<link rel="alternate" hreflang="en" href="https://salvectors.com/zh/vcell/ec/">
+<link rel="alternate" hreflang="x-default" href="https://salvectors.com/en/vcell/ec/">
+<title>Virtual E. coli cell</title>
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --text: #2c2c2c;
+    --text-secondary: #6b6b6b;
+    --border: #e0e0d8;
+    --accent: #2a7f62;
+    --accent-dim: #3ca082;
+    --accent-light: #e8f5e9;
+    --user-bubble: #e8f5e9;
+    --assistant-bubble: #ffffff;
+    --warning: #8a6d1a;
+    --error: #c0392b;
+    --sidebar-width: 260px;
+    --tier-gem: #2a7f62;
+    --tier-plm: #3a7ca5;
+    --tier-ppu: #8e6ab3;
+    --tier-stub: #999;
+    --tier-ood: #c0392b;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+  }
+
+
+  /* ================================================================
+     Main area
+     ================================================================ */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  header .sess-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 400px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  header .meta { font-size: 0.8rem; color: var(--text-secondary); flex-shrink: 0; }
+
+
+  /* ---- toast ---- */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 10px 22px; border-radius: 20px;
+    font-size: 0.85rem; z-index: 200; opacity: 0; transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+
+  /* ---- mode tabs: 计算视图切换（本地模式另有 chat 视图，公开模式剥离） ---- */
+  .mode-tabs {
+    display: flex; gap: 4px; padding: 7px 12px; flex-wrap: wrap;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mode-tabs .tabs-hint { margin-left: auto; font-size: .72rem; color: var(--text-secondary); align-self: center; }
+  /* 键盘可达（批5c）::focus-visible 只在键盘导航时出环,鼠标点击不打环 */
+  .cp-chip:focus-visible, .cp-btn:focus-visible, .cp-condpill:focus-visible, .mode-tab:focus-visible,
+  #cp-cellmap [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .mode-tab {
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 6px 12px; font-size: .82rem; color: var(--text-secondary);
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .mode-tab:hover { background: #f0f4f2; color: var(--text); }
+  .mode-tab.on { background: var(--accent-light); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  /* ---- 交互计算面板（原生，独立于 webapp.py） ---- */
+  .compute-root { flex: 1; overflow-y: auto; background: var(--bg); scroll-behavior: smooth; }
+  .cpanel { max-width: 940px; margin: 0 auto; padding: 20px 22px 60px; display: flex; flex-direction: column; gap: 10px; }
+  /* 细胞图面板加宽：竖版 ic 总图 9px 字号在 940px 里被缩到 ~8.1px，低于可读下限 */
+  #cp-map.cpanel { max-width: 1140px; }
+  .cp-title { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+  .cp-subtitle { display: flex; align-items: center; gap: 10px; font-size: .92rem; font-weight: 600; color: var(--text); }
+  .cp-subtitle .cp-btn { margin-left: auto; }
+  .cp-hint { font-size: .84rem; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+  .cp-muted { font-size: .85rem; color: var(--text-secondary); line-height: 1.55; }
+  .cp-divider { height: 1px; background: var(--border); margin: 12px 0 2px; }
+  .cp-input { display: flex; gap: 8px; align-items: center; }
+  .cp-input input { flex: 1; border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; font-size: .95rem; font-family: inherit; outline: none; background: #fff; }
+  .cp-input input:focus { border-color: var(--accent); }
+  .cp-btn { background: var(--accent); color: #fff; border: none; border-radius: 9px; padding: 10px 18px; font-size: .9rem; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .cp-btn:hover { background: var(--accent-dim); }
+  .cp-btn.ghost { background: #eef2ef; color: var(--text); border: 1px solid var(--border); }
+  .cp-btn.ghost:hover { background: #e2eae5; }
+  /* 可展开/收回的动作按钮：▶ 折叠 / ▼ 展开；展开态背景高亮，提示"再点可收回" */
+  .cp-btn.toggle::after { content: " ▶"; font-size: .8em; font-weight: 700; opacity: .75; }
+  .cp-btn.toggle.open::after { content: " ▼"; }
+  .cp-btn.toggle.open { background: var(--accent-dim); }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-chip { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 4px 12px; font-size: .82rem; color: var(--text-secondary); cursor: pointer; font-family: inherit; }
+  .cp-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .cp-viewrow { margin: 8px 0 4px; }
+  .cp-viewchip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .cp-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cp-toolbar .cp-growth { margin-right: auto; }   /* 生长徽标左锚，动作按钮右侧成组 */
+  .cp-growth { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; }
+  .cp-toolbar select, .cp-regrow select, .cpanel select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: .88rem; font-family: inherit; background: #fff; color: var(--text); outline: none; cursor: pointer;
+  }
+  /* 调控/抗生素两组并排等宽卡片（原一行挤 6 个控件，窄屏换行后错乱） */
+  .cp-regrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: .84rem; color: var(--text-secondary); }
+  .toolgroup { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; min-width: 0; }
+  .toolgroup .tg-label { white-space: nowrap; font-weight: 600; }
+  .toolgroup select { flex: 1; min-width: 0; }
+  @media (max-width: 760px) { .cp-regrow { grid-template-columns: 1fr; } }
+  .cp-slider { display: flex; align-items: center; gap: 10px; margin: 2px 0; font-size: .85rem; color: var(--text-secondary); }
+  .cp-slider .cp-slabel { min-width: 168px; flex: 0 0 auto; }
+  .cp-slider .cp-slabel i { color: var(--accent); font-style: normal; font-weight: 600; }
+  .cp-slider input[type=range] { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .cp-minfo { padding: 11px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: .9rem; line-height: 1.55; min-height: 20px; }
+
+  /* cell map SVG (light theme) — 2026-08-18 字体改细笔画+缩小：细字重 sans（数字/基因名仍等宽数字对齐），
+     密集细胞图里 UI 字体比 monospace 笔画细 ~40%，字号全面下调 */
+  #cp-mapwrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  #cp-cellmap { width: 100%; height: auto; display: block; aspect-ratio: 700 / 500;
+    font-family: "Helvetica Neue", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Segoe UI", sans-serif; }
+  #cp-cellmap text { font-variant-numeric: tabular-nums; }
+  #cp-cellmap .cellwall { fill: none; }
+  #cp-cellmap .edge { fill: none; stroke-linecap: round; transition: stroke-width .4s, stroke .3s; }
+  #cp-cellmap .edge.off { stroke: #d3d8d2; stroke-width: 1.4px; }
+  #cp-cellmap .edge.ko { stroke: var(--error); stroke-width: 2.4px; stroke-dasharray: 4 4; }
+  #cp-cellmap .glabel { fill: #2c5fa8; font: 400 9.5px "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; letter-spacing: .1px; cursor: pointer; }
+  #cp-cellmap .glabel:hover { fill: var(--accent); }
+  #cp-cellmap .glabel.ess { fill: #d97706; font-weight: 500; }   /* 必需酶（GEM 敲除致死）· 琥珀（紫 #7b1fa2 与标签蓝在红绿色盲下不可分，CVD 门 scripts/check_cvd_colors.py 定值）；KO 时 .ko 在后覆盖 */
+  #cp-cellmap .glabel.ko { fill: var(--error); text-decoration: line-through; }
+  #cp-cellmap .cp-ic-g { font-size: 9px; }
+  #cp-cellmap .cp-ic-nlab { font-size: 8.5px; fill: #4a5550; font-weight: 500; }
+  #cp-cellmap .nlabel { fill: #4a5550; font-size: 8.5px; font-weight: 400; pointer-events: none; }
+  #cp-cellmap .node { fill: #c9d2cc; stroke: #9aa6a0; }
+  #cp-cellmap .hit { stroke: transparent; stroke-width: 16; cursor: pointer; }
+  .cp-flow { stroke-dasharray: 5 8; animation: cpflow 1.1s linear infinite; }
+  @keyframes cpflow { to { stroke-dashoffset: -26; } }
+
+  /* 🔌 集成电路图（IC 视图）— 芯片框 / 模块芯片 / 总线 / 电源轨 */
+  #cp-cellmap .cp-ic-frame { animation: none; }
+  #cp-cellmap .cp-ic-chip { filter: drop-shadow(0 1px 1px rgba(0,0,0,.04)); }
+  #cp-cellmap .cp-ic-bus { fill: none; stroke-linejoin: round; stroke-linecap: round; transition: stroke-width .4s, stroke .3s; }
+  #cp-cellmap .cp-ic-bus.off { stroke: #d3d8d2 !important; stroke-width: 1.3px !important; }
+  #cp-cellmap .cp-ic-bus.ko { stroke: var(--error) !important; stroke-width: 2.4px; stroke-dasharray: 4 4; }
+  #cp-cellmap .cp-ic-blab { font: 400 8.5px "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; cursor: pointer; }
+  #cp-cellmap .cp-ic-blab:hover { fill: var(--accent); }
+  #cp-cellmap .cp-ic-rail { stroke-linecap: round; }
+  #cp-cellmap .cp-ic-rail.off { opacity: .15 !important; }
+  #cp-cellmap .cp-ic-comp { fill: #fff; font-family: "Helvetica Neue", "Noto Sans SC", "PingFang SC", "Segoe UI", sans-serif; cursor: pointer; }
+  #cp-cellmap .cp-ic-comp:hover { fill: #ffe9a8; }
+  #cp-cellmap .cp-ic-comp.ko { text-decoration: line-through; opacity: .65; }
+  /* IM 嵌入呼吸复合体（ic 视图）— fill 由内联色给出（不用 .cp-ic-comp 以免被 fill:#fff 覆盖） */
+  #cp-cellmap .cp-ic-railbox { cursor: pointer; transition: stroke .3s, opacity .3s; }
+  #cp-cellmap .cp-ic-railbox.off { opacity: .35; }
+  #cp-cellmap .cp-ic-railbox.ko { stroke: var(--error); stroke-width: 2.6px; }
+  /* O₂ 节点脉冲（ic 视图）·可点切换有氧/无氧 */
+  #cp-cellmap .cp-ic-o2ring { animation: cp-o2pulse 2.4s ease-in-out infinite; transform-origin: 985px 105px; transform-box: view-box; }
+  @keyframes cp-o2pulse { 0%,100% { opacity: .35; } 50% { opacity: .95; } }
+  /* 减少动态偏好：通量虚线流动与 O₂ 脉冲环（class .cp-ic-o2ring，动画名 cp-o2pulse）降级为静态
+     （虚线样式保留只是不流动、脉冲环停在常显）——本块必须在上面两条动画规则之后，同特异性下源序后者胜。 */
+  @media (prefers-reduced-motion: reduce) {
+    #cp-cellmap .cp-flow, #cp-cellmap .cp-ic-o2ring { animation: none; }
+  }
+  /* 离子泵内流路径（ic 视图）·不透明度/宽度 ∝ |EX 通量| */
+  #cp-cellmap .cp-ic-ion { fill: none; stroke-linecap: round; transition: stroke .3s, stroke-width .3s, opacity .3s; }
+  #cp-cellmap .cp-ic-ion.off { opacity: .22 !important; }
+
+  /* KPI strip (cell map) — 实时 µ/糖酵解/TCA/ATP/乙酸溢流/PPP，相对 WT 涨跌上色 */
+  #cp-kpis { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; min-width: 76px; flex: 1 1 76px; }
+  .cp-kpi-v { font-size: 1.12rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .cp-kpi-u { font-size: .8rem; font-weight: 700; margin-left: 2px; }
+  .cp-kpi-l { font-size: .72rem; color: var(--text-secondary); margin-top: 2px; }
+  .cp-kpi-csrc { flex: 1.4 1 104px; background: #eff6ff; border-color: #bcd5f5; }
+  .cp-kpi-note { flex: 1 1 100%; font-size: .82rem; color: var(--text-secondary); text-align: center; padding: 9px; }
+  /* Δflux 双条（灰=WT ｜ 色=敲除后） */
+  .cp-fbar { display: flex; gap: 3px; height: 5px; margin: 3px 0 5px; }
+  .cp-fbar > i { display: block; height: 100%; border-radius: 2px; opacity: .82; min-width: 2px; }
+  /* 细胞图图例（节点语义 + 通量配色）——两组间竖线分隔 */
+  /* 批1：全局条件 pill 条 + 分层图（tiles 框架） */
+  .cp-condrow { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; flex-wrap: wrap; }
+  .cp-condlab { font-size: .72rem; color: var(--text-secondary); font-weight: 600; }
+  .cp-condpill { border: 1.4px solid var(--border); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: .76rem; font-weight: 600; color: var(--text); cursor: pointer; }
+  .cp-condpill:hover { border-color: var(--accent); }
+  .cp-condpill.anoxic { background: #3b2f5a; color: #e8e2f7; border-color: #8b5e9e; }
+  .cp-condpill.ea { color: #5a8f3a; }
+  .cp-condpill.ea.on { background: #eaf4e4; border-color: #5a8f3a; }
+  .cp-condpill.num.on { background: #eef4fb; border-color: #2c5fa8; color: #2c5fa8; }
+  .cp-condhint { font-size: .68rem; color: var(--text-secondary); }
+  .cp-tile-g { font-size: 8.6px; font-weight: 600; fill: #2f4f46; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1.1px; cursor: pointer; }
+  .cp-tile-g.ess { fill: #d97706; }
+  .cp-tile-g.ko { text-decoration: line-through; fill: var(--error); }
+  .cp-tile-nlab { font-size: 8px; fill: #3a4a46; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1px; }
+  .cp-tile-flab { font-size: 7.6px; font-weight: 700; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 1.1px; }
+  .cp-badge { paint-order: stroke; stroke: rgba(255,255,255,.8); stroke-width: 1px; letter-spacing: .2px; }
+  .cp-tile-pool { filter: drop-shadow(0 1px 1px rgba(30,50,40,.08)); }
+  .cp-tile-chip:hover { opacity: .8; }
+  @keyframes cpzoneflash { 0%,100% { opacity: 0; } 12%,60% { opacity: 1; } }
+  .cp-zoneflash { animation: cpzoneflash 1.3s ease-in-out 2; pointer-events: none; }
+  .cp-maplegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .73rem; color: var(--text-secondary); padding: 7px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; }
+  .cp-maplegend .lgsep { width: 1px; align-self: stretch; background: var(--border); margin: 0 2px; }
+  .cp-maplegend .lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .cp-maplegend .sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+  .cp-maplegend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+
+  /* result cards / tables */
+  .cp-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .cp-card .gh { font-size: 1.05rem; font-weight: 700; }
+  .cp-card .gh small { color: var(--text-secondary); font-weight: 400; font-size: .82rem; margin-left: 6px; }
+  .cp-card .k { color: var(--text-secondary); font-size: .8rem; margin: 12px 0 3px; text-transform: uppercase; letter-spacing: .03em; }
+  .cp-card .v { font-size: .94rem; line-height: 1.6; }
+  .cp-pill { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: .8rem; font-weight: 600; margin: 2px 4px 2px 0; }
+  .cp-pill.ess { background: #fde2e2; color: #8b1a1a; }
+  .cp-pill.non { background: #eceee9; color: #6b6b6b; }
+  .cp-pill.dis { background: #fdf0cf; color: #8a6a10; }
+  .cp-pill.drug { background: #d4ede4; color: #1a5c42; }
+  .cp-pill.oe { background: #d4ede4; color: #1a5c42; }
+  .cp-pill.ko { background: #fde2e2; color: #8b1a1a; }
+  .cp-tag { display: inline-block; padding: 2px 9px; border: 1px solid var(--border); border-radius: 14px; font-size: .8rem; margin: 3px 4px 0 0; color: var(--text-secondary); }
+  .cp-target { margin-top: 12px; padding: 11px 14px; background: var(--accent-light); border: 1px solid var(--accent); border-radius: 10px; font-weight: 600; font-size: .92rem; }
+  .cp-bar { background: #eef2ef; border: 1px solid var(--border); border-radius: 8px; height: 26px; position: relative; margin: 8px 0; }
+  .cp-bar > i { display: block; height: 100%; border-radius: 7px; opacity: .55; }
+  .cp-bar > span { position: absolute; left: 11px; top: 4px; font-size: .84rem; font-weight: 600; }
+  .cp-ptab { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .86rem; }
+  .cp-ptab th { text-align: left; color: var(--text-secondary); font-weight: 600; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  .cp-ptab td { padding: 5px 8px; border-bottom: 1px solid #eee; }
+  .cp-ptab tr:hover td { background: #f6f9f7; }
+  .cp-spin { color: var(--text-secondary); padding: 12px; font-size: .9rem; }
+  .cp-err { color: var(--error); padding: 12px; font-size: .9rem; }
+  #cp-tip { position: fixed; z-index: 90; max-width: 280px; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 13px; font-size: .9rem; line-height: 1.55; box-shadow: 0 8px 24px rgba(0,0,0,.12); pointer-events: none; display: none; }
+  #cp-tip b { color: var(--accent); }
+  #cp-tip .rx { color: var(--text-secondary); font-family: ui-monospace, monospace; font-size: .8rem; }
+
+  /* ---- collapsible sidebar (toggled via body.sb-collapsed) ---- */
+  .sidebar { transition: width .2s ease; }
+  body.sb-collapsed .sidebar { width: 0 !important; border-right: none; overflow: hidden; }
+  .sb-toggle {
+    width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text-secondary); cursor: pointer;
+    font-size: .95rem; line-height: 1; flex-shrink: 0;
+  }
+  .sb-toggle:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent-dim); }
+
+  /* ================================================================
+     批D:两正交状态类 —— body.mode-chat(chat 页) / body.sb-hidden(计算页藏侧栏);
+     浮动栏 collapsed(用户收起 → 只剩 FAB,localStorage 持久化)
+     ================================================================ */
+  body.sb-hidden .sidebar { width: 0 !important; border-right: none; overflow: hidden; }
+  body.sb-hidden #sbToggle { visibility: hidden; pointer-events: none; }
+
+  /* ---- responsive ---- */
+  @media (max-width: 700px) {
+    .sidebar { width: 200px; }
+    main { padding: 10px; }
+    .input-row { flex-direction: column; }
+    .input-row button { width: 100%; }
+    .session-item .sess-name { font-size: 0.78rem; }
+  }
+</style>
+<!-- 站点皮肤单点(令牌/基线;chrome 规则随后续批次进 site_skin.css):
+     必须最后加载(内联 style 之后、首个脚本标签之前)——同特异性下压过内联令牌桥。 -->
+<link rel="stylesheet" href="site_skin.css?v=2005b437">
+</head>
+<body>
+
+
+<!-- ================================================================ -->
+<!-- Main area -->
+<!-- ================================================================ -->
+<div class="main-area">
+  <div id="vcSiteHeader">
+<header class=top><div class=wrap>
+  <a class=brand href="../../"><img src="../../../assets/logo.png" alt="Shaoxing Salvectors Biotechnology Ltd."></a>
+  <nav><a href="../../#about">About</a><a href="../../#platform">Technology</a><a href="../../#pipeline">Pipeline</a><a href="../../#ai">AI Research</a><a class="on" aria-current="page" href="../">Virtual Cell</a><a href="../../#news">News</a><a href="../../#contact">Contact</a></nav>
+  <a class=lang href="../../../zh/">中文</a>
+</div></header>
+</div>
+  <header class="vc-appbar">
+    <div class="vc-appbar-row">
+      <span class="vc-brand" data-i18n="ec.brand">Virtual cell · E. coli</span>
+      <a class="vc-home" href="../" data-i18n="ec.backHome">← Home</a>
+    </div>
+  </header>
+
+  <!-- 顶部模式标签：计算视图切换；本地模式另有 chat 视图（公开模式剥离） -->
+  <div class="mode-tabs">
+    <button class="mode-tab"     data-mode="map"   onclick="switchMode('map')" data-i18n="ec.tab.map">Cell map</button>
+    <button class="mode-tab"     data-mode="sim"   onclick="switchMode('sim')" data-i18n="ec.tab.sim">Perturbation</button>
+    <button class="mode-tab"     data-mode="drug"  onclick="switchMode('drug')" data-i18n="ec.tab.drug">Drug targets</button>
+    <button class="mode-tab"     data-mode="design" onclick="switchMode('design')" data-i18n="ec.tab.design">Product design</button>
+    <button class="mode-tab"     data-mode="gene"  onclick="switchMode('gene')" data-i18n="ec.tab.gene">Gene dossier</button>
+    <span class="tabs-hint">The link carries the current view, conditions and knocked-out reactions — share it directly</span>
+    <!-- S1/WP5(D2 折叠): 物种交叉链接 + 语言镜像 pills 移到标签行右端——站点头在场时
+         整条 app bar 隐藏(#vcSiteHeader ~ header.vc-appbar),这两件必须活在标签行里。
+         本地态同样在此渲染;id/href/data-i18n 载体原样保留。 -->
+    <span class="vc-tabs-right">
+      <a class="vc-species" href="../sal/" data-i18n="ec.toSal">Salmonella cell map →</a>
+      <span id="vc-lang-switch"><a href="../../../zh/vcell/ec/" data-vc-mirror="../../../zh/vcell/ec/">Chinese</a></span>
+    </span>
+  </div>
+
+  <!-- P4a 快照模式横幅(§3.3 L3): 默认 hidden,快照模式由 cellmap_core.snapshotUI 显示;
+       zh 为源内默认,en 经 data-i18n;i18n 表键 ec.snap* 与本块逐字对账(tests/test_api_funnel.py)。
+       S1/D2: 单行帽(首句自带「静态快照模式」前缀,capsule 与仪表轨/详情的第三枚重复,polish 批摘除)
+       +详情折叠;完整句在 details 内恒可达。样式归 site_skin.css。 -->
+  <div id="vc-snap-banner" hidden role="note">
+    <span class="vc-snaplead" data-i18n="ec.snapLead">Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts</span>
+    <details class="vc-snapmore">
+      <summary data-i18n="ec.snapMore">Details</summary>
+      <span data-i18n="ec.snapBanner">Static snapshot mode: showing precomputed conditions and single-gene or single-reaction-step knockouts (click an enzyme name on the map); combined knockouts, synthetic lethality, live perturbation solving, design and free-form queries need the live service.</span>
+    </details>
+    <!-- komulti/unavail 两个 hidden span 仅作 i18n 表载体(zh 原文对账用):实际注记由 ic_map.js/tiles.js
+         取 CMCORE.t("ec.snapKoMulti"/"ec.snapUnavail") 渲进 #cp-minfo,JS 从不解开这里的 hidden。 -->
+    <span id="vc-snap-komulti" data-i18n="ec.snapKoMulti" hidden>The static snapshot only contains single-gene or single-reaction-step knockouts; combined knockouts need the live service. The map keeps showing wild-type fluxes.</span>
+    <span id="vc-snap-unavail" data-i18n="ec.snapUnavail" hidden>The snapshot does not include this condition or knockout; switch conditions above to return to a precomputed state.</span>
+    <!-- 模式横幅文案 hidden 载体(死键门对账用):实际渲染 = compute.js applySnapBanner 按当前
+         tab(细胞图/扰动模拟/药物靶点/产物设计/档案)改写上方 .vc-snaplead 与 details span 的
+         data-i18n 并经 t() 直写文案;JS 从不解开这里的 hidden。map 档 lead 复用 ec.snapLead、
+         未知模式(chat/肿瘤,导出面无此 tab)整体退回 ec.snapLead/ec.snapBanner,故无载体。 -->
+    <span id="vc-snap-bn-map" data-i18n="ec.snapMapBanner" hidden>The map and all conditions are precomputed — click an enzyme name to see a single-reaction-step knockout; the live-solving buttons — timeline, evolution, regulation, dosing (dashed grey) — need the live service.</span>
+    <span id="vc-snap-bn-sim-lead" data-i18n="ec.snapSimLead" hidden>Static snapshot mode: knockout simulation and synthetic lethality are solved live</span>
+    <span id="vc-snap-bn-sim" data-i18n="ec.snapSimBanner" hidden>Perturbation simulation and synthetic lethality are solved by the live service (dashed-grey buttons); single-gene knockout results are precomputed on the map — click an enzyme name to see them.</span>
+    <span id="vc-snap-bn-drug-lead" data-i18n="ec.snapDrugLead" hidden>Static snapshot mode: everything on this tab is precomputed</span>
+    <span id="vc-snap-bn-drug" data-i18n="ec.snapDrugBanner" hidden>Antibiotic target screening and the accuracy check against real knockout experiments are precomputed — browse them directly; no live service needed.</span>
+    <span id="vc-snap-bn-design-lead" data-i18n="ec.snapDesignLead" hidden>Static snapshot mode: product-design solving needs the live service</span>
+    <span id="vc-snap-bn-design" data-i18n="ec.snapDesignBanner" hidden>Product overproduction design is solved live; experiment priority and the cross-species transfer analysis are precomputed — browse them directly.</span>
+    <span id="vc-snap-bn-gene-lead" data-i18n="ec.snapGeneLead" hidden>Static snapshot mode: gene dossiers cover a precomputed subset</span>
+    <span id="vc-snap-bn-gene" data-i18n="ec.snapGeneBanner" hidden>Dossiers for genes reachable on the map and for the example genes ship with the snapshot; whole-genome dossiers beyond that subset need the live service.</span>
+  </div>
+
+
+  <!-- 交互计算台：原生面板（独立于 webapp.py，直接调 /api/* 计算端点） -->
+  <div id="computeRoot" class="compute-root" style="display:none">
+    <!-- 🧫 细胞图 -->
+    <section class="cpanel" id="cp-map" style="display:none">
+      <!-- S1/WP4 仪表轨: 工具条+条件+KPI 吸顶(样式归 site_skin.css §6);三 id 不变,
+           消费端全走 el("id")(compute/ic_map/tiles/flag_view 已核无 DOM 序依赖)。 -->
+      <div class="vc-rail">
+        <div class="cp-toolbar">
+          <div class="cp-growth">
+            <svg width="40" height="34" viewBox="0 0 42 34"><ellipse id="cp-cellblob" cx="21" cy="17" rx="17" ry="12" fill="#63c47f"></ellipse></svg>
+            <span id="cp-glab" data-i18n="ec.growth.na">growth —</span>
+            <span class="vc-refnote" data-i18n="ec.chip.ref">Computed · research reference</span>
+          </div>
+          <label for="cp-medium" style="font-size:.8rem;color:var(--text-secondary)" data-i18n="ec.carbon">Carbon source</label>
+          <select id="cp-medium" title="Switch the medium carbon source → re-solve pFBA live; fluxes and essentiality re-rank accordingly">
+            <option value="M9_glucose">glucose</option>
+            <option value="M9_acetate">acetate</option>
+            <option value="M9_glycerol">Glycerol</option>
+            <option value="M9_succinate">Succinate</option>
+          </select>
+          <button id="cp-dfba-btn" class="cp-btn" onclick="CP.dfba()" data-i18n="ec.act.dfba">Timeline</button>
+          <button id="cp-evolve-btn" class="cp-btn" onclick="CP.evolve()" data-i18n="ec.act.evolve">Evolve</button>
+          <button class="cp-btn ghost" onclick="CP.reset()" data-i18n="ec.reset">Reset</button>
+          <span class="vc-metaline" data-i18n="ec.metaLine">K-12 MG1655 · iML1515 · 1,516 genes / 2,712 reactions</span>
+        </div>
+        <div class="cp-condrow" id="cp-condrow">
+          <span class="cp-condlab" data-i18n="ec.cond">Conditions</span>
+          <button id="cp-o2pill" class="cp-condpill" onclick="CP.toggleO2()" title="Aerobic ↔ anaerobic (re-solves via EX_o2_e; the O₂ node in the ic map does the same)"><span class="cp-pill-v">aerobic</span></button>
+          <button id="cp-ea-no3" class="cp-condpill ea" onclick="CP.toggleEA('no3')" title="Nitrate under anoxia → Nar respiration">NO₃⁻</button>
+          <button id="cp-ea-tmao" class="cp-condpill ea" onclick="CP.toggleEA('tmao')" title="TMAO under anoxia → Tor respiration">TMAO</button>
+          <span class="cp-condhint" data-i18n="ec.condHint">Alternate electron acceptors under anoxia</span>
+          <span style="flex:1"></span>
+          <button id="cp-fluxtoggle" class="cp-condpill num on" onclick="CP.toggleFluxNums()" title="Show live flux values on edges (top-flux edges)" data-i18n="ec.fluxNums">Values</button>
+        </div>
+        <div id="cp-kpis"></div>
+      </div>
+      <div class="cp-hint">
+        <span class="cp-hint-lead" data-i18n="ec.hint.ic.lead">Click an enzyme name on a line to knock out that reaction step and watch fluxes and growth re-rank.</span>
+        <details class="vc-guide">
+          <summary data-i18n="ec.guide">How to read this map</summary>
+          <div class="cp-hint-body" data-i18n="ec.hint.ic.body">Thicker lines carry more flux; red indicates knocked out, grey indicates no flux under the current condition. The metabolic overview layers the cell (extracellular / outer membrane / periplasm / inner membrane / cytoplasm / nucleoid); pathways are shown as coloured modules linked by curves, the TCA cycle is drawn as a loop, the inner membrane carries the respiratory chain and ATP synthase, and ion pumps sit on the right.</div>
+        </details>
+        <!-- flag/tiles 视图的指南文案:仅作 i18n 表载体(zh 原文对账用),setview 经 t() 取值重写上面的 lead/body -->
+        <span data-i18n="ec.hint.flag.lead" hidden>Click a gene name to open its protein-essentiality card (ESM probe).</span>
+        <span data-i18n="ec.hint.flag.body" hidden>This view is a structural and regulatory anatomy of the flagellar apparatus and carries no metabolic flux; flagellar genes are not in the metabolic model and take no part in knockout simulation. The carbon-source control above is a global setting that takes effect when you return to the metabolic overview.</span>
+        <span data-i18n="ec.hint.tiles.lead" hidden>Click an enzyme name to knock out that reaction step and watch fluxes and growth re-rank; hover an enzyme for its reaction equation and cofactor bookkeeping.</span>
+        <span data-i18n="ec.hint.tiles.body" hidden>Layered pathway map: edge colour indicates the zone, line width indicates flux magnitude, a reversed arrow indicates negative flux (the reaction runs in the opposite direction), corner badges are per-reaction bookkeeping of ATP / NADH and other cofactors; grey lines indicate no flux under the current condition.</span>
+      </div>
+      <div class="cp-regrow">
+        <div class="toolgroup">
+          <span class="tg-label" data-i18n="ec.reglab">Regulon cascade</span>
+          <select id="cp-tf">
+            <option value="crp">crp · catabolism</option><option value="cra">cra · glycolysis/gluconeogenesis</option>
+            <option value="fur">fur · iron regulation</option><option value="fadR">fadR · fatty acids</option>
+            <option value="purR">purR · purines</option><option value="soxS">soxS · oxidative stress</option>
+            <option value="oxyR">oxyR · peroxide stress</option><option value="phoB">phoB · phosphate starvation</option>
+            <option value="nac">nac · nitrogen</option><option value="gadE">gadE · acid resistance</option>
+          </select>
+          <button id="cp-reg-btn" class="cp-btn" onclick="CP.regulator()" data-i18n="ec.act.reg">Regulation</button>
+        </div>
+        <div class="toolgroup">
+          <span class="tg-label" data-i18n="ec.abxlab">Antibiotic perturbation</span>
+          <select id="cp-abx">
+            <option value="磷霉素 Fosfomycin">Fosfomycin · wall synthesis</option>
+            <option value="青霉素/氨苄 Ampicillin">Penicillin/ampicillin · PBP transpeptidation</option>
+            <option value="磺胺 Sulfamethoxazole">Sulfonamide · folate (folP)</option>
+            <option value="三氯生 Triclosan">Triclosan · fatty acids (fabI)</option>
+            <option value="甲氧苄啶 Trimethoprim">Trimethoprim · DHFR (folA)</option>
+            <option value="环丙沙星 Ciprofloxacin">Ciprofloxacin · DNA gyrase</option>
+            <option value="利福平 Rifampicin">Rifampicin · RNA polymerase</option>
+            <option value="磷霉素+氨苄 联用">Fosfomycin + ampicillin · combination</option>
+          </select>
+          <button id="cp-abx-btn" class="cp-btn" onclick="CP.abxMap()" data-i18n="ec.act.abx">Apply drug</button>
+        </div>
+      </div>
+      <div class="cp-chips cp-viewrow" id="cp-viewchips">
+        <button class="cp-chip cp-viewchip on" data-v="ic" onclick="CP.setview('ic')" data-i18n="ec.view.ic">Metabolic overview</button>
+        <button class="cp-chip cp-viewchip" data-v="flag" onclick="CP.setview('flag')" data-i18n="ec.view.flag">Flagellar apparatus</button>
+        <button class="cp-chip cp-viewchip" data-v="carb" onclick="CP.setview('carb')" data-i18n="ec.view.carb">Sugar metabolism</button>
+        <button class="cp-chip cp-viewchip" data-v="energy" onclick="CP.setview('energy')" data-i18n="ec.view.energy">Energy·TCA</button>
+        <button class="cp-chip cp-viewchip" data-v="env" onclick="CP.setview('env')" data-i18n="ec.view.env">Envelope·LPS</button>
+        <button class="cp-chip cp-viewchip" data-v="nuc" onclick="CP.setview('nuc')" data-i18n="ec.view.nuc">Nucleic acids</button>
+        <button class="cp-chip cp-viewchip" data-v="aa" onclick="CP.setview('aa')" data-i18n="ec.view.aa">Amino acids</button>
+        <button class="cp-chip cp-viewchip" data-v="vit" onclick="CP.setview('vit')" data-i18n="ec.view.vit">Vitamins·cofactors</button>
+      </div>
+      <!-- S1/WP8 手机 1:1 平移提示: ≤700px 由皮肤显示(display 切换,勿用 hidden——
+           全局 [hidden] 守卫会压过媒体查询 display);zh 为源内默认,en 经 data-i18n。 -->
+      <div class="vc-panhint" data-i18n="ec.panHint">Swipe to pan the map</div>
+      <div id="cp-mapwrap"><svg id="cp-cellmap" viewBox="0 0 1040 1420"></svg></div>
+      <div class="cp-maplegend" id="cp-maplegend">
+        <span class="lg"><span class="dot" style="background:#dbeafe;border:1.4px solid #2c5fa8"></span>Carbon source</span>
+        <span class="lg"><span class="dot" style="border:1.6px solid #c9a028;background:transparent"></span>Biomass precursors</span>
+        <span class="lg"><span class="dot" style="border:1.4px dashed #b8860b;background:transparent"></span>Secreted products</span>
+        <span class="lg"><span style="color:#d97706;font-weight:700">●</span> Essential enzymes (lethal when knocked out under the current condition; hover for essentiality / proteome budget / PPI / structure)</span>
+        <span class="lgsep"></span>
+        <span class="lg"><span class="sw" style="background:#2a7f62"></span>Steady-state flux</span>
+        <span class="lg"><span class="sw" style="background:#0d7a5f"></span>up-regulated</span>
+        <span class="lg"><span class="sw" style="background:#8a6d1a"></span>down-regulated</span>
+        <span class="lg"><span class="sw" style="background:var(--error)"></span>knocked out / broken</span>
+        <span class="lg"><span class="dot" style="background:#c0392b"></span>Reverse particles/arrows = negative flux (red dots travel backwards along the edge)</span>
+        <span class="lg lg-ic">(red dots travel backwards along the edge)</span>
+        <span class="lg" data-i18n="ec.legend.dash">Dashed lines indicate reverse flow (e.g. gluconeogenesis) or a knockout</span>
+        <span class="lgsep"></span>
+        <span class="lg"><span class="sw" style="background:#d3d8d2"></span>Zero flux (backup route not used in this condition · knockout is viable)</span>
+        <span class="lg lg-ic">Gray line on an ion pump = flux below the display threshold (Zn²⁺ pump at the 10⁻⁵ level); this does NOT mean the knockout is viable — knocking out the gray Zn²⁺ pump line is still lethal</span>
+        <span class="lg lg-ic"><span class="sw" style="background:#9aa6a0"></span>Structural links (cofactor service lines / membrane-crossing · no carbon flux)</span>
+        <span class="lg">Respiration chemistry particles:<span class="dot" style="background:#c0392b;width:7px;height:7px"></span>e⁻ · <span class="dot" style="background:#b8860b;width:5px;height:5px"></span>H⁺ · <span class="dot" style="background:#7a3b9c;width:5px;height:5px"></span>O₂ · <span class="dot" style="background:#5a8f3a;width:5px;height:5px"></span>quinone pool MQ</span>
+        <span class="lg lg-ic"><span class="dot" style="border:1.6px solid #5a8f3a;background:transparent"></span>open circle = quinone pool carrying the flux (shaped apart from the red e⁻)</span>
+        <span class="lg">Thicker = more flux · hair-thin lines = cofactor/vitamin-level trace flux (10⁻⁶ · still essential) · hover nodes/enzymes for details · click an enzyme name = knock out the step it catalyzes (isozymes/complex subunits are inactivated together)</span>
+      </div>
+      <div id="cp-minfo" class="cp-minfo">Hover an enzyme name to see what it does; click it = knock out the step it catalyzes (click more for a batch knockout); the perturbation panel knocks out a single gene (isoenzymes can compensate).</div>
+      <div id="cp-mapstats"></div>
+    </section>
+
+    <!-- 扰动模拟 -->
+    <section class="cpanel" id="cp-sim" style="display:none">
+      <div class="cp-title">Perturbation simulation — knock out a single gene (isozymes can compensate; clicking the cell map knocks out a reaction step) and watch how the cell reroutes metabolism and how growth changes (iML1515 pFBA recomputation)</div>
+      <div class="cp-input"><input id="cp-ko" placeholder="Genes to knock out (comma-separated), e.g. pfkA or acnA,acnB" onkeydown="if(event.key=='Enter')CP.sim()"><button id="cp-sim-btn" class="cp-btn" onclick="CP.sim()">Simulate</button></div>
+      <div class="cp-chips" id="cp-simchips"></div>
+      <div id="cp-simout"></div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">Synthetic-lethality screen — each single knockout survives; is the double knockout lethal? (an emergent property no dictionary can list)</div>
+      <div class="cp-input"><input id="cp-sla" placeholder="Gene A, e.g. acnA" onkeydown="if(event.key=='Enter')CP.sl()"><input id="cp-slb" placeholder="Gene B, e.g. acnB" onkeydown="if(event.key=='Enter')CP.sl()"><button id="cp-sl-btn" class="cp-btn" onclick="CP.sl()">Check</button></div>
+      <div id="cp-slout"></div>
+    </section>
+
+    <!-- 🎯 药物靶点 -->
+    <section class="cpanel" id="cp-drug" style="display:none">
+      <div class="cp-title">Antibiotic drug-target discovery — essentiality × sequence support × known drugs (first-principles, not a lookup table)</div>
+      <div class="cp-subtitle">Antibiotic target discovery · essentiality × sequence support × known drugs<button class="cp-btn toggle" onclick="CP.toggle('cp-tgtout',CP.targets,this)">Find targets</button></div>
+      <div id="cp-tgtout" class="cp-muted">The virtual cell finds the genes the bacterium cannot live without = candidate antimicrobial targets.</div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">✓ Validate · against real knockout experiments (DEG Keio)<button class="cp-btn toggle" onclick="CP.toggle('cp-valout',CP.validate,this)">See accuracy</button></div>
+      <div id="cp-valout" class="cp-muted"></div>
+    </section>
+
+
+    <!-- 产物设计 -->
+    <section class="cpanel" id="cp-design" style="display:none">
+      <div class="cp-title">Product overproduction design — FSEOF overexpression targets + OptKnock growth-coupled knockouts (iML1515 stoichiometry)</div>
+      <div class="cp-input"><input id="cp-prod" placeholder="Product exchange-reaction id, e.g. EX_succ_e / EX_lac__D_e" onkeydown="if(event.key=='Enter')CP.design()"><button id="cp-design-btn" class="cp-btn" onclick="CP.design()">Design</button></div>
+      <div class="cp-chips" id="cp-prodchips"></div>
+      <div id="cp-designout"></div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">Active learning · which wet-lab experiments to run first<button class="cp-btn toggle" onclick="CP.toggle('cp-prioout',CP.prioritize,this)">Experiment priority</button></div>
+      <div id="cp-prioout" class="cp-muted">Test the genes with the largest cross-module disagreement (GEM vs sequence) first — they carry the most information.</div>
+      <div class="cp-divider"></div>
+      <div class="cp-subtitle">E. coli → Salmonella transfer (real DEG data)<button class="cp-btn toggle" onclick="CP.toggle('cp-xferout',CP.transfer,this)">Transfer analysis</button></div>
+      <div id="cp-xferout" class="cp-muted">Do the E. coli virtual-cell predictions transfer to Salmonella? Disagreeing genes = transfer risk.</div>
+    </section>
+
+    <!-- 档案 -->
+    <section class="cpanel" id="cp-gene" style="display:none">
+      <div class="cp-title">Gene dossier — orchestrates all modules: essentiality / druggable pockets / localization / interactions / target assessment</div>
+      <div class="cp-input"><input id="cp-gene" placeholder="Gene name or b-number, e.g. lpxC / gapA / ompA" onkeydown="if(event.key=='Enter')CP.gene()"><button id="cp-gene-btn" class="cp-btn" onclick="CP.gene()">Query</button></div>
+      <div class="cp-chips" id="cp-genechips"></div>
+      <div id="cp-geneout"></div>
+    </section>
+
+    <!-- 方法与数据来源:三句版页脚(沙门 lab 页 footer.vc-essay 全量版先例),样式 site_skin.css §13
+         通用零新增;与注入的站点页脚同一容器层。en 导出:/docs 链接由 build_site_export SHELL_OVERRIDES
+         摘链接留文字(导出面无 docs 子树)。 -->
+    <footer class="vc-essay">
+      <b data-i18n="ec.methods">Methods and data sources</b> —
+      Metabolic layer: the genome-scale metabolic model iML1515 (K-12 MG1655, 1,516 genes / 2,712 reactions); growth, gene knockouts and essentiality are stoichiometric inference (aggregate-only, no sequence- or site-level data). Protein layer: ESM-2 sequence probes supply essentiality predictions for genes beyond the metabolic model's coverage (~95% agreement with the Keio single-gene deletion set). Every number on this page is model inference or literature transcription, not direct measurement; directional readings need experimental validation. Full methods, formulas and the data pipeline are documented in the technical documentation that ships with the complete deployment.
+    </footer>
+    <div id="vcSiteFooter">
+<footer><div class=wrap>
+  <img src="../../../assets/logo-white.png" alt="" style="height:40px">
+  <div>© 2026 Shaoxing Salvectors Biotechnology Ltd.　All rights reserved. · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025203094号</a></div>
+</div></footer>
+<div class=disclaimer><div class=wrap>Content on this website is provided for corporate information only and does not constitute medical advice or a recommendation of any product. YB1-X7 is an investigational product that has not been approved for marketing in any country; its safety and efficacy are under clinical investigation.</div></div>
+</div>
+  </div>
+</div>
+
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 交互计算 tooltip（细胞图悬停酶名用） -->
+<div id="cp-tip"></div>
+
+<!-- ================================================================ -->
+<script>
+// ====================================================================
+// 页面壳:模式切换 / 计算视图接线。会话与聊天启动链在下方标记块与独立脚本里,
+// --public 服务时整块剥离(web/public_mode.py),默认进细胞图(initPublic)。
+// ====================================================================
+let AUTH_TOKEN = "";
+let ACTIVE_SESSION = "";  // current session id
+let SESSIONS = [];        // cached session list
+let RENAME_SID = "";      // which session is being renamed
+let CURRENT_MODE = "map";
+let COPILOT_CTX_OFF = false;   // copilot"不附带上下文"开关
+let _COPILOT_CTX_STR = "";     // 当前将附带的上下文字符串
+let MAIN_MOUNT = null, COPILOT_MOUNT = null;
+
+
+// 深链恢复(chat 页壳与只读页壳共用)：#mode?query（批5c）或旧式 #map —— mode 白名单直进；
+// query 段按 view→medium→COND→KO 顺序回放(视图先定,防跨视图竞写)（CPX.applyHashState），
+// 无效 ko token 已在 hashParse 阶段丢弃+console.warn。返回 true = 已按深链切视图。
+function restoreHashMode() {
+  const _raw = location.hash.slice(1);
+  if (window.CPX && CPX.hashParse) {
+    const _allow = [...(CPX.IC_RIDS || []), ...Object.keys(CPX.RID_OWNER || {})];   // ic rid ∪ 分层图 rid（探针 rid 不入白名单）
+    const _st = CPX.hashParse(_raw, _allow);
+    if (_st.mode && ["map","sim","drug","design","gene"].includes(_st.mode)) {
+      const _restore = _st.mode === "map" && CPX.applyHashState && (_st.v || _st.med || _st.o2 || _st.ea || _st.ko.length);
+      if (_restore) CPX._bootPending = true;   // initMap 首渲染让位给恢复路径（跨视图竞写防护）
+      switchMode(_st.mode);
+      if (_restore) CPX.applyHashState(_st);
+      return true;
+    }
+  } else if (["map","sim","drug","design","gene"].includes(_raw)) {
+    switchMode(_raw);
+    return true;
+  }
+  return false;
+}
+
+// 只读页壳(--public)启动：无 chat/无会话/无口令 —— 默认进细胞图,深链照常回放。
+// 非公开模式此函数空转(chat main 元素存在即返回),不影响原启动链。
+function initPublic() {
+  if (document.getElementById("chat")) return;
+  try {
+    window.CMCORE.probeBackend("/api/health");   // 只读页壳也探一次 → window.VC_BACKEND 供快照模式读取;不阻塞 boot
+    if (!restoreHashMode()) switchMode("map");
+  } catch(e) {
+    console.error("initPublic:", e);
+  }
+}
+
+
+// ====================================================================
+// Mode switching: 计算视图切换 + 侧栏显隐(chat 视图仅本地模式)
+// ====================================================================
+function toggleSidebar() {
+  if (CURRENT_MODE !== "chat") return;   // 计算页侧栏本来隐藏,切换无意义
+  document.body.classList.toggle("sb-collapsed");
+  const collapsed = document.body.classList.contains("sb-collapsed");
+  const btn = document.getElementById("sbToggle");
+  if (btn) btn.textContent = collapsed ? "▶" : "☰";
+  try { localStorage.setItem("vcell_sb_collapsed", collapsed ? "1" : "0"); } catch (e) {}
+}
+(function () {  // restore sidebar preference
+  try { if (localStorage.getItem("vcell_sb_collapsed") === "1") { document.body.classList.add("sb-collapsed"); const b = document.getElementById("sbToggle"); if (b) b.textContent = "▶"; } } catch (e) {}
+})();
+
+function switchMode(mode) {
+  CURRENT_MODE = mode;
+  document.querySelectorAll('.mode-tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.mode === mode));
+  const isChat = (mode === 'chat');
+  const chatEl = document.getElementById('chat');
+  const foot = document.getElementById('chatFooter');
+  const root = document.getElementById('computeRoot');
+  if (chatEl) chatEl.style.display = isChat ? '' : 'none';
+  if (foot) foot.style.display = isChat ? '' : 'none';
+  if (root) root.style.display = isChat ? 'none' : '';
+  // 批D:两正交类 —— mode-chat 控制 copilot 显隐;sb-hidden 计算页藏侧栏
+  document.body.classList.toggle("mode-chat", isChat);
+  document.body.classList.toggle("sb-hidden", !isChat);
+  document.querySelectorAll('.cpanel').forEach(p => p.style.display = 'none');
+  if (!isChat) {
+    const panel = document.getElementById('cp-' + mode);
+    if (panel) panel.style.display = '';
+    if (window.CP && typeof window.CP.activate === 'function') window.CP.activate(mode);
+  }
+  // 细胞图动画生命周期：mode 切走 → 暂停（display:none 面板里 rAF 不停摆、60fps 空转）；回到 map → 续走
+  if (window.CP && typeof window.CP.animStop === 'function') { mode === 'map' ? CP.animResume() : CP.animStop(); }
+  if (window.CPX && CPX.hideTip) CPX.hideTip();   // 悬浮框不随 mouseleave 消失（图被切走时同款残留）
+  if (window.CPX && CPX.syncHash) CPX.syncHash(mode);   // mode 进深链（replaceState,不污染历史栈）
+}
+
+// 页面隐藏（切 tab/最小化）兜底暂停；恢复可见且正停在细胞图 → 续走（不补帧，相位冻结后原地续画）
+document.addEventListener('visibilitychange', function () {
+  if (!window.CP || typeof window.CP.animStop !== 'function') return;
+  if (document.hidden) CP.animStop();
+  else if (CURRENT_MODE === 'map') CP.animResume();
+});
+
+// D2: 一键执行「答案→计算」动作卡(chat 页壳引用;公开模式剥离后不可达)。
+// switchMode 把面板切出来 + CP.activate 建好 chips，
+// 再按 fn 填输入框并触发对应的 CP 函数。延迟一拍等面板挂载。
+function runComputeAction(a) {
+  if (!a || !a.fn) return;
+  switchMode(a.tab);
+  setTimeout(() => {
+    const $ = (id) => document.getElementById(id);
+    const p = a.params || {};
+    try {
+      if (a.fn === "sim")         { $("cp-ko").value = p.kos || ""; CP.sim(); }
+      else if (a.fn === "sl")     { $("cp-sla").value = p.a || ""; $("cp-slb").value = p.b || ""; CP.sl(); }
+      else if (a.fn === "gene")   { $("cp-gene").value = p.gene || ""; CP.gene(); }
+      else if (a.fn === "abx")    { CP.abx(p.name); }
+      else if (a.fn === "design") { $("cp-prod").value = p.product || ""; CP.design(); }
+      else if (a.fn === "targets"){ CP.targets(); }
+      else if (a.fn === "map")    { CP.showOnMap(p.gene || p.kos || ""); }   // 答案→细胞图：可视化该基因敲除
+    } catch (e) { toast("Action failed: " + e.message); }
+  }, 90);
+}
+
+
+
+
+// 只读页壳(--public)启动入口:标记块剥离后上面那个 DOMContentLoaded 没了,由这里接管。
+// 非公开模式 init() 已先跑,initPublic 见 chat main 元素即返回(见上方定义)。
+// i18nBoot(P-E0):zh 默认零 DOM 改动;非 zh 替换 data-i18n 文案 + 显示语言切换 stub。
+document.addEventListener("DOMContentLoaded", () => {
+  initPublic();
+  if (window.CMCORE && CMCORE.i18nBoot) CMCORE.i18nBoot();
+  // en 树:i18nBoot 会把 .cp-hint 回写成 ic 文案——深链已先定视图,翻译后按当前视图重写一次
+  if (window.CPX && CPX.applyHint) CPX.applyHint(CPX.curView());
+  // hashchange 监听（2026-12 批,与 /sal/lab 同批）:地址栏手改 hash / 前进后退 → 页面跟随。
+  // 页内切换走 syncHash 的 replaceState（不触发本事件,不会自激）;applyHashState 幂等,同态零请求。
+  window.addEventListener("hashchange", restoreHashMode);
+  // P4a 快照模式 UI(两页壳共用;探测结论落定即应用,重探解锁 live 自动还原):
+  // 横幅 + 实时专属计算控件禁用(带 title 提示)。列表只收后端必答的运行钮——
+  // 找靶点/看准确率/实验优先级/迁移分析走无参 dump,快照可服务,不禁。
+  if (window.CMCORE && CMCORE.onBackendMode) {
+    CMCORE.onBackendMode((m) => {
+      if (window.CMCORE.snapshotUI) CMCORE.snapshotUI(m,
+        ["#cp-sim-btn", "#cp-sl-btn", "#cp-dfba-btn", "#cp-evolve-btn", "#cp-reg-btn",
+         "#cp-abx-btn", "#cp-design-btn", "#cp-gene-btn"], "ec.snapBanner");
+    });
+  }
+});
+
+
+// ====================================================================
+// Toast
+// ====================================================================
+let _toastTimer;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+
+</script>
+<!-- 页面配置单点(基址/语言),必须最先加载;随后字符串表;均两树同文 —— tests/test_api_funnel.py 锁序 -->
+<script src="vcell_config.js?v=2005b437"></script>
+<script src="i18n.js?v=2005b437"></script>
+<script src="ec_gen_lethal.js?v=2005b437"></script>
+<!-- 公共工具单源(两树逐字节复制),必须先于 compute.js 求值(compute.js 顶部解构 window.CMCORE) -->
+<script src="cellmap_core.js?v=2005b437"></script>
+<script src="compute.js?v=2005b437"></script>
+<script src="ic_map.js?v=2005b437"></script>
+<script src="flag_view.js?v=2005b437"></script>
+<script src="tiles_data.js?v=2005b437"></script>
+<script src="tiles.js?v=2005b437"></script>
+</body>
+</html>
