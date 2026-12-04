@@ -253,29 +253,26 @@
   }
 
 
-  /* ---- 声音:Web Audio 实时合成,没有音频文件 -----------------------------
-   * 浏览器一律禁止带声音的自动播放,所以必须用户点一下才建 AudioContext,
-   * 点之前一个字节都不加载、一个节点都不建。
-   * 口径:只做环境音 —— 低频铺底 + 组织质感噪声 + 跟着镜头走的音色变化。
-   *   不做音效片、不加旁白、不放心跳或警报一类有临床暗示的声音。
-   * 四个镜头各自的音色在 TONE 里;改之前先想清楚是不是又把示意当成了实拍。
+  /* ---- 声音:Web Audio 合成的底 + 浏览器自带的语音朗读 -------------------
+   * 两条线:
+   * ① 过程配音 —— 镜头一换就念那一镜的文案。念的就是 figcaption 里那四句,
+   *    不另写一套,所以改文案配音跟着变,中英文各走各的 <html lang>。
+   * ② 底 —— 科技感的铺底(纯正弦 + 稀疏的数据点),音量压得很低,念白时再压一半。
+   *    12-04 原来那层宽带噪声(组织质感)用户反馈"太吵",整层去掉了。
+   * 浏览器一律禁止带声音的自动播放,所以默认静音、点了才建 AudioContext。
+   * 口径:只做底噪和念白,不加心跳、警报一类有临床暗示的音效。
    */
-  var A = null, sndOn = false, visible = false;
+  var A = null, sndOn = false, visible = false, curShot = 0;
+  var BED = .028, DUCK = .009;            // 铺底音量 / 念白时压到多少
+  // 12-04 用户两次说"太吵":.22 → .055 → .028。念白是主角,底只是不让画面发干。
 
   var TONE = [
-    { cut: 360,  nz: 400,  nzg: .030 },   // ① 特写:闷、近
-    { cut: 640,  nz: 720,  nzg: .044 },   // ② 载荷:亮一点
-    { cut: 1500, nz: 1500, nzg: .072 },   // ③ 清除:开阔,有气流感
-    { cut: 300,  nz: 250,  nzg: .028 }    // ④ 乏氧区:沉下去
+    { cut: 560,  gap: [2.6, 1.6], oct: 1,  pad: .85 },   // ① 特写:近
+    { cut: 1000, gap: [1.9, 1.2], oct: 1,  pad: 1.0 },   // ② 载荷:亮一点
+    { cut: 2400, gap: [1.0, 0.7], oct: 2,  pad: .75 },   // ③ 清除:密、脆
+    { cut: 640,  gap: [2.2, 1.8], oct: .5, pad: 1.0 }    // ④ 乏氧区:沉
   ];
-  var PENT = [196.0, 220.0, 261.6, 293.7, 392.0];   // 五声音阶,避免出现半音
-
-  function noiseBuf(ac, sec) {
-    var b = ac.createBuffer(1, Math.round(ac.sampleRate * sec), ac.sampleRate);
-    var d = b.getChannelData(0);
-    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    return b;
-  }
+  var PENT = [392.0, 440.0, 523.3, 587.3, 784.0];        // 五声音阶,不会出半音
 
   function buildAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -283,93 +280,111 @@
     var ac = new AC();
     var out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
 
-    var lp = ac.createBiquadFilter();                  // 总低通,镜头一换就扫
-    lp.type = "lowpass"; lp.frequency.value = TONE[0].cut; lp.Q.value = .6;
+    var lp = ac.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = TONE[0].cut; lp.Q.value = .7;
     lp.connect(out);
 
-    var drone = ac.createGain(); drone.gain.value = .5; drone.connect(lp);
-    var freqs = [55, 82.5, 110.3], vols = [.5, .26, .13];
+    var pad = ac.createGain(); pad.gain.value = .5; pad.connect(lp);
+    var freqs = [110, 164.8, 220], vols = [.40, .20, .10];   // 根音 + 五度 + 八度
     for (var i = 0; i < 3; i++) {
       var o = ac.createOscillator();
-      o.type = i === 2 ? "sine" : "triangle";
-      o.frequency.value = freqs[i];
-      o.detune.value = (i - 1) * 7;                    // 微微失谐,不然太死
+      o.type = "sine"; o.frequency.value = freqs[i];
+      o.detune.value = (i - 1) * 5;
       var g = ac.createGain(); g.gain.value = vols[i];
-      o.connect(g); g.connect(drone); o.start();
+      o.connect(g); g.connect(pad); o.start();
     }
-    var lfo = ac.createOscillator();                   // 很慢的呼吸
-    lfo.frequency.value = .055;
-    var lg = ac.createGain(); lg.gain.value = .20;
-    lfo.connect(lg); lg.connect(drone.gain); lfo.start();
+    var lfo = ac.createOscillator(); lfo.frequency.value = .048;   // 很慢的呼吸
+    var lg = ac.createGain(); lg.gain.value = .18;
+    lfo.connect(lg); lg.connect(pad.gain); lfo.start();
 
-    var nb = noiseBuf(ac, 4);                          // 组织质感:窄带噪声
-    var ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true;
-    var nbp = ac.createBiquadFilter();
-    nbp.type = "bandpass"; nbp.frequency.value = TONE[0].nz; nbp.Q.value = .7;
-    var ng = ac.createGain(); ng.gain.value = TONE[0].nzg;
-    ns.connect(nbp); nbp.connect(ng); ng.connect(out); ns.start();
-
-    return { ac: ac, out: out, lp: lp, nbp: nbp, ng: ng, nb: nb };
+    return { ac: ac, out: out, lp: lp, pad: pad };
   }
 
   function shotTone(k) {
     if (!A) return;
-    var n = A.ac.currentTime, T = TONE[k], tc = .3;
-    A.lp.frequency.setTargetAtTime(T.cut, n, tc);
-    A.nbp.frequency.setTargetAtTime(T.nz, n, tc);
-    A.ng.gain.setTargetAtTime(T.nzg, n, tc);
+    var n = A.ac.currentTime, T = TONE[k];
+    A.lp.frequency.setTargetAtTime(T.cut, n, .35);
+    A.pad.gain.setTargetAtTime(T.pad * .5, n, .35);
   }
 
-  function burst(when, freq, q, dur, vol) {            // 裂解:一小簇噪声
-    var s = A.ac.createBufferSource(); s.buffer = A.nb;
-    s.playbackRate.value = .8 + Math.random() * .5;
-    var f = A.ac.createBiquadFilter();
-    f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+  /* 数据点:短促的正弦,带一个八度泛音,听着像扫描/读数 */
+  function blip(when, freq, vol) {
     var g = A.ac.createGain();
     g.gain.setValueAtTime(.0001, when);
-    g.gain.linearRampToValueAtTime(vol, when + .014);
-    g.gain.exponentialRampToValueAtTime(.0001, when + dur);
-    s.connect(f); f.connect(g); g.connect(A.out);
-    s.start(when, Math.random() * 3); s.stop(when + dur + .05);
-  }
-
-  function ping(when, freq, vol) {                     // 富集:很轻的一点泛音
-    var g = A.ac.createGain();
-    g.gain.setValueAtTime(.0001, when);
-    g.gain.linearRampToValueAtTime(vol, when + .03);
-    g.gain.exponentialRampToValueAtTime(.0001, when + 1.8);
+    g.gain.linearRampToValueAtTime(vol, when + .008);
+    g.gain.exponentialRampToValueAtTime(.0001, when + .42);
     g.connect(A.out);
     var o = A.ac.createOscillator(); o.type = "sine"; o.frequency.value = freq;
-    var o2 = A.ac.createOscillator(); o2.type = "sine"; o2.frequency.value = freq * 2.01;
-    var g2 = A.ac.createGain(); g2.gain.value = .22;
+    var o2 = A.ac.createOscillator(); o2.type = "sine"; o2.frequency.value = freq * 2;
+    var g2 = A.ac.createGain(); g2.gain.value = .30;
     o.connect(g); o2.connect(g2); g2.connect(g);
-    o.start(when); o2.start(when); o.stop(when + 1.9); o2.stop(when + 1.9);
+    o.start(when); o2.start(when); o.stop(when + .45); o2.stop(when + .45);
   }
 
   var evT = 0;
   function events(k, t) {
-    if (t + .5 < evT) evT = 0;                         // 循环回到开头
+    if (t + .5 < evT) evT = 0;                       // 循环回到开头
     if (t < evT) return;
-    var n = A.ac.currentTime + .02;
-    if (k === 2) {                                     // 有氧处一只只裂解
-      burst(n, 900 + Math.random() * 1700, 1.5, .32, .075);
-      evT = t + .32 + Math.random() * .42;
-    } else if (k === 3) {                              // 乏氧区里慢慢多起来
-      ping(n, PENT[Math.floor(Math.random() * PENT.length)], .030);
-      evT = t + .85 + Math.random() * .75;
-    } else {                                           // 特写:偶尔一点游动的闷响
-      burst(n, 170 + Math.random() * 130, .9, .5, .030);
-      evT = t + 1.5 + Math.random() * 1.4;
-    }
+    var T = TONE[k], n = A.ac.currentTime + .02;
+    blip(n, PENT[Math.floor(Math.random() * PENT.length)] * T.oct, .012);
+    evT = t + T.gap[0] + Math.random() * T.gap[1];
   }
 
-  function sndFade(on) {
+  function bedGain(v, sec) {
     if (!A) return;
     var n = A.ac.currentTime;
     A.out.gain.cancelScheduledValues(n);
     A.out.gain.setValueAtTime(A.out.gain.value, n);
-    A.out.gain.linearRampToValueAtTime(on ? .22 : 0, n + (on ? 1.2 : .4));
+    A.out.gain.linearRampToValueAtTime(v, n + sec);
   }
+  function sndFade(on) { bedGain(on ? BED : 0, on ? 1.0 : .4); }
+  function duck(on) { if (sndOn && visible) bedGain(on ? DUCK : BED, on ? .25 : .8); }
+
+  /* ---- 念白 ---- */
+  var SS = window.speechSynthesis, said = {};
+
+  /* 挑发音人。要紧的是最后那层兜底:macOS 的语音列表里塞着一堆恶搞音色
+   * (Zarvox、Bubbles、Bad News、Grandma……),直接取第一个匹配语言的会中招。 */
+  var JOKE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;
+
+  function pickVoice(lang) {
+    var vs = (SS.getVoices && SS.getVoices()) || [], base = lang.split("-")[0];
+    var pref = base === "zh"
+      ? ["Tingting", "婷婷", "Meijia", "Mei-Jia", "Siri", "Xiaoxiao", "Yunxi", "Yunyang",
+         "Huihui", "Yaoyao", "Google 普通话", "Google Mandarin"]
+      : ["Samantha", "Ava", "Allison", "Siri", "Google US English", "Aria", "Zira", "Karen", "Daniel"];
+    var hit = [];
+    for (var i = 0; i < vs.length; i++)
+      if (vs[i].lang.replace("_", "-").indexOf(base) === 0) hit.push(vs[i]);
+    if (!hit.length) return null;
+    for (var p = 0; p < pref.length; p++)
+      for (var j = 0; j < hit.length; j++)
+        if (hit[j].name.indexOf(pref[p]) >= 0) return hit[j];
+    for (var k = 0; k < hit.length; k++)
+      if (hit[k]["default"] && !JOKE.test(hit[k].name)) return hit[k];
+    for (var m = 0; m < hit.length; m++)
+      if (!JOKE.test(hit[m].name)) return hit[m];
+    return null;                      // 全是恶搞音色,宁可不念
+  }
+
+  function speak(i) {
+    if (!SS || !caps[i] || said[i]) return;
+    said[i] = 1;
+    var txt = caps[i].textContent.replace(/\s+/g, " ").trim();
+    if (!txt) return;
+    var lang = document.documentElement.lang || "zh-CN";
+    var u = new SpeechSynthesisUtterance(txt);
+    u.lang = lang;
+    var v = pickVoice(lang);
+    if (!v) { said[i] = 0; return; }   // 没有能用的发音人就不念
+    u.voice = v;
+    u.rate = lang.indexOf("zh") === 0 ? .92 : .95;
+    u.pitch = 1; u.volume = 1;
+    u.onstart = function () { duck(true); };
+    u.onend = u.onerror = function () { duck(false); };
+    SS.speak(u);
+  }
+  function hush() { if (SS) try { SS.cancel(); } catch (e) {} duck(false); }
 
   var SHOTS = [
     { end: 6,  cap: 0 },   // 特写
@@ -385,10 +400,10 @@
     for (var i = 0; i < SHOTS.length; i++) { if (t < SHOTS[i].end) { s = i; break; } st = SHOTS[i].end; }
     var dur = SHOTS[s].end - st, u = (t - st) / dur;
     if (sndOn && A) {
-      if (s !== lastShot) shotTone(s);
+      if (s !== lastShot) { shotTone(s); speak(SHOTS[s].cap); }
       events(s, t);
     }
-    lastShot = s;
+    lastShot = s; curShot = s;
 
     function draw(k, uu) {
       if (k === 0) shotHero(uu, t, clamp01((uu - .55) / .4));
@@ -421,7 +436,7 @@
   function stop() {
     visible = false;
     if (running) { running = false; cancelAnimationFrame(raf); }
-    if (sndOn && A) sndFade(false);
+    if (sndOn && A) { hush(); sndFade(false); }
   }
 
   resize();
@@ -437,13 +452,22 @@
     if (!(window.AudioContext || window.webkitAudioContext)) return;   // 不支持就不露出按钮
     btn.hidden = false;
     btn.addEventListener("click", function () {
-      if (!A) { A = buildAudio(); if (!A) { btn.hidden = true; return; } lastShot = -1; }
+      if (!A) { A = buildAudio(); if (!A) { btn.hidden = true; return; } }
+      lastShot = -1;
       sndOn = !sndOn;
       btn.classList.toggle("on", sndOn);
       btn.setAttribute("aria-pressed", sndOn ? "true" : "false");
       var lab = btn.querySelector("[data-snd-label]");
       if (lab) lab.textContent = btn.getAttribute(sndOn ? "data-on" : "data-off");
-      if (sndOn) { A.ac.resume(); sndFade(visible); } else sndFade(false);
+      if (sndOn) {
+        A.ac.resume();
+        said = {};                                   // 重新打开就从头念
+        if (SS && SS.getVoices) SS.getVoices();      // 先把语音列表催出来
+        sndFade(visible);
+        shotTone(curShot);
+        speak(SHOTS[curShot].cap);                   // 必须起在手势里,Safari 才放行
+        lastShot = curShot;
+      } else { hush(); sndFade(false); }
     });
   }
 
