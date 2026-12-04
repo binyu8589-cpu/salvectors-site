@@ -346,7 +346,10 @@
 
   /* 挑发音人。要紧的是最后那层兜底:macOS 的语音列表里塞着一堆恶搞音色
    * (Zarvox、Bubbles、Bad News、Grandma……),直接取第一个匹配语言的会中招。 */
-  var JOKE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;
+  // ⚠ Eddy / Flo / Reed / Rocko / Sandy / Shelley 不在这张表里:它们是 Apple 新一代的
+  //   正经语音,中英文都说得好,只是语气偏生活化。12-04 我一度把它们也拉黑了,
+  //   结果是只装了这几个音的机器上一句都念不出来。真正的恶搞音色是下面这些。
+  var JOKE = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;
 
   function pickVoice(lang) {
     var vs = (SS.getVoices && SS.getVoices()) || [], base = lang.split("-")[0];
