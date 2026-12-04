@@ -263,8 +263,9 @@
    * 口径:只做底噪和念白,不加心跳、警报一类有临床暗示的音效。
    */
   var A = null, sndOn = false, visible = false, curShot = 0;
-  var BED = .028, DUCK = .009;            // 铺底音量 / 念白时压到多少
-  // 12-04 用户两次说"太吵":.22 → .055 → .028。念白是主角,底只是不让画面发干。
+  var BED = .012, DUCK = .004;            // 铺底音量 / 念白时压到多少
+  // 12-04 用户三次说"太吵":.22 → .055 → .028 → .012。念白是主角,
+  // 底只是不让画面发干。再嫌大就把 BED 设成 0,整层底就没了,念白照常。
 
   var TONE = [
     { cut: 560,  gap: [2.6, 1.6], oct: 1,  pad: .85 },   // ① 特写:近
@@ -326,7 +327,7 @@
     if (t + .5 < evT) evT = 0;                       // 循环回到开头
     if (t < evT) return;
     var T = TONE[k], n = A.ac.currentTime + .02;
-    blip(n, PENT[Math.floor(Math.random() * PENT.length)] * T.oct, .012);
+    blip(n, PENT[Math.floor(Math.random() * PENT.length)] * T.oct, .006);
     evT = t + T.gap[0] + Math.random() * T.gap[1];
   }
 
