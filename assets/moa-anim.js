@@ -342,7 +342,7 @@
   function duck(on) { if (sndOn && visible) bedGain(on ? DUCK : BED, on ? .25 : .8); }
 
   /* ---- 念白 ---- */
-  var SS = window.speechSynthesis, said = {};
+  var SS = window.speechSynthesis;
 
   /* 挑发音人。要紧的是最后那层兜底:macOS 的语音列表里塞着一堆恶搞音色
    * (Zarvox、Bubbles、Bad News、Grandma……),直接取第一个匹配语言的会中招。 */
@@ -369,23 +369,35 @@
   }
 
   function speak(i) {
-    if (!SS || !caps[i] || said[i]) return;
-    said[i] = 1;
+    if (!SS || !caps[i]) return false;
     var txt = caps[i].textContent.replace(/\s+/g, " ").trim();
-    if (!txt) return;
+    if (!txt) return false;
     var lang = document.documentElement.lang || "zh-CN";
-    var u = new SpeechSynthesisUtterance(txt);
-    u.lang = lang;
     var v = pickVoice(lang);
-    if (!v) { said[i] = 0; return; }   // 没有能用的发音人就不念
-    u.voice = v;
-    u.rate = lang.indexOf("zh") === 0 ? .92 : .95;
-    u.pitch = 1; u.volume = 1;
-    u.onstart = function () { duck(true); };
-    u.onend = u.onerror = function () { duck(false); };
-    SS.speak(u);
+    if (!v) return false;                          // 没有能用的发音人就不念
+    try { SS.cancel(); } catch (e) {}              // 不排队,永远只念当前这一句
+    var rate = lang.indexOf("zh") === 0 ? .92 : .95;
+    var done = function () {
+      duck(false);
+      uEnd = clamp01((clockEl - shotT0) / baseDur(shotIdx));
+      nextAt = clockEl + GAP;
+    };
+    // 药名拆出来单独加速念:合成器把 "YB1-X7" 一个字母一个字母往外蹦,
+    // 按正常语速听着拖沓(12-04 用户:"YB1-X7 可以读的稍微快点")。
+    var parts = txt.split(/(YB1-X7)/).filter(function (x) { return x !== ""; });
+    for (var k = 0; k < parts.length; k++) {
+      var u = new SpeechSynthesisUtterance(parts[k]);
+      u.lang = lang; u.voice = v; u.pitch = 1; u.volume = 1;
+      u.rate = parts[k] === "YB1-X7" ? Math.min(rate * 1.45, 2) : rate;
+      if (k === 0) u.onstart = function () { duck(true); };
+      if (k === parts.length - 1) { u.onend = done; u.onerror = done; }
+      SS.speak(u);                                 // 连着塞进去,中间几乎没有缝
+    }
+    nextAt = clockEl + 20;                         // 兜底:onend 丢了也不会卡住
+    return true;
   }
-  function hush() { if (SS) try { SS.cancel(); } catch (e) {} duck(false); }
+
+  function hush() { if (SS) try { SS.cancel(); } catch (e) {} duck(false); nextAt = Infinity; }
 
   var SHOTS = [
     { end: 6,  cap: 0 },   // 特写
@@ -395,16 +407,9 @@
   ];
   var FADE = 0.9;
 
-  function render(t) {
+  function render(t, s, u, inShot) {
     ctx.clearRect(0, 0, W, H);
-    var s = 0, st = 0;
-    for (var i = 0; i < SHOTS.length; i++) { if (t < SHOTS[i].end) { s = i; break; } st = SHOTS[i].end; }
-    var dur = SHOTS[s].end - st, u = (t - st) / dur;
-    if (sndOn && A) {
-      if (s !== lastShot) { shotTone(s); speak(SHOTS[s].cap); }
-      events(s, t);
-    }
-    lastShot = s; curShot = s;
+    if (sndOn && A) events(s, t);
 
     function draw(k, uu) {
       if (k === 0) shotHero(uu, t, clamp01((uu - .55) / .4));
@@ -413,26 +418,59 @@
       else shotCore(uu, t);
     }
     draw(s, u);
-    if (t - st < FADE && s > 0) {                        // 与上一镜头交叠
-      var p = (t - st) / FADE;
-      ctx.save(); ctx.globalAlpha = 1 - p; draw(s - 1, 1); ctx.restore();
+    if (everDrew && inShot < FADE) {               // 与上一镜交叠,循环接缝同理
+      var p = inShot / FADE;
+      ctx.save(); ctx.globalAlpha = 1 - p;
+      draw((s + SHOTS.length - 1) % SHOTS.length, 1);
+      ctx.restore();
     }
-    if (s === SHOTS.length - 1 && t > LOOP - FADE) {     // 末尾接回开头
-      ctx.save(); ctx.globalAlpha = (t - (LOOP - FADE)) / FADE; draw(0, 0); ctx.restore();
-    }
+    everDrew = true;
+    lastShot = s; curShot = s;
     if (caps.length) for (var c = 0; c < caps.length; c++) caps[c].classList.toggle("on", c === SHOTS[s].cap);
   }
 
+  var GAP = .45;                       // 一句念完到切下一镜的间隔
   var raf = null, running = false, t0 = null, lastShot = -1;
+  var clockEl = 0, shotIdx = 0, shotT0 = 0, nextAt = Infinity, everDrew = false;
+  var uEnd = -1;                       // 念完那一刻镜头走到哪了(-1 = 还在念)
+
+  function baseDur(k) { return SHOTS[k].end - (k ? SHOTS[k - 1].end : 0); }
+  function fixedStart(k) { return k ? SHOTS[k - 1].end : 0; }
+  function seqMode() { return sndOn && A && SS; }
+
+  function enterShot(k, el) {
+    shotIdx = k; shotT0 = el; nextAt = Infinity; uEnd = -1;
+    shotTone(k);
+    if (!speak(SHOTS[k].cap)) nextAt = el + baseDur(k);   // 念不了就按原时长走
+  }
+
   function frame(now) {
     if (t0 === null) t0 = now;
-    render(((now - t0) / 1000) % LOOP);
+    var el = (now - t0) / 1000;
+    clockEl = el;
+    var s, u, inShot;
+    if (seqMode()) {
+      if (el >= nextAt) enterShot((shotIdx + 1) % SHOTS.length, el);
+      s = shotIdx; inShot = el - shotT0;
+      u = clamp01(inShot / baseDur(s));            // 念得慢就停在终点等
+      if (uEnd >= 0) {                             // 念得快:剩下的推拉在 GAP 里收尾
+        var kk = 1 - clamp01((nextAt - el) / GAP);
+        u = uEnd + (1 - uEnd) * ease(kk);
+      }
+    } else {
+      var tt = el % LOOP, st = 0;
+      s = SHOTS.length - 1;
+      for (var i = 0; i < SHOTS.length; i++) { if (tt < SHOTS[i].end) { s = i; break; } st = SHOTS[i].end; }
+      st = fixedStart(s);
+      inShot = tt - st; u = inShot / baseDur(s);
+    }
+    render(el, s, u, inShot);
     raf = requestAnimationFrame(frame);
   }
   function start() {
     visible = true;
     if (!running) { running = true; raf = requestAnimationFrame(frame); }
-    if (sndOn && A) { A.ac.resume(); sndFade(true); }
+    if (sndOn && A) { A.ac.resume(); sndFade(true); enterShot(curShot, clockEl); }
   }
   function stop() {
     visible = false;
@@ -444,8 +482,10 @@
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { resize(); if (!running) render(8); }, 180);
+    rt = setTimeout(function () { resize(); if (!running) still(); }, 180);
   });
+
+  function still() { everDrew = false; render(8, 1, 1, 99); }
 
   var btn = document.getElementById("moa-snd");
   function wireSound() {
@@ -454,7 +494,6 @@
     btn.hidden = false;
     btn.addEventListener("click", function () {
       if (!A) { A = buildAudio(); if (!A) { btn.hidden = true; return; } }
-      lastShot = -1;
       sndOn = !sndOn;
       btn.classList.toggle("on", sndOn);
       btn.setAttribute("aria-pressed", sndOn ? "true" : "false");
@@ -462,18 +501,21 @@
       if (lab) lab.textContent = btn.getAttribute(sndOn ? "data-on" : "data-off");
       if (sndOn) {
         A.ac.resume();
-        said = {};                                   // 重新打开就从头念
         if (SS && SS.getVoices) SS.getVoices();      // 先把语音列表催出来
         sndFade(visible);
-        shotTone(curShot);
-        speak(SHOTS[curShot].cap);                   // 必须起在手势里,Safari 才放行
-        lastShot = curShot;
-      } else { hush(); sndFade(false); }
+        // 从当前这一镜接上,并当场念 —— 必须起在用户手势里,Safari 才放行
+        enterShot(curShot, clockEl);
+      } else {
+        hush(); sndFade(false);
+        // 交回固定时间轴,对齐到当前镜头的同一位置,画面不跳
+        var into = Math.min(clockEl - shotT0, baseDur(curShot));
+        t0 = performance.now() - 1000 * (fixedStart(curShot) + into);
+      }
     });
   }
 
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    render(8);
+    still();
     if (caps.length) for (var q = 0; q < caps.length; q++) caps[q].classList.add("on");
     return;
   }
