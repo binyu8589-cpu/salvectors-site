@@ -183,3 +183,7 @@ footer .todo, footer a { white-space: nowrap; }
   .anim-caps { min-height: 7.2em; }
   .moa-anim figcaption { margin-top: 14px; }
 }
+.anim-legend .lg-cargo::before {
+  background: linear-gradient(90deg, #9fd4ef 50%, #8b6fc7 50%);
+  width: 8px; border-radius: 50%;
+}

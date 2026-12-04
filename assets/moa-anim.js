@@ -1,8 +1,9 @@
-/* YB1-X7 乏氧选择性动画 —— canvas 实时绘制，无视频文件
+/* YB1-X7 机理动画 —— canvas 实时绘制，四个镜头的连续叙事，无视频文件
  *
- * 画的是什么:菌株在肿瘤乏氧区增殖、在正常组织的有氧环境中裂解清除。
- * ⚠ 口径:只画"药到哪里去",不画肿瘤缩小、不画疗效。颜色沿用已发表的机理图 ——
- *   菌株=红、氧=青、乏氧区=深蓝。改之前先看 ../台账.md 的口径一节。
+ * 镜头:① 菌体特写 ② 推近看载荷 ③ 拉远:有氧处裂解清除 ④ 推入乏氧区:增殖富集
+ * 做法学 T3 Pharma 首屏:主体占满画面、景深虚化、画面内不写字。
+ * ⚠ 口径:只画"药到哪里去",不画肿瘤缩小、不写疗效。颜色沿用已发表机理图:
+ *   菌株=红、DTA=浅蓝、LLO=紫、氧=青、乏氧区=深蓝。改之前看 ../台账.md 口径一节。
  */
 (function () {
   "use strict";
@@ -11,54 +12,88 @@
   var ctx = cv.getContext("2d");
   var caps = [].slice.call(document.querySelectorAll("[data-moa-cap]"));
 
-  var NAVY = "#004797", CORE = "#0a2a52", RED = "#d9433f", O2 = "#5ec8e8";
-  var LOOP = 22;                    // 一圈 22 秒
-  var W = 0, H = 0, dpr = 1;
+  var RED = "#d9433f", RED_D = "#a32b28", RED_L = "#f08a86";
+  var DTA = "#9fd4ef", LLO = "#8b6fc7", O2C = "#5ec8e8";
+  var LOOP = 26, W = 0, H = 0, dpr = 1, bg = null;
+
+  function rnd(i, s) { var v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+
+  /* 组织背景:只画一次,之后靠位移做视差,省性能 */
+  function buildBg() {
+    bg = document.createElement("canvas");
+    var s = 1.6;                      // 画大一点,平移时不露边
+    bg.width = Math.round(W * s * dpr); bg.height = Math.round(H * s * dpr);
+    var b = bg.getContext("2d");
+    b.scale(dpr, dpr);
+    var w = W * s, h = H * s;
+    var g = b.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#f2e9e6"); g.addColorStop(.5, "#e8dcd9"); g.addColorStop(1, "#dcd0d0");
+    b.fillStyle = g; b.fillRect(0, 0, w, h);
+    for (var i = 0; i < 90; i++) {           // 组织细胞
+      var x = rnd(i, 1) * w, y = rnd(i, 2) * h, r = 26 + rnd(i, 3) * 70;
+      var rg = b.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r);
+      rg.addColorStop(0, "rgba(255,255,255,.55)");
+      rg.addColorStop(1, "rgba(198,170,170,.18)");
+      b.beginPath(); b.ellipse(x, y, r, r * (.65 + rnd(i, 4) * .3), rnd(i, 5) * 3, 0, 7);
+      b.fillStyle = rg; b.fill();
+      b.strokeStyle = "rgba(150,110,110,.10)"; b.lineWidth = 1.4; b.stroke();
+    }
+    for (var j = 0; j < 7; j++) {            // 血管
+      b.beginPath();
+      var yy = rnd(j, 6) * h;
+      b.moveTo(-40, yy);
+      b.bezierCurveTo(w * .3, yy + (rnd(j, 7) - .5) * h * .5,
+                      w * .7, yy + (rnd(j, 8) - .5) * h * .5, w + 40, rnd(j, 9) * h);
+      b.strokeStyle = "rgba(190,120,120,.13)";
+      b.lineWidth = 16 + rnd(j, 10) * 40; b.stroke();
+    }
+    var bb = document.createElement("canvas");
+    bb.width = bg.width; bb.height = bg.height;
+    var c2 = bb.getContext("2d");
+    c2.filter = "blur(" + Math.round(W * 0.012) + "px)";
+    c2.drawImage(bg, 0, 0);
+    bg = bb;
+  }
 
   function resize() {
-    var w = cv.clientWidth || 800;
-    var h = Math.round(w * 9 / 16);
+    var w = cv.clientWidth || 800, h = Math.round(w * 9 / 16);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     cv.style.height = h + "px";
-    W = w; H = h;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = w; H = h; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildBg();
   }
 
-  // —— 肿瘤轮廓:极坐标上几个正弦叠加,形状固定不抖 ——
-  function blobPath(cx, cy, r, squash) {
-    ctx.beginPath();
-    for (var a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 60) {
-      var k = 1 + 0.10 * Math.sin(3 * a + 0.7) + 0.06 * Math.sin(5 * a + 2.1)
-                + 0.04 * Math.sin(8 * a + 4.2);
-      var x = cx + Math.cos(a) * r * k;
-      var y = cy + Math.sin(a) * r * k * squash;
-      a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-  }
-
-  // —— 菌株:胶囊形菌体 + 正弦鞭毛 ——
-  function drawRod(x, y, ang, len, alpha, t) {
+  /* 一只菌:len 决定尺度,cargo>0 时画出体内载荷 */
+  function bacterium(x, y, ang, len, t, opt) {
+    opt = opt || {};
+    var a = opt.alpha == null ? 1 : opt.alpha;
+    if (a <= .01) return;
+    var w = len * 0.40;
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = a;
     ctx.translate(x, y); ctx.rotate(ang);
-    var w = len * 0.42;
-    // 鞭毛
-    ctx.beginPath();
-    ctx.moveTo(-len / 2, 0);
-    for (var i = 0; i <= 14; i++) {
-      var p = i / 14;
-      ctx.lineTo(-len / 2 - p * len * 0.85,
-                 Math.sin(p * 7 - t * 9) * w * 0.55 * p);
+    if (opt.blur) ctx.filter = "blur(" + opt.blur + "px)";
+
+    // 鞭毛:两根,相位错开
+    for (var f = 0; f < 2; f++) {
+      ctx.beginPath(); ctx.moveTo(-len / 2, 0);
+      for (var i = 1; i <= 18; i++) {
+        var p = i / 18;
+        ctx.lineTo(-len / 2 - p * len * .95,
+                   Math.sin(p * 8 - t * 11 + f * 2.1) * w * .70 * p + (f - .5) * w * .3);
+      }
+      ctx.strokeStyle = RED; ctx.globalAlpha = a * (.45 - f * .15);
+      ctx.lineWidth = Math.max(.7, len * .05); ctx.lineCap = "round"; ctx.stroke();
     }
-    ctx.strokeStyle = RED; ctx.globalAlpha = alpha * 0.55;
-    ctx.lineWidth = Math.max(0.8, len * 0.075); ctx.lineCap = "round";
-    ctx.stroke();
-    // 菌体
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = a;
+
+    // 菌体:短轴渐变 + 内缩高光 + 暗边
     ctx.beginPath();
-    if (ctx.roundRect) { ctx.roundRect(-len / 2, -w / 2, len, w, w / 2); }
+    if (ctx.roundRect) ctx.roundRect(-len / 2, -w / 2, len, w, w / 2);
     else {
       ctx.moveTo(-len / 2 + w / 2, -w / 2);
       ctx.arcTo(len / 2, -w / 2, len / 2, w / 2, w / 2);
@@ -66,136 +101,211 @@
       ctx.arcTo(-len / 2, w / 2, -len / 2, -w / 2, w / 2);
       ctx.arcTo(-len / 2, -w / 2, len / 2, -w / 2, w / 2);
     }
-    ctx.fillStyle = RED; ctx.fill();
-    ctx.beginPath();                       // 高光
-    ctx.ellipse(-len * 0.1, -w * 0.18, len * 0.22, w * 0.16, 0, 0, 7);
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
+    var g = ctx.createLinearGradient(0, -w / 2, 0, w / 2);
+    g.addColorStop(0, RED_L); g.addColorStop(.42, RED); g.addColorStop(1, RED_D);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.clip();
+    var hx = -len * .08, hy = -w * .27;               // 高光:中心亮,向外羽化
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, len * .34);
+    hg.addColorStop(0, "rgba(255,255,255,.50)");
+    hg.addColorStop(.55, "rgba(255,255,255,.18)");
+    hg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(1, .36); ctx.translate(-hx, -hy);
+    ctx.beginPath(); ctx.arc(hx, hy, len * .34, 0, 7);
+    ctx.fillStyle = hg; ctx.fill(); ctx.restore();
+    if (opt.cargo) {                                  // 载荷颗粒
+      var n = Math.round(11 * opt.cargo);
+      for (var c = 0; c < n; c++) {
+        var cxp = (-.38 + rnd(c, 31) * .76) * len;
+        var cyp = (-.26 + rnd(c, 32) * .52) * w;
+        var cr = w * (.055 + rnd(c, 33) * .035);
+        var col = c % 2 ? DTA : LLO;
+        ctx.beginPath(); ctx.arc(cxp + Math.sin(t * 1.6 + c) * w * .04, cyp, cr, 0, 7);
+        ctx.fillStyle = col; ctx.globalAlpha = a * opt.cargo * .80; ctx.fill();
+        ctx.beginPath(); ctx.arc(cxp - cr * .3, cyp - cr * .3, cr * .38, 0, 7);
+        ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fill();
+        ctx.globalAlpha = a;
+      }
+    }
+    ctx.restore();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-len / 2, -w / 2, len, w, w / 2);
+    ctx.strokeStyle = "rgba(90,20,18,.45)"; ctx.lineWidth = Math.max(.6, len * .022); ctx.stroke();
     ctx.restore();
   }
 
-  // —— 固定随机:同一个 i 永远给同一组参数,循环才接得上 ——
-  function rnd(i, s) { var v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }
+  function oxygen(x, y, r, a) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+    ctx.fillStyle = O2C; ctx.globalAlpha = a; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .4, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
+    ctx.globalAlpha = 1;
+  }
 
-  var N_IN = 26, N_OUT = 16, N_O2 = 90;
+  /* 背景:按镜头给不同的缩放与位移 */
+  function drawBg(zoom, ox, oy) {
+    var bw = bg.width / dpr, bh = bg.height / dpr;
+    var w = bw * zoom, h = bh * zoom;
+    ctx.drawImage(bg, (W - w) / 2 + ox, (H - h) / 2 + oy, w, h);
+  }
 
-  function frame(now) {
-    var t = (now / 1000) % LOOP;
-    var cx = W * 0.42, cy = H * 0.52, R = Math.min(W, H) * 0.40;
+  function vignette() {
+    var g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .32, W / 2, H / 2, Math.max(W, H) * .78);
+    g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(30,18,22,.30)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
 
-    ctx.clearRect(0, 0, W, H);
-
-    // 组织底色
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#eef2f8"); bg.addColorStop(1, "#e3e9f2");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-    // 正常组织里的细胞纹理
-    ctx.save();
-    for (var c = 0; c < 26; c++) {
-      var ux = rnd(c, 1) * W, uy = rnd(c, 2) * H, ur = 10 + rnd(c, 3) * 16;
-      ctx.beginPath(); ctx.ellipse(ux, uy, ur, ur * 0.78, rnd(c, 4) * 3, 0, 7);
-      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
-      ctx.strokeStyle = "rgba(0,71,151,.07)"; ctx.lineWidth = 1; ctx.stroke();
+  // ① 菌体特写 ② 推近看载荷
+  function shotHero(u, t, cargo) {
+    drawBg(lerp(1.5, 1.15, u), Math.sin(t * .18) * 26, Math.cos(t * .14) * 16);
+    for (var d = 0; d < 7; d++) {                       // 远景菌体,虚化
+      var dx = ((rnd(d, 41) + t * .035) % 1.3 - .15) * W;
+      var dy = (.12 + rnd(d, 42) * .76) * H + Math.sin(t * .5 + d) * 8;
+      bacterium(dx, dy, rnd(d, 43) * 6.28 + Math.sin(t * .3 + d) * .2,
+                Math.min(W, H) * (.10 + rnd(d, 44) * .06), t + d,
+                { alpha: .30, blur: 3.5 });
     }
-    ctx.restore();
+    var L = Math.min(W, H) * lerp(1.00, 1.34, ease(u));
+    var bx = W * .58 + Math.sin(t * .42) * W * .018;
+    var by = H * .52 + Math.cos(t * .33) * H * .035;
+    bacterium(bx, by, -0.20 + Math.sin(t * .35) * .05, L, t, { cargo: cargo });
+    vignette();
+  }
 
-    // 肿瘤:外圈(富氧边缘)→ 内核(乏氧)
-    ctx.save();
-    blobPath(cx, cy, R, 0.86);
-    var g1 = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 1.1);
-    g1.addColorStop(0, "#15406f"); g1.addColorStop(1, "rgba(21,64,111,.55)");
-    ctx.fillStyle = g1; ctx.fill();
-    blobPath(cx, cy, R * 0.60, 0.86);
-    var g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.7);
-    g2.addColorStop(0, "#06192f"); g2.addColorStop(1, CORE);
-    ctx.fillStyle = g2; ctx.fill();
-    ctx.restore();
-
-    // 氧分子:正常组织多,肿瘤外圈少,乏氧核心几乎没有
-    for (var o = 0; o < N_O2; o++) {
-      var ox = (rnd(o, 5) * W + t * (6 + rnd(o, 6) * 10)) % W;
-      var oy = (rnd(o, 7) * H + Math.sin(t * 0.6 + o) * 6 + H) % H;
-      var d = Math.hypot((ox - cx) / 1, (oy - cy) / 0.86) / R;
-      var a = d > 1.02 ? 0.95 : d > 0.62 ? 0.28 : 0.0;
-      if (a <= 0.01) continue;
-      ctx.beginPath(); ctx.arc(ox, oy, 2.6, 0, 7);
-      ctx.fillStyle = O2; ctx.globalAlpha = a; ctx.fill();
-      ctx.globalAlpha = 1;
+  // ③ 拉远:左侧有氧区裂解清除,右侧乏氧区留存
+  function shotClear(u, t) {
+    drawBg(lerp(1.15, 1.0, ease(u)), -u * 30, 0);
+    var cx = W * 1.02, cy = H * .5, R = Math.min(W, H) * lerp(.35, .95, ease(u));
+    ctx.save();                                          // 乏氧区从右边推进来
+    ctx.beginPath();
+    for (var a2 = 0; a2 <= 6.3; a2 += Math.PI / 48) {
+      var kk = 1 + .07 * Math.sin(3 * a2 + 1.1) + .045 * Math.sin(5 * a2 + t * .25);
+      var px2 = cx + Math.cos(a2) * R * 1.25 * kk, py2 = cy + Math.sin(a2) * R * 1.5 * kk;
+      a2 === 0 ? ctx.moveTo(px2, py2) : ctx.lineTo(px2, py2);
     }
+    ctx.closePath();
+    var tg = ctx.createRadialGradient(cx, cy, R * .2, cx, cy, R * 1.4);
+    tg.addColorStop(0, "#06192f"); tg.addColorStop(.55, "#123a63"); tg.addColorStop(1, "rgba(18,58,99,0)");
+    ctx.fillStyle = tg; ctx.fill(); ctx.restore();
 
-    // 乏氧核心里的菌株:先少后多(增殖),循环末尾淡出接回开头
-    var grow = t < 3 ? 0 : t < 13 ? (t - 3) / 10 : 1;
-    var fade = t > LOOP - 1.6 ? (LOOP - t) / 1.6 : 1;
-    var nIn = Math.round(N_IN * (0.18 + 0.82 * grow));
-    for (var i = 0; i < nIn; i++) {
-      var ang = rnd(i, 11) * 6.283;
-      var rad = Math.sqrt(rnd(i, 12)) * R * 0.52;
-      var bx = cx + Math.cos(ang) * rad + Math.sin(t * 0.8 + i) * 3;
-      var by = cy + Math.sin(ang) * rad * 0.86 + Math.cos(t * 0.7 + i * 1.3) * 3;
-      var born = i / N_IN * 10 + 3;        // 出现时刻
-      var ap = i < 5 ? 1 : Math.min(1, Math.max(0, (t - born) / 0.8));
-      drawRod(bx, by, rnd(i, 13) * 6.283 + Math.sin(t * 0.5 + i) * 0.25,
-              Math.min(W, H) * 0.052, ap * fade, t + i);
+    for (var o = 0; o < 46; o++) {                       // 氧:只在左半边
+      var ox = (rnd(o, 51) * W * .95 + t * 9) % (W * .95);
+      var oy = (rnd(o, 52) * H + Math.sin(t * .7 + o) * 7 + H) % H;
+      if (Math.hypot(ox - cx, (oy - cy) * .8) < R * 1.2) continue;
+      oxygen(ox, oy, 3.2, .85);
     }
-
-    // 正常组织里的菌株:进入 → 裂解清除
-    for (var j = 0; j < N_OUT; j++) {
-      var ph = (t / LOOP + rnd(j, 21)) % 1;   // 各自的生命周期
-      var sx = rnd(j, 22) * W, sy = rnd(j, 23) * H;
-      var dd = Math.hypot(sx - cx, (sy - cy) / 0.86) / R;
-      if (dd < 1.15) continue;                // 只画肿瘤外面的
-      var drift = ph * 26;
-      var px = sx + Math.cos(rnd(j, 24) * 6.283) * drift;
-      var py = sy + Math.sin(rnd(j, 24) * 6.283) * drift;
-      if (ph < 0.55) {                        // 存活段
-        drawRod(px, py, rnd(j, 25) * 6.283, Math.min(W, H) * 0.048,
-                Math.min(1, ph / 0.1) * fade, t + j);
-      } else if (ph < 0.78) {                 // 裂解:碎片扩散淡出
-        var k = (ph - 0.55) / 0.23;
-        for (var f = 0; f < 7; f++) {
-          var fa = f / 7 * 6.283 + rnd(j, 26) * 6;
-          var fr = k * Math.min(W, H) * 0.045;
+    for (var i = 0; i < 12; i++) {                       // 有氧处:裂解
+      var ph = (t * .42 + rnd(i, 53)) % 1;
+      var px = rnd(i, 54) * W * .80 + Math.cos(rnd(i, 55) * 6.28) * ph * 30;
+      var py = rnd(i, 56) * H + Math.sin(rnd(i, 55) * 6.28) * ph * 30;
+      if (Math.hypot(px - cx, (py - cy) * .8) < R * 1.1) continue;
+      var sz = Math.min(W, H) * (.085 + rnd(i, 57) * .05);
+      if (ph < .55) {
+        bacterium(px, py, rnd(i, 58) * 6.28, sz, t + i,
+                  { alpha: clamp01(ph / .08) * (1 - clamp01((ph - .42) / .13)),
+                    blur: rnd(i, 59) > .6 ? 2 : 0, cargo: .5 });
+      } else if (ph < .80) {
+        var k = (ph - .55) / .25;
+        for (var f = 0; f < 9; f++) {
+          var fa = f / 9 * 6.28 + rnd(i, 60) * 6;
+          var fr = ease(k) * sz * 1.5;
           ctx.beginPath();
-          ctx.arc(px + Math.cos(fa) * fr, py + Math.sin(fa) * fr,
-                  Math.max(0.6, 2.4 * (1 - k)), 0, 7);
-          ctx.fillStyle = RED; ctx.globalAlpha = (1 - k) * 0.75 * fade;
-          ctx.fill(); ctx.globalAlpha = 1;
+          ctx.arc(px + Math.cos(fa) * fr, py + Math.sin(fa) * fr, Math.max(.8, sz * .12 * (1 - k)), 0, 7);
+          ctx.fillStyle = f % 3 ? RED : DTA;
+          ctx.globalAlpha = (1 - k) * .8; ctx.fill(); ctx.globalAlpha = 1;
         }
       }
     }
-
-    // 乏氧核心的轻微呼吸感
-    ctx.save();
-    blobPath(cx, cy, R * 0.60, 0.86);
-    ctx.strokeStyle = "rgba(94,200,232," + (0.10 + 0.06 * Math.sin(t * 1.4)) + ")";
-    ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.restore();
-
-    // 分段字幕
-    if (caps.length) {
-      var seg = t < 4 ? 0 : t < 13 ? 1 : 2;
-      for (var s = 0; s < caps.length; s++) caps[s].classList.toggle("on", s === seg);
+    for (var m = 0; m < 5; m++) {                        // 几只正游向乏氧区
+      var mp = (t * .16 + rnd(m, 61)) % 1;
+      bacterium(lerp(-W * .1, cx - R * .5, mp), (.18 + rnd(m, 62) * .64) * H + Math.sin(t + m) * 10,
+                Math.sin(t * .4 + m) * .18, Math.min(W, H) * .10, t + m,
+                { alpha: clamp01(mp / .12) * clamp01((1 - mp) / .12), cargo: .6 });
     }
-    raf = requestAnimationFrame(frame);
+    vignette();
   }
 
-  var raf = null, running = false;
+  // ④ 推入乏氧区:增殖富集
+  function shotCore(u, t) {
+    ctx.fillStyle = "#06192f"; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    var g = ctx.createRadialGradient(W * .45, H * .45, 0, W * .5, H * .5, Math.max(W, H) * .75);
+    g.addColorStop(0, "#14406d"); g.addColorStop(1, "#04101f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    for (var c = 0; c < 16; c++) {                       // 乏氧区里的肿瘤细胞轮廓
+      var x = rnd(c, 71) * W, y = rnd(c, 72) * H, r = Math.min(W, H) * (.10 + rnd(c, 73) * .16);
+      ctx.beginPath(); ctx.ellipse(x, y + Math.sin(t * .2 + c) * 4, r, r * .8, rnd(c, 74) * 3, 0, 7);
+      ctx.fillStyle = "rgba(255,255,255,.035)"; ctx.fill();
+      ctx.strokeStyle = "rgba(94,200,232,.10)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    var n = Math.round(lerp(7, 26, ease(clamp01(u * 1.25))));
+    for (var i = 0; i < n; i++) {
+      var ang = rnd(i, 81) * 6.28, rad = Math.sqrt(rnd(i, 82)) * Math.min(W, H) * .62;
+      var bx = W * .5 + Math.cos(ang) * rad * 1.25 + Math.sin(t * .6 + i) * 6;
+      var by = H * .5 + Math.sin(ang) * rad + Math.cos(t * .5 + i * 1.3) * 6;
+      var z = rnd(i, 83);
+      bacterium(bx, by, rnd(i, 84) * 6.28 + Math.sin(t * .4 + i) * .3,
+                Math.min(W, H) * lerp(.07, .17, z), t + i,
+                { alpha: clamp01((u * 26 - i) / 2) * lerp(.55, 1, z),
+                  blur: z < .25 ? 2.5 : 0, cargo: .8 });
+    }
+    vignette();
+  }
+
+  var SHOTS = [
+    { end: 6,  cap: 0 },   // 特写
+    { end: 12, cap: 1 },   // 载荷
+    { end: 19, cap: 2 },   // 清除
+    { end: 26, cap: 3 }    // 富集
+  ];
+  var FADE = 0.9;
+
+  function render(t) {
+    ctx.clearRect(0, 0, W, H);
+    var s = 0, st = 0;
+    for (var i = 0; i < SHOTS.length; i++) { if (t < SHOTS[i].end) { s = i; break; } st = SHOTS[i].end; }
+    var dur = SHOTS[s].end - st, u = (t - st) / dur;
+
+    function draw(k, uu) {
+      if (k === 0) shotHero(uu, t, clamp01((uu - .55) / .4));
+      else if (k === 1) shotHero(uu, t, 1);
+      else if (k === 2) shotClear(uu, t);
+      else shotCore(uu, t);
+    }
+    draw(s, u);
+    if (t - st < FADE && s > 0) {                        // 与上一镜头交叠
+      var p = (t - st) / FADE;
+      ctx.save(); ctx.globalAlpha = 1 - p; draw(s - 1, 1); ctx.restore();
+    }
+    if (s === SHOTS.length - 1 && t > LOOP - FADE) {     // 末尾接回开头
+      ctx.save(); ctx.globalAlpha = (t - (LOOP - FADE)) / FADE; draw(0, 0); ctx.restore();
+    }
+    if (caps.length) for (var c = 0; c < caps.length; c++) caps[c].classList.toggle("on", c === SHOTS[s].cap);
+  }
+
+  var raf = null, running = false, t0 = null;
+  function frame(now) {
+    if (t0 === null) t0 = now;
+    render(((now - t0) / 1000) % LOOP);
+    raf = requestAnimationFrame(frame);
+  }
   function start() { if (!running) { running = true; raf = requestAnimationFrame(frame); } }
   function stop() { if (running) { running = false; cancelAnimationFrame(raf); } }
 
   resize();
-  window.addEventListener("resize", function () { resize(); if (!running) frame(0); });
+  var rt;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { resize(); if (!running) render(8); }, 180);
+  });
 
-  // 不在视口里就不跑,省电
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (es) {
-      es[0].isIntersecting ? start() : stop();
-    }, { threshold: 0.1 }).observe(cv);
-  } else { start(); }
-
-  // 用户设了"减少动态效果"就只画一帧静态图
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    stop(); frame(14000);
-    if (caps.length) caps.forEach(function (c) { c.classList.add("on"); });
+    render(8);
+    if (caps.length) for (var q = 0; q < caps.length; q++) caps[q].classList.add("on");
+    return;
   }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); },
+                             { threshold: .15 }).observe(cv);
+  } else start();
 })();
