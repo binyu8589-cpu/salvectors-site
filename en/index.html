@@ -43,7 +43,14 @@
   <div class=sec-head><div class=eyebrow>Technology</div><h2>Living Therapeutic Platform</h2></div>
   <div class=cards><div class=card><div class=dot></div><h3>Hypoxia-targeted growth</h3><p>An engineered hypoxia-regulated proliferation system, built on an attenuated strain, lets the bacteria grow in the low-oxygen regions inside tumors.</p></div><div class=card><div class=dot></div><h3>Clearance in normal tissue</h3><p>In the oxygenated environment of normal organs, the strain is rapidly lysed and cleared.</p></div><div class=card><div class=dot></div><h3>Versatile payloads</h3><p>The strain can carry protein, antibody and nucleic-acid payloads, enabling a broader product pipeline.</p></div></div>
   <figure class=moa-anim>
-    <canvas id=moa-canvas role=img aria-label="Hypoxia selectivity"></canvas>
+    <div class=anim-stage>
+      <canvas id=moa-canvas role=img aria-label="Hypoxia selectivity"></canvas>
+      <button type=button class=anim-snd id=moa-snd hidden aria-pressed=false
+              data-off="Sound on" data-on="Mute">
+        <svg viewBox="0 0 16 16" aria-hidden=true><path d="M1 6h2.6L7 3v10L3.6 10H1z"/><path class=wv d="M9.5 5.7a3.3 3.3 0 0 1 0 4.6"/><path class=wv d="M11.6 3.7a6 6 0 0 1 0 8.6"/></svg>
+        <span data-snd-label>Sound on</span>
+      </button>
+    </div>
     <figcaption>
       <div class=anim-caps><p data-moa-cap>YB1-X7 is built on a genetically engineered, attenuated <i>Salmonella</i> chassis.</p><p data-moa-cap>The strain can carry protein, antibody and nucleic-acid payloads.</p><p data-moa-cap>In the oxygenated environment of normal organs, it is rapidly lysed and cleared.</p><p data-moa-cap>In the low-oxygen regions inside a tumor, it proliferates and accumulates.</p></div>
       <div class=anim-legend><span class=lg-rod>YB1-X7</span><span class=lg-cargo>Payload</span><span class=lg-o2>Oxygen</span><span class=lg-core>Hypoxic tumor region</span></div>

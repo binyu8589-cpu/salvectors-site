@@ -187,3 +187,25 @@ footer .todo, footer a { white-space: nowrap; }
   background: linear-gradient(90deg, #9fd4ef 50%, #8b6fc7 50%);
   width: 8px; border-radius: 50%;
 }
+
+/* 声音开关 —— 浏览器禁止带声音的自动播放,只能用户点开 */
+.anim-stage { position: relative; }
+.anim-snd {
+  position: absolute; right: 14px; bottom: 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  font: inherit; font-size: 13px; line-height: 1; color: #fff; cursor: pointer;
+  background: rgba(10,20,36,.55); border: 1px solid rgba(255,255,255,.30);
+  border-radius: 999px; padding: 8px 15px 8px 12px;
+  backdrop-filter: blur(6px); transition: background .2s, border-color .2s;
+}
+.anim-snd:hover { background: rgba(10,20,36,.78); border-color: rgba(255,255,255,.55); }
+.anim-snd:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.anim-snd svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+.anim-snd svg .wv {
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round;
+  opacity: 0; transition: opacity .22s;
+}
+.anim-snd.on svg .wv { opacity: 1; }
+@media (max-width: 860px) {
+  .anim-snd { right: 10px; bottom: 10px; padding: 7px 13px 7px 10px; font-size: 12px; }
+}

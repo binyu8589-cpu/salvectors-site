@@ -43,7 +43,14 @@
   <div class=sec-head><div class=eyebrow>Technology</div><h2>智能生命体技术平台</h2></div>
   <div class=cards><div class=card><div class=dot></div><h3>乏氧靶向增殖</h3><p>在减毒改造的基础上引入乏氧增殖调控系统，使细菌在肿瘤内部的低氧区域增殖。</p></div><div class=card><div class=dot></div><h3>有氧环境清除</h3><p>在正常器官的有氧环境中，菌株被迅速裂解清除。</p></div><div class=card><div class=dot></div><h3>多类型载荷</h3><p>该智能生命体可携带蛋白、抗体及核酸类药物，具备拓展为多种产品的潜力。</p></div></div>
   <figure class=moa-anim>
-    <canvas id=moa-canvas role=img aria-label="乏氧选择性"></canvas>
+    <div class=anim-stage>
+      <canvas id=moa-canvas role=img aria-label="乏氧选择性"></canvas>
+      <button type=button class=anim-snd id=moa-snd hidden aria-pressed=false
+              data-off="开启声音" data-on="静音">
+        <svg viewBox="0 0 16 16" aria-hidden=true><path d="M1 6h2.6L7 3v10L3.6 10H1z"/><path class=wv d="M9.5 5.7a3.3 3.3 0 0 1 0 4.6"/><path class=wv d="M11.6 3.7a6 6 0 0 1 0 8.6"/></svg>
+        <span data-snd-label>开启声音</span>
+      </button>
+    </div>
     <figcaption>
       <div class=anim-caps><p data-moa-cap>YB1-X7 以基因改造的减毒沙门氏菌为底盘。</p><p data-moa-cap>菌体可携带蛋白、抗体及核酸类药物。</p><p data-moa-cap>进入体内后，在正常器官的有氧环境中迅速裂解、清除。</p><p data-moa-cap>在肿瘤内部的乏氧区域持续增殖、富集。</p></div>
       <div class=anim-legend><span class=lg-rod>YB1-X7 菌株</span><span class=lg-cargo>所携带的药物</span><span class=lg-o2>氧</span><span class=lg-core>肿瘤乏氧区</span></div>
