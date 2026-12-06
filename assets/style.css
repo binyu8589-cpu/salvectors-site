@@ -209,3 +209,40 @@ footer .todo, footer a { white-space: nowrap; }
 @media (max-width: 860px) {
   .anim-snd { right: 10px; bottom: 10px; padding: 7px 13px 7px 10px; font-size: 12px; }
 }
+
+/* 首屏动画 —— 12-06 用户:"挪到首屏"。动画铺满首屏当背景,文字叠在上面。
+ * ⚠ 四个镜头里有三个是浅色组织背景(#f2e9e6 一类),白字直接压上去看不清,
+ *   所以 ::before 这层深蓝罩子是必需的,左边厚、右边薄:左边留给文字,
+ *   右边把画面露出来。改透明度之前先在浏览器里看四个镜头都读得动再改。 */
+.hero-anim { overflow: hidden; }
+.hero-anim::after { display: none; }              /* 水印让位给动画 */
+.hero-anim > canvas {
+  position: absolute; inset: 0; z-index: 0;
+  display: block; width: 100%; height: 100%;
+  border: 0; border-radius: 0; background: transparent;
+}
+.hero-anim::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(100deg, rgba(0,26,58,.97) 0%, rgba(0,26,58,.94) 34%,
+                            rgba(0,26,58,.72) 64%, rgba(0,26,58,.48) 100%),
+    linear-gradient(to top, rgba(0,26,58,.88) 0%, rgba(0,26,58,0) 52%);
+}
+.hero-anim .wrap { z-index: 2; padding-top: 76px; padding-bottom: 54px; }
+.hero-anim .wrap > p { margin-bottom: 28px; }
+.hero-foot { margin-top: 32px; max-width: 42em; }
+.hero-anim .anim-caps p { color: #e2ecfa; }
+.hero-anim .anim-legend { color: #a8bfdd; margin-top: 16px; }
+.anim-fine { font-size: 12px; color: #86a0c2; margin: 14px 0 0; }
+/* 声音键跟首屏底部那行小字齐平 —— 放在 bottom:14px 会掉到一屏之外,没人点得到 */
+.hero-anim .anim-snd { z-index: 3; right: 40px; bottom: 130px; }
+@media (max-width: 860px) {
+  .hero-anim .wrap { padding-top: 64px; padding-bottom: 64px; }
+  /* 手机上首屏比一屏高,按钮放底部就看不见了,挪到右上角那块空白 */
+  .hero-anim .anim-snd { right: 14px; top: 14px; bottom: auto; }
+  .hero-foot { margin-top: 34px; }
+  .hero-anim::before {
+    background:
+      linear-gradient(180deg, rgba(0,26,58,.93) 0%, rgba(0,26,58,.80) 45%, rgba(0,26,58,.93) 100%);
+  }
+}

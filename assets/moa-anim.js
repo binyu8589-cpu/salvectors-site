@@ -58,11 +58,15 @@
     bg = bb;
   }
 
+  /* data-fit="cover":画布由 CSS 撑满(首屏背景),高度听 CSS 的,不要自己设 style.height,
+   * 否则和 inset:0 打架。没这个属性时还是老样子:按 16:9 算高。 */
+  var COVER = cv.getAttribute("data-fit") === "cover";
   function resize() {
-    var w = cv.clientWidth || 800, h = Math.round(w * 9 / 16);
+    var w = cv.clientWidth || 800;
+    var h = COVER ? (cv.clientHeight || Math.round(w * 9 / 16)) : Math.round(w * 9 / 16);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    cv.style.height = h + "px";
+    if (!COVER) cv.style.height = h + "px";
     W = w; H = h; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildBg();
   }
@@ -483,10 +487,18 @@
 
   resize();
   var rt;
-  window.addEventListener("resize", function () {
+  function reflow() {
     clearTimeout(rt);
     rt = setTimeout(function () { resize(); if (!running) still(); }, 180);
-  });
+  }
+  window.addEventListener("resize", reflow);
+  // 首屏那块画布的高是跟着文字走的(字体加载完、折行变了都会变),
+  // 光听 window.resize 会留下一张被拉长的画面,所以盯着元素本身。
+  if (COVER && window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (cv.clientWidth !== W || cv.clientHeight !== H) reflow();
+    }).observe(cv);
+  }
 
   function still() { everDrew = false; render(8, 1, 1, 99); }
 
