@@ -224,25 +224,35 @@ footer .todo, footer a { white-space: nowrap; }
 .hero-anim::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
-    linear-gradient(100deg, rgba(0,26,58,.97) 0%, rgba(0,26,58,.94) 34%,
-                            rgba(0,26,58,.72) 64%, rgba(0,26,58,.48) 100%),
-    linear-gradient(to top, rgba(0,26,58,.88) 0%, rgba(0,26,58,0) 52%);
+    linear-gradient(95deg, rgba(0,26,58,.96) 0%, rgba(0,26,58,.92) 30%,
+                           rgba(0,26,58,.60) 56%, rgba(0,26,58,.26) 78%,
+                           rgba(0,26,58,.20) 100%),
+    linear-gradient(to top, rgba(0,26,58,.86) 0%, rgba(0,26,58,0) 40%);
 }
-.hero-anim .wrap { z-index: 2; padding-top: 76px; padding-bottom: 54px; }
-.hero-anim .wrap > p { margin-bottom: 28px; }
-.hero-foot { margin-top: 32px; max-width: 42em; }
+/* 罩子右半边已经很薄了,文字自己再带一点影,万一哪一帧底下正好是亮的也还读得动 */
+.hero-anim .eyebrow, .hero-anim h1, .hero-anim .wrap > p,
+.hero-anim .anim-caps p { text-shadow: 0 1px 16px rgba(0,14,34,.60); }
+/* 12-06 用户:"再压矮一点" —— 首屏要能整屏装下(1280×800 一类的笔记本),
+ * 所以这一节的留白比站内其他地方都紧。字幕那块 min-height 也跟着收:
+ * 中英文四句在 1280 宽下都是一行,原来的 3.6em 是按两行留的,白占一截。 */
+.hero-anim .wrap { z-index: 2; padding-top: 52px; padding-bottom: 36px; }
+.hero-anim h1 { font-size: 42px; margin: 12px 0 14px; }
+.hero-anim .wrap > p { margin-bottom: 22px; }
+.hero-foot { margin-top: 22px; max-width: 42em; }
+.hero-anim .anim-caps { min-height: 2.4em; }
 .hero-anim .anim-caps p { color: #e2ecfa; }
-.hero-anim .anim-legend { color: #a8bfdd; margin-top: 16px; }
-.anim-fine { font-size: 12px; color: #86a0c2; margin: 14px 0 0; }
+.hero-anim .anim-legend { color: #a8bfdd; margin-top: 10px; }
+.anim-fine { font-size: 12px; color: #86a0c2; margin: 10px 0 0; }
 /* 声音键跟首屏底部那行小字齐平 —— 放在 bottom:14px 会掉到一屏之外,没人点得到 */
-.hero-anim .anim-snd { z-index: 3; right: 40px; bottom: 130px; }
+.hero-anim .anim-snd { z-index: 3; right: 40px; bottom: 96px; }
 @media (max-width: 860px) {
-  .hero-anim .wrap { padding-top: 64px; padding-bottom: 64px; }
+  .hero-anim .wrap { padding-top: 48px; padding-bottom: 44px; }
   /* 手机上首屏比一屏高,按钮放底部就看不见了,挪到右上角那块空白 */
   .hero-anim .anim-snd { right: 14px; top: 14px; bottom: auto; }
   .hero-foot { margin-top: 34px; }
   .hero-anim::before {
     background:
-      linear-gradient(180deg, rgba(0,26,58,.93) 0%, rgba(0,26,58,.80) 45%, rgba(0,26,58,.93) 100%);
+      linear-gradient(180deg, rgba(0,26,58,.90) 0%, rgba(0,26,58,.56) 38%,
+                              rgba(0,26,58,.74) 66%, rgba(0,26,58,.92) 100%);
   }
 }
