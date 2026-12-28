@@ -1,9 +1,18 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="assets/identity/mark-color.svg">
 <title>缮维特生物 Salvectors</title>
 <script>
 var l=(navigator.languages&&navigator.languages[0]||navigator.language||'').toLowerCase();
-location.replace(l.indexOf('zh')===0?'zh/':'en/');
+var folder=l.indexOf('zh')===0?'zh/':'en/';
+location.replace(folder+(location.protocol==='file:'?'index.html':'')+location.search+location.hash);
 </script>
-<noscript><meta http-equiv="refresh" content="0; url=zh/"></noscript>
-</head><body><a href="zh/">中文</a> · <a href="en/">English</a></body></html>
+<noscript><meta http-equiv="refresh" content="0; url=zh/index.html"></noscript>
+<meta property="og:type" content="website">
+<meta property="og:title" content="缮维特生物 | Salvectors">
+<meta property="og:url" content="https://salvectors.com/">
+<meta property="og:image" content="https://salvectors.com/assets/share-zh.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><a href="zh/index.html">中文</a> · <a href="en/index.html">English</a></body></html>

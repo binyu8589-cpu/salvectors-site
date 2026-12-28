@@ -1,0 +1,84 @@
+/* The namespace keeps the existing Salvectors layout intact. */
+.sv-stage,.sv-stage *,.sv-dialog,.sv-dialog *{box-sizing:border-box}
+.sv-stage,.sv-dialog{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:normal}
+.sv-stage{--sv-ink:#03172d;--sv-gutter:clamp(26px,6.8vw,114px);position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;padding:0;margin:0;overflow:hidden;background:var(--sv-ink);color:white;min-height:clamp(550px,52vw,850px)}
+.sv-stage .sv-back{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.sv-stage .sv-back video{display:block;width:100%;height:100%;object-fit:cover;object-position:74% 50%}
+.sv-stage .sv-back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,18,40,.90) 0%,rgba(2,18,40,.80) 24%,rgba(2,18,40,.58) 39%,rgba(2,18,40,.11) 62%,transparent 77%),linear-gradient(0deg,rgba(0,13,31,.68),transparent 23%)}
+.sv-stage .sv-body,.sv-stage .sv-foot{width:min(1152px,calc(100% - var(--sv-gutter) * 2));margin-inline:auto}
+.sv-stage .sv-body{align-self:center;padding-block:clamp(70px,7.8vw,130px) clamp(38px,4.8vw,80px)}
+.sv-stage .sv-motto{font-size:clamp(13px,1.06vw,16px);font-weight:500;line-height:1.55;display:flex;color:#b2e9f2;gap:15px;align-items:center;letter-spacing:.16em}
+.sv-stage .sv-motto::before{content:"";height:2px;width:40px;background:linear-gradient(90deg,#23a6ed,#6edcbc);flex-shrink:0}
+.sv-stage h1{color:white;font-size:clamp(35px,3.65vw,61px);line-height:1.36;font-weight:600;letter-spacing:.007em;margin:24px 0 23px;text-wrap:balance}
+.sv-stage .sv-lead{color:#d7e7fa;font-size:clamp(16px,1.21vw,19px);max-width:min(28em,44vw);line-height:1.92;margin:0;text-wrap:pretty}
+.sv-stage .sv-links{display:flex;gap:clamp(20px,2.5vw,46px);align-items:center;margin-top:clamp(31px,3vw,54px);flex-wrap:wrap}
+.sv-stage .sv-links a,.sv-stage .sv-toggle,.sv-dialog button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.sv-stage .sv-links a{display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1.25;min-height:50px;gap:11px;font-weight:500;color:white;text-decoration:none;transition:color .18s,background .18s;white-space:nowrap}
+.sv-stage .sv-links .sv-watch{background:white;color:#003974;padding:14px 23px;border-radius:6px;font-weight:600}
+.sv-stage .sv-watch:hover{background:#d8faff}
+.sv-stage .sv-watch svg{width:18px;height:18px;fill:currentColor}
+.sv-stage .sv-links .sv-go:hover{color:#9af6e6}
+.sv-stage .sv-go svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+.sv-stage .sv-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0 32px}
+.sv-stage .sv-foot small{font-size:12px;line-height:1.7;color:#b7cadf}
+.sv-stage .sv-toggle,.sv-dialog button{display:grid;place-items:center;flex:0 0 auto;position:relative;appearance:none;box-shadow:none;width:46px;height:46px;margin:0;padding:0;border-radius:50%;outline-offset:4px;border:1px solid #daedff60;color:white;background:#04183088;transition:background .18s}
+.sv-stage .sv-toggle[hidden]{display:none}
+.sv-stage .sv-toggle:hover,.sv-dialog button:hover{background:#164268db}
+.sv-stage a:focus-visible,.sv-stage button:focus-visible,.sv-dialog button:focus-visible{outline:3px solid #92f5e8;outline-offset:4px}
+.sv-stage .sv-toggle svg{width:20px;height:20px;fill:currentColor}
+.sv-stage .sv-toggle[data-playing] .sv-play,.sv-stage .sv-toggle:not([data-playing]) .sv-pause{display:none}
+.sv-stage .sv-toggle .sv-ring{position:absolute;inset:-1px;width:46px;height:46px;fill:none;stroke:#a4f3eb;stroke-width:1.5;transform:rotate(-90deg)}
+.sv-dialog{position:fixed;inset:0;box-sizing:border-box;overflow:visible;background:#000;max-width:none;max-height:none;width:min(94vw,calc(145vh - 48px),1600px);width:min(94vw,calc(145dvh - 48px),1600px);border:0;padding:0;margin:auto;color:white;box-shadow:0 25px 100px #0005}
+.sv-dialog:not([open]){display:none}
+.sv-dialog::backdrop{background:rgba(0,8,20,.94)}
+.sv-dialog .sv-film{display:block;width:100%;aspect-ratio:16/9;max-height:90dvh;object-fit:contain;background:#000}
+.sv-dialog button{position:absolute;right:0;bottom:calc(100% + 10px);width:40px;height:40px;background:#102338}
+.sv-dialog button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65}
+html:has(.sv-dialog[open]){overflow:hidden}
+.sv-stage:lang(en) h1{font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;line-height:1.09;font-size:clamp(40px,4.25vw,71px)}
+.sv-stage:lang(en) .sv-motto{letter-spacing:.045em;max-width:46vw;text-wrap:balance}
+.sv-stage:lang(en) .sv-lead{line-height:1.65;max-width:min(29em,43vw)}
+@media(max-width:1000px){
+.sv-stage{--sv-gutter:5.2vw}
+.sv-stage h1{font-size:4.2vw}
+.sv-stage .sv-lead{max-width:46vw}
+.sv-stage .sv-links a{font-size:15px}
+.sv-stage .sv-links{gap:21px}
+}
+@media(min-width:901px) and (max-aspect-ratio:1/1){.sv-stage .sv-back video{object-position:66% center}.sv-stage .sv-back::after{background:linear-gradient(90deg,rgba(2,18,40,.95),rgba(2,18,40,.76) 44%,transparent 77%)}}
+@media(max-width:900px) and (orientation:portrait),(max-width:600px){
+.sv-stage{--sv-gutter:6.4vw;grid-template-rows:auto 1fr auto;min-height:0}
+.sv-stage .sv-body{grid-row:1;padding-block:clamp(38px,6vh,72px) 0}
+.sv-stage .sv-back{grid-row:2;position:relative;inset:auto;width:100%;min-height:clamp(228px,66vw,495px);margin:2px 0 -25px}
+.sv-stage .sv-back video{position:absolute;inset:0;object-position:96% 50%}
+.sv-stage .sv-back::after{background:linear-gradient(180deg,var(--sv-ink),transparent 23%,transparent 73%,var(--sv-ink))}
+.sv-stage .sv-motto{font-size:12px;gap:11px;letter-spacing:.1em}
+.sv-stage .sv-motto::before{width:29px}
+.sv-stage h1{font-size:min(7.65vw,44px);margin:17px 0;line-height:1.37;letter-spacing:0}
+.sv-stage .sv-lead{max-width:34em;font-size:clamp(14px,3.8vw,17px);line-height:1.78}
+.sv-stage .sv-links{gap:6vw;margin:23px 0 0;flex-wrap:nowrap}
+.sv-stage .sv-links .sv-watch{padding:11px clamp(13px,4vw,22px)}
+.sv-stage .sv-links a{min-height:44px;font-size:clamp(13px,3.7vw,16px);gap:6px}
+.sv-stage .sv-foot{grid-row:3;padding:10px 0 max(21px,env(safe-area-inset-bottom));gap:14px}
+.sv-stage .sv-foot small{font-size:11px;max-width:42em}
+.sv-stage:lang(en) h1{font-size:min(9vw,57px)}
+.sv-stage:lang(en) .sv-motto,.sv-stage:lang(en) .sv-lead{max-width:34em}
+.sv-stage:lang(en) .sv-links{gap:4vw}
+}
+@media(max-height:550px) and (orientation:landscape){
+.sv-stage{min-height:400px}
+.sv-stage .sv-body{padding:30px 0 14px}
+.sv-stage .sv-lead{font-size:14px;line-height:1.55;max-width:50vw}
+.sv-stage h1{font-size:min(4vw,36px);margin:12px 0}
+.sv-stage .sv-links{margin-top:15px}
+.sv-stage .sv-links a{font-size:13px;min-height:40px}
+.sv-stage .sv-foot{padding:8px 0 12px}
+.sv-dialog{width:min(calc(100vw - 105px),155vh)}
+.sv-dialog button{right:calc(100% + 7px);bottom:auto;top:0}
+}
+@media(prefers-reduced-motion:reduce){
+.sv-stage *,.sv-dialog *{transition:none!important}
+}
+
+.sv-stage .sv-product{white-space:nowrap}
+@media(max-width:860px){.sv-stage .sv-wide{display:none}}

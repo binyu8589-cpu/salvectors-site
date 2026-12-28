@@ -14,7 +14,7 @@
 
   var RED = "#d9433f", RED_D = "#a32b28", RED_L = "#f08a86";
   var DTA = "#9fd4ef", LLO = "#8b6fc7", O2C = "#5ec8e8";
-  var LOOP = 26, W = 0, H = 0, dpr = 1, bg = null;
+  var W = 0, H = 0, dpr = 1, bg = null;
 
   function rnd(i, s) { var v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -266,7 +266,7 @@
    * 浏览器一律禁止带声音的自动播放,所以默认静音、点了才建 AudioContext。
    * 口径:只做底噪和念白,不加心跳、警报一类有临床暗示的音效。
    */
-  var A = null, sndOn = false, visible = false, curShot = 0;
+  var A = null, sndOn = false, curShot = 0;
   var BED = .012, DUCK = .004;            // 铺底音量 / 念白时压到多少
   // 12-04 用户三次说"太吵":.22 → .055 → .028 → .012。念白是主角,
   // 底只是不让画面发干。再嫌大就把 BED 设成 0,整层底就没了,念白照常。
@@ -328,7 +328,6 @@
 
   var evT = 0;
   function events(k, t) {
-    if (t + .5 < evT) evT = 0;                       // 循环回到开头
     if (t < evT) return;
     var T = TONE[k], n = A.ac.currentTime + .02;
     blip(n, PENT[Math.floor(Math.random() * PENT.length)] * T.oct, .006);
@@ -343,7 +342,7 @@
     A.out.gain.linearRampToValueAtTime(v, n + sec);
   }
   function sndFade(on) { bedGain(on ? BED : 0, on ? 1.0 : .4); }
-  function duck(on) { if (sndOn && visible) bedGain(on ? DUCK : BED, on ? .25 : .8); }
+  function duck(on) { if (sndOn && running) bedGain(on ? DUCK : BED, on ? .25 : .8); }
 
   /* ---- 念白 ---- */
   var SS = window.speechSynthesis;
@@ -375,168 +374,237 @@
     return null;                      // 全是恶搞音色,宁可不念
   }
 
-  function speak(i) {
-    if (!SS || !caps[i]) return false;
-    var txt = caps[i].textContent.replace(/\s+/g, " ").trim();
-    if (!txt) return false;
+  // 声音只能延长一镜，不能改变当前画面的位置。旧语音回调不干预新镜头。
+  var voiceId = 0, reading = false, readShot = -1, deadline = 0, restUntil = 0;
+  function hush() {
+    ++voiceId;
+    if (reading && SS) {
+      try { SS.cancel(); } catch (_) {}
+    }
+    reading = false;
+    restUntil = 0;
+    duck(false);
+  }
+
+  function speak() {
+    if (!running || !sndOn || !SS || !window.SpeechSynthesisUtterance ||
+        reading || readShot === curShot || !caps[curShot]) return;
+    var txt = caps[curShot].textContent.replace(/\s+/g, " ").trim();
     var lang = document.documentElement.lang || "zh-CN";
     var v = pickVoice(lang);
-    if (!v) return false;                          // 没有能用的发音人就不念
-    try { SS.cancel(); } catch (e) {}              // 不排队,永远只念当前这一句
+    if (!txt || !v) return;
+    var token = ++voiceId;
     var rate = lang.indexOf("zh") === 0 ? .92 : .95;
-    var done = function () {
+    var parts = txt.split(/(YB1-X7)/).filter(Boolean);
+    reading = true;
+    readShot = curShot;
+    deadline = clockEl + 20;
+    function done() {
+      if (token !== voiceId || !reading) return;
+      reading = false;
+      restUntil = clockEl + .35;
       duck(false);
-      uEnd = clamp01((clockEl - shotT0) / baseDur(shotIdx));
-      nextAt = clockEl + GAP;
-    };
-    // 药名拆出来单独加速念:合成器把 "YB1-X7" 一个字母一个字母往外蹦,
-    // 按正常语速听着拖沓(12-04 用户:"YB1-X7 可以读的稍微快点")。
-    var parts = txt.split(/(YB1-X7)/).filter(function (x) { return x !== ""; });
-    for (var k = 0; k < parts.length; k++) {
-      var u = new SpeechSynthesisUtterance(parts[k]);
-      u.lang = lang; u.voice = v; u.pitch = 1; u.volume = 1;
-      u.rate = parts[k] === "YB1-X7" ? Math.min(rate * 1.45, 2) : rate;
-      if (k === 0) u.onstart = function () { duck(true); };
-      if (k === parts.length - 1) { u.onend = done; u.onerror = done; }
-      SS.speak(u);                                 // 连着塞进去,中间几乎没有缝
     }
-    nextAt = clockEl + 20;                         // 兜底:onend 丢了也不会卡住
-    return true;
-  }
-
-  function hush() { if (SS) try { SS.cancel(); } catch (e) {} duck(false); nextAt = Infinity; }
-
-  var SHOTS = [
-    { end: 6,  cap: 0 },   // 特写
-    { end: 12, cap: 1 },   // 载荷
-    { end: 19, cap: 2 },   // 清除
-    { end: 26, cap: 3 }    // 富集
-  ];
-  var FADE = 0.9;
-
-  function render(t, s, u, inShot) {
-    ctx.clearRect(0, 0, W, H);
-    if (sndOn && A) events(s, t);
-
-    function draw(k, uu) {
-      if (k === 0) shotHero(uu, t, clamp01((uu - .55) / .4));
-      else if (k === 1) shotHero(uu, t, 1);
-      else if (k === 2) shotClear(uu, t);
-      else shotCore(uu, t);
+    function failed() {
+      if (token === voiceId && reading) hush();
     }
-    draw(s, u);
-    if (everDrew && inShot < FADE) {               // 与上一镜交叠,循环接缝同理
-      var p = inShot / FADE;
-      ctx.save(); ctx.globalAlpha = 1 - p;
-      draw((s + SHOTS.length - 1) % SHOTS.length, 1);
-      ctx.restore();
-    }
-    everDrew = true;
-    lastShot = s; curShot = s;
-    if (caps.length) for (var c = 0; c < caps.length; c++) caps[c].classList.toggle("on", c === SHOTS[s].cap);
-  }
-
-  var GAP = .45;                       // 一句念完到切下一镜的间隔
-  var raf = null, running = false, t0 = null, lastShot = -1;
-  var clockEl = 0, shotIdx = 0, shotT0 = 0, nextAt = Infinity, everDrew = false;
-  var uEnd = -1;                       // 念完那一刻镜头走到哪了(-1 = 还在念)
-
-  function baseDur(k) { return SHOTS[k].end - (k ? SHOTS[k - 1].end : 0); }
-  function fixedStart(k) { return k ? SHOTS[k - 1].end : 0; }
-  function seqMode() { return sndOn && A && SS; }
-
-  function enterShot(k, el) {
-    shotIdx = k; shotT0 = el; nextAt = Infinity; uEnd = -1;
-    shotTone(k);
-    if (!speak(SHOTS[k].cap)) nextAt = el + baseDur(k);   // 念不了就按原时长走
-  }
-
-  function frame(now) {
-    if (t0 === null) t0 = now;
-    var el = (now - t0) / 1000;
-    clockEl = el;
-    var s, u, inShot;
-    if (seqMode()) {
-      if (el >= nextAt) enterShot((shotIdx + 1) % SHOTS.length, el);
-      s = shotIdx; inShot = el - shotT0;
-      u = clamp01(inShot / baseDur(s));            // 念得慢就停在终点等
-      if (uEnd >= 0) {                             // 念得快:剩下的推拉在 GAP 里收尾
-        var kk = 1 - clamp01((nextAt - el) / GAP);
-        u = uEnd + (1 - uEnd) * ease(kk);
+    try {
+      if (SS.paused) SS.resume();
+      for (var k = 0; k < parts.length && reading; k++) {
+        var u = new SpeechSynthesisUtterance(parts[k]);
+        u.lang = lang; u.voice = v; u.pitch = 1; u.volume = 1;
+        u.rate = parts[k] === "YB1-X7" ? Math.min(rate * 1.45, 2) : rate;
+        if (!k) u.onstart = function () { if (token === voiceId && reading) duck(true); };
+        if (k === parts.length - 1) u.onend = done;
+        u.onerror = failed;
+        SS.speak(u);
       }
-    } else {
-      var tt = el % LOOP, st = 0;
-      s = SHOTS.length - 1;
-      for (var i = 0; i < SHOTS.length; i++) { if (tt < SHOTS[i].end) { s = i; break; } st = SHOTS[i].end; }
-      st = fixedStart(s);
-      inShot = tt - st; u = inShot / baseDur(s);
+    } catch (_) { failed(); }
+  }
+
+  var ends = [6, 12, 19, 26], FADE = .9;
+  var play = document.getElementById("moa-playback");
+  var label = play && play.querySelector("[data-play-label]");
+  var progress = document.getElementById("moa-progress");
+  var btn = document.getElementById("moa-snd");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
+  var wanted = !(reduce && reduce.matches), inView = !window.IntersectionObserver;
+  var running = false, ended = false, away = false, raf = null, previous = null;
+  var clockEl = 0, shotStart = 0, outgoing = null;
+
+  function begin(k) { return k ? ends[k - 1] : 0; }
+  function duration(k) { return ends[k] - begin(k); }
+
+  // 先把上一镜合成为一张图，再整体淡出，避免单个物体覆写转场透明度。
+  function capture() {
+    outgoing = document.createElement("canvas");
+    outgoing.width = cv.width; outgoing.height = cv.height;
+    outgoing.getContext("2d").drawImage(cv, 0, 0);
+  }
+  function render() {
+    var into = Math.max(0, clockEl - shotStart);
+    var u = ended ? 1 : clamp01(into / duration(curShot));
+    ctx.clearRect(0, 0, W, H);
+    if (curShot < 2) {
+      // 两段字幕共用一次连续推进，第二段不重置相机。
+      shotHero((curShot + u) / 2, clockEl, curShot ? 1 : clamp01((u - .55) / .4));
+    } else if (curShot === 2) shotClear(u, clockEl);
+    else shotCore(u, clockEl);
+    if (outgoing && into < FADE) {
+      ctx.save();
+      ctx.globalAlpha = 1 - ease(into / FADE);
+      ctx.drawImage(outgoing, 0, 0, W, H);
+      ctx.restore();
+    } else outgoing = null;
+    if (progress) progress.value = begin(curShot) + u * duration(curShot);
+  }
+  function caption() {
+    for (var i = 0; i < caps.length; i++) caps[i].classList.toggle("on", i === curShot);
+  }
+  function controls() {
+    if (!play) return;
+    var action = ended ? "replay" : running ? "pause" : "play";
+    var name = play.getAttribute("data-" + action);
+    play.setAttribute("data-state", ended ? "ended" : running ? "playing" : "paused");
+    if (name) {
+      play.setAttribute("aria-label", name);
+      if (label) label.textContent = name;
     }
-    render(el, s, u, inShot);
+  }
+  function frame(now) {
+    if (!running) return;
+    // 后台和暂停不计时。长任务之后最多前进一小步，不追赶丢失的时间。
+    if (previous !== null) clockEl += Math.max(0, Math.min((now - previous) / 1000, 1 / 15));
+    previous = now;
+    if (reading && clockEl >= deadline) hush();
+    if (clockEl - shotStart + 1e-8 >= duration(curShot) && !reading && clockEl >= restUntil) {
+      if (curShot === ends.length - 1) {
+        ended = true;
+        wanted = false;
+        render();
+        reconcile();
+        return;
+      }
+      if (curShot >= 1) capture();
+      ++curShot;
+      shotStart = clockEl;
+      caption();
+      if (sndOn) { shotTone(curShot); speak(); }
+    }
+    if (sndOn && A) events(curShot, clockEl);
+    render();
     raf = requestAnimationFrame(frame);
   }
-  function start() {
-    visible = true;
-    if (!running) { running = true; raf = requestAnimationFrame(frame); }
-    if (sndOn && A) { A.ac.resume(); sndFade(true); enterShot(curShot, clockEl); }
+
+  function audioOn() {
+    if (!A || !sndOn || !running) return;
+    A.ac.resume().catch(function () {});
+    shotTone(curShot);
+    bedGain(reading ? DUCK : BED, .25);
+    if (reading) {
+      try { SS.resume(); } catch (_) { hush(); }
+    } else speak();
   }
-  function stop() {
-    visible = false;
-    if (running) { running = false; cancelAnimationFrame(raf); }
-    if (sndOn && A) { hush(); sndFade(false); }
+  function reconcile() {
+    var active = wanted && !ended && inView && !document.hidden && !away;
+    if (active === running) return;
+    running = active;
+    previous = null;
+    if (running) {
+      audioOn();
+      raf = requestAnimationFrame(frame);
+    } else {
+      cancelAnimationFrame(raf);
+      raf = null;
+      if (reading) {
+        try { SS.pause(); } catch (_) { hush(); }
+      }
+      if (A) bedGain(0, document.hidden || away ? 0 : .12);
+    }
+    controls();
+  }
+  function soundLabel() {
+    if (!btn) return;
+    btn.classList.toggle("on", sndOn);
+    btn.setAttribute("aria-pressed", String(sndOn));
+    var lab = btn.querySelector("[data-snd-label]");
+    if (lab) lab.textContent = btn.getAttribute(sndOn ? "data-on" : "data-off");
+  }
+  if (btn && (window.AudioContext || window.webkitAudioContext)) {
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      if (!A) {
+        try { A = buildAudio(); } catch (_) { A = null; }
+        if (!A) { btn.hidden = true; return; }
+      }
+      sndOn = !sndOn;
+      soundLabel();
+      readShot = -1;
+      if (sndOn) audioOn();
+      else { hush(); sndFade(false); }
+    });
+    if (SS && SS.addEventListener) SS.addEventListener("voiceschanged", speak);
   }
 
+  if (play) {
+    play.hidden = false;
+    play.addEventListener("click", function () {
+      document.documentElement.dataset.motionStarted = "true";
+      if (ended) {
+        hush();
+        ended = false;
+        readShot = -1;
+        curShot = clockEl = shotStart = evT = 0;
+        outgoing = null;
+        caption();
+        render();
+      }
+      wanted = !wanted;
+      reconcile();
+    });
+  }
+  if (progress) progress.max = ends[ends.length - 1];
   resize();
+  caption();
+  render();
+  controls();
   var rt;
   function reflow() {
     clearTimeout(rt);
-    rt = setTimeout(function () { resize(); if (!running) still(); }, 180);
+    rt = setTimeout(function () {
+      resize();
+      render();
+      previous = null;
+    }, 120);
   }
   window.addEventListener("resize", reflow);
-  // 首屏那块画布的高是跟着文字走的(字体加载完、折行变了都会变),
-  // 光听 window.resize 会留下一张被拉长的画面,所以盯着元素本身。
-  if (COVER && window.ResizeObserver) {
+  if (window.ResizeObserver) {
     new ResizeObserver(function () {
-      if (cv.clientWidth !== W || cv.clientHeight !== H) reflow();
+      if (cv.clientWidth !== W || (COVER && cv.clientHeight !== H)) reflow();
     }).observe(cv);
   }
-
-  function still() { everDrew = false; render(8, 1, 1, 99); }
-
-  var btn = document.getElementById("moa-snd");
-  function wireSound() {
-    if (!btn) return;
-    if (!(window.AudioContext || window.webkitAudioContext)) return;   // 不支持就不露出按钮
-    btn.hidden = false;
-    btn.addEventListener("click", function () {
-      if (!A) { A = buildAudio(); if (!A) { btn.hidden = true; return; } }
-      sndOn = !sndOn;
-      btn.classList.toggle("on", sndOn);
-      btn.setAttribute("aria-pressed", sndOn ? "true" : "false");
-      var lab = btn.querySelector("[data-snd-label]");
-      if (lab) lab.textContent = btn.getAttribute(sndOn ? "data-on" : "data-off");
-      if (sndOn) {
-        A.ac.resume();
-        if (SS && SS.getVoices) SS.getVoices();      // 先把语音列表催出来
-        sndFade(visible);
-        // 从当前这一镜接上,并当场念 —— 必须起在用户手势里,Safari 才放行
-        enterShot(curShot, clockEl);
-      } else {
-        hush(); sndFade(false);
-        // 交回固定时间轴,对齐到当前镜头的同一位置,画面不跳
-        var into = Math.min(clockEl - shotT0, baseDur(curShot));
-        t0 = performance.now() - 1000 * (fixedStart(curShot) + into);
+  document.addEventListener("visibilitychange", reconcile);
+  window.addEventListener("pagehide", function (e) {
+    away = true;
+    clearTimeout(rt);
+    reconcile();
+    if (!e.persisted) {
+      sndOn = false;
+      hush();
+      soundLabel();
+      if (A) {
+        bedGain(0, 0);
+        A.ac.close().catch(function () {});
+        A = null;
       }
-    });
-  }
-
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    still();
-    if (caps.length) for (var q = 0; q < caps.length; q++) caps[q].classList.add("on");
-    return;
-  }
-  wireSound();
+    }
+  });
+  window.addEventListener("pageshow", function () { away = false; reconcile(); });
   if (window.IntersectionObserver) {
-    new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); },
-                             { threshold: .15 }).observe(cv);
-  } else start();
+    new IntersectionObserver(function (es) {
+      inView = es[es.length - 1].isIntersecting;
+      reconcile();
+    }, { threshold: .15 }).observe(cv);
+  }
+  reconcile();
 })();
