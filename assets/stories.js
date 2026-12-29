@@ -13,7 +13,7 @@
   const autoLabel = quality && quality.options[0].textContent;
   const loading = dialog.querySelector('.story-loading');
   let owner, film, timer, hintTimer, current;
-  const films = {"noopy":{"duration":86.501333,"original":720,"offsets":[1355,19762,34291,52810,73832,95412,118154,137193,150887,170150,194252,219680,239337,265285,288377,312935,335326,361112,384099,406837,427030,432561,438306]},"kasper":{"duration":125.085368,"original":1080,"offsets":[1365,23854,44611,72464,95197,117521,135628,154732,175042,191418,212455,231075,254111,273243,293589,312175,336957,360158,383797,402882,418375,436368,453470,478232,501770,526283,550645,571292,598293,622597,634682,639561,642755]},"feican":{"duration":116.168333,"original":720,"offsets":[1362,21588,44488,65971,91066,113444,136018,156312,174628,196282,218459,243353,268610,290575,308299,327503,349183,369394,388312,407778,429172,450346,468665,489414,509091,533824,556566,579522,595484,600436]},"clinical":{"duration":113.485352,"original":1080,"offsets":[1363,17406,33925,51852,69797,86803,102330,120022,138598,155070,170559,182656,198699,210264,226432,243742,256775,273194,285106,300698,314611,330693,342103,356777,369764,388479,406175,424564,436502,441949]}};
+  const films = {"noopy":{"duration":80.100333,"original":720,"offsets":[1355,19168,33007,51029,71395,92570,114491,132967,146178,164838,188363,213162,232190,257866,280489,304646,326635,351826,374520,396591,416458,422069,427854],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864]},"kasper":{"duration":115.826333,"original":1080,"offsets":[1365,23273,43355,70674,92895,114638,132093,150575,170592,186644,207123,225103,247597,266372,285954,304031,328378,350775,373918,392187,407267,424465,440852,464992,488108,512090,535882,555735,582177,605797,617750,622709,625927],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278,107.4927315,111.1964198,114.9001235]},"feican":{"duration":107.569333,"original":720,"offsets":[1362,21028,43194,64202,88683,110480,132336,152008,170013,190984,212686,236864,261534,282911,299906,318707,339899,359354,377714,396569,417550,437952,455522,475763,494800,518963,541089,563348,579105,584121],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278]},"clinical":{"duration":105.08534,"original":1080,"offsets":[1363,17157,33219,52198,69494,86166,101074,118127,136419,152257,167268,178828,194323,205421,220962,237827,250460,266569,277666,292791,306241,321750,332476,346744,359161,377369,394521,412095,423664,429000],"times":[0.0,3.7890432,7.4927623,11.196466,14.9001852,18.6038889,22.307608,26.0112191,29.7149228,33.418642,37.1223457,40.8260648,44.5297685,48.2334877,51.9371914,55.6409105,59.3446142,63.0483333,66.752037,70.4557562,74.1594599,77.863071,81.5667901,85.2704938,88.974213,92.6779167,96.3816358,100.0853395,103.7890432]}};
   const isZh = document.documentElement.lang.startsWith('zh');
   let stopStream;
   function hideHint() {
@@ -39,7 +39,7 @@
     return 540;
   }
 
-  // On very slow links, the first four seconds are already in the page. Subsequent
+  // On very slow links, the first segment is already in the page. Subsequent
   // fragments are appended progressively as their bytes arrive from this same site.
   const mime = 'video/mp4; codecs="avc1.64001F, mp4a.40.2"';
   const Engine = window.MediaSource || window.ManagedMediaSource;
@@ -48,7 +48,7 @@
   // Every film owns its own range requests, byte offsets and decoder state.
   function makeStream(card) {
     const id = card.dataset.story;
-    const {duration, offsets} = films[id];
+    const {duration, offsets, times} = films[id];
     const intro = document.getElementById(id + '-intro');
     const enabled = !!(mse && intro);
     const chunks = new Map();
@@ -132,12 +132,15 @@
       };
       function pump() {
         if (!alive || !buffer) return;
-        if (media.readyState === 'ended' && done.size < maxFragment && video.seeking && video.currentTime < maxFragment * 4) {
+        if (media.readyState === 'ended' && done.size < maxFragment && video.seeking && video.currentTime < times[maxFragment]) {
           // A seek back after a jump to the last fragment may need ranges not yet appended.
           try { buffer.timestampOffset = 0; } catch { return fail(); }
         }
         if (media.readyState !== 'open') return;
-        const at = Math.max(0, Math.min(maxFragment, Math.floor((video.currentTime || start) / 4)));
+        // Use the actual decode timestamps, including the initial audio delay.
+        const playhead = video.currentTime || start;
+        const following = times.findIndex(t => t > playhead);
+        const at = following < 0 ? maxFragment : Math.max(0, following - 1);
         if (video.currentTime > 0) start = 0;
         if (cursor !== at) { cursor = at; last = performance.now(); }
         const order = [];
@@ -255,15 +258,19 @@
       }
       quality.value = 'auto';
     }
-    screen.style.backgroundImage = trigger.querySelector('.story-still').style.getPropertyValue('--still');
     film = video;
     video.controls = true;
     video.playsInline = true;
     video.preload = 'auto';
     const cover = trigger.querySelector('img');
-    // Reuse the embedded preview instead of requesting a second, full-size JPEG.
-    const inlinePoster = screen.style.backgroundImage.match(/data:image[^"')]+/);
-    video.poster = cover.complete && cover.naturalWidth && cover.currentSrc ? cover.currentSrc : (inlinePoster ? inlinePoster[0] : cover.src);
+    const cardImage = trigger.querySelector('.story-still').style.getPropertyValue('--still');
+    const preview = cardImage.match(/data:image[^"')]+/);
+    // The landscape card and the portrait film use different framing. Use the first
+    // video frame for both layers of the portrait player, even during slow startup.
+    const poster = trigger.dataset.opening || (cover.complete && cover.naturalWidth && cover.currentSrc ?
+      cover.currentSrc : (preview ? preview[0] : cover.src));
+    screen.style.backgroundImage = 'url("' + poster + '")';
+    video.poster = poster;
     video.setAttribute('aria-labelledby', 'story-now');
     if (location.protocol !== 'file:' || document.getElementById(id + '-subtitles')) {
       const captions = document.createElement('track');
@@ -277,9 +284,6 @@
       if (local) captions.addEventListener('error', () => { captions.src = trigger.dataset.track; }, {once:true});
       video.append(captions);
     }
-    video.addEventListener('loadeddata', () => {
-      video.dataset.ready = '';
-    }, {once: true});
     let level = 0, target = 0;
     const active = () => film === video && dialog.open;
     const canReduce = () => active() && adaptive && level > 360 && quality.value === 'auto';
