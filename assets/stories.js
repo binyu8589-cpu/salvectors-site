@@ -12,46 +12,31 @@
   const compactLabel = dialog.querySelector('.story-level');
   const autoLabel = quality && quality.options[0].textContent;
   const loading = dialog.querySelector('.story-loading');
-  let owner, film, timer, warm, hintTimer, current;
-  const films = {"noopy":{"duration":86.501333,"original":720,"offsets":[1355,19694,34283,52794,73848,95421,118136,137106,150643,169631,193729,219281,238978,264845,288255,312836,335450,361402,384378,407202,430476,445009,455516]},"kasper":{"duration":125.085368,"original":1080,"offsets":[1365,23855,44654,72411,95286,117588,135762,154879,175152,191583,212673,231502,254612,273800,294088,312690,337467,360676,384287,403330,418806,436727,453838,478496,502037,526514,550854,571456,598574,622783,641319,655255,660126]},"feican":{"duration":116.168333,"original":720,"offsets":[1362,21583,44457,65913,91053,113490,135961,156235,174432,196153,218217,242824,268116,290032,307709,326924,348613,368710,387697,407081,428651,449688,467702,488599,508154,532844,555585,578420,598158,611936]},"clinical":{"duration":113.485351,"original":1080,"offsets":[1363,16756,33148,50634,68633,85517,100865,118513,137293,153652,169444,181554,197571,209203,225516,242923,256083,271864,285854,300874,314695,330682,342176,356729,369670,388341,406037,424297,436314,441757]}};
+  let owner, film, timer, hintTimer, current;
+  const films = {"noopy":{"duration":86.501333,"original":720,"offsets":[1355,19762,34291,52810,73832,95412,118154,137193,150887,170150,194252,219680,239337,265285,288377,312935,335326,361112,384099,406837,427030,432561,438306]},"kasper":{"duration":125.085368,"original":1080,"offsets":[1365,23854,44611,72464,95197,117521,135628,154732,175042,191418,212455,231075,254111,273243,293589,312175,336957,360158,383797,402882,418375,436368,453470,478232,501770,526283,550645,571292,598293,622597,634682,639561,642755]},"feican":{"duration":116.168333,"original":720,"offsets":[1362,21588,44488,65971,91066,113444,136018,156312,174628,196282,218459,243353,268610,290575,308299,327503,349183,369394,388312,407778,429172,450346,468665,489414,509091,533824,556566,579522,595484,600436]},"clinical":{"duration":113.485352,"original":1080,"offsets":[1363,17406,33925,51852,69797,86803,102330,120022,138598,155070,170559,182656,198699,210264,226432,243742,256775,273194,285106,300698,314611,330693,342103,356777,369764,388479,406175,424564,436502,441949]}};
   const isZh = document.documentElement.lang.startsWith('zh');
-  const limited = () => navigator.connection && navigator.connection.saveData;
   let stopStream;
   function hideHint() {
     clearTimeout(hintTimer);
     loading.hidden = true;
   }
 
-  // Use only timings of this site's actual transfers. Cached responses say nothing about bandwidth.
+  // Bypass page thumbnails, cache hits and tiny requests when estimating video throughput.
   function initialLevel(card) {
+    const id = card.dataset.story;
+    const original = films[id].original;
+    if (location.protocol === 'file:') return original;
     const network = navigator.connection;
-    if (network && (network.effectiveType === 'slow-2g' ||
-        (network.downlink > 0 && network.downlink < 0.1))) return 144;
-    if (network && (network.saveData || /2g/.test(network.effectiveType) ||
-        (network.downlink > 0 && network.downlink < 0.45))) return 270;
-    const samples = window.performance && performance.getEntriesByType ?
-      [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-        .filter(e => e.name.startsWith(location.origin + '/') && e.transferSize > 7000 && e.duration > 0)
-        .slice(-12).map(e => e.transferSize / e.duration).sort((a,b) => a-b) : [];
-    const phone = matchMedia('(max-width:900px), (pointer:coarse)').matches;
-    if (!samples.length) {
-      if (network?.downlink >= 2.5) return 540;
-      return card.dataset.story === 'clinical' && phone ? 270 : 360;
-    }
-    const rate = samples[Math.floor(samples.length / 3)]; // kB/s, including request latency
-    if (card.dataset.story !== 'clinical') {
-      // A tiny icon can spend most of its request time waiting for the first byte.
-      // Prefer real payload transfer rates if several larger files have finished.
-      const payload = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-        .filter(e => e.name.startsWith(location.origin + '/') && e.transferSize >= 20000 &&
-          e.responseEnd > e.responseStart && e.responseStart > 0 && e.initiatorType !== 'video')
-        .slice(-10).map(e => e.transferSize/(e.responseEnd-e.responseStart)).sort((a,b) => a-b);
-      const speed = payload.length > 1 ? Math.max(rate, payload[Math.floor((payload.length-1)/3)]) : rate;
-      if (speed < 16) return 144;
-      return speed >= 175 ? 540 : speed >= 68 ? 360 : 270;
-    }
-    if (rate < 12 && (samples.length >= 2 || mse)) return 144;
-    return rate >= (phone ? 280 : 110) ? 540 : rate >= (phone ? 60 : 46) ? 360 : 270;
+    if (network?.saveData || /2g$/.test(network?.effectiveType || '')) return 360;
+    const rates = (window.performance?.getEntriesByType ?
+      [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')] : [])
+      .filter(e => e.name.startsWith(location.origin + '/') && e.transferSize >= 96000 &&
+        e.responseEnd > e.responseStart && e.responseStart > 0)
+      .slice(-7).map(e => e.transferSize / (e.responseEnd - e.responseStart)).sort((a,b) => a-b);
+    const target = {noopy:500, kasper:800, feican:550, clinical:650}[id];
+    const speed = rates.length ? rates[Math.floor((rates.length - 1)/2)] : 0;
+    if (speed >= target || (!rates.length && network?.downlink * 125 >= target)) return original;
+    return 540;
   }
 
   // On very slow links, the first four seconds are already in the page. Subsequent
@@ -72,11 +57,11 @@
     let receive, pending;
     // Read consecutive fragments over a single connection. A failed transfer can
     // resume from its first incomplete fragment, without replaying the intro.
-    async function fetchPiece(i, warmOnly = false) {
+    async function fetchPiece(i) {
       if (pending || chunks.has(i) || (attempts.get(i) || 0) >= 3) return;
       const req = new AbortController();
       const progressive = typeof ReadableStream === 'function' && window.Response && 'body' in Response.prototype;
-      const end = warmOnly || !progressive ? i : maxFragment;
+      const end = !progressive ? i : maxFragment;
       pending = {req, first:i, end};
       let current = i, clock;
       const arm = () => {
@@ -200,7 +185,7 @@
       if (start) video.currentTime = start;
     }
 
-    return {id, enabled, stream, stopRequests, prime: () => fetchPiece(1,true)};
+    return {enabled, stream, stopRequests};
   }
 
   function release(video) {
@@ -209,56 +194,6 @@
     video.removeAttribute('src');
     video.load();
   }
-
-  // Only the most visible card gets a head start. Never warm all videos on page load.
-  let prepared;
-  const cardsInView = new Map();
-  let debounce;
-  function discardWarm() {
-    if (warm) release(warm);
-    warm = null;
-    if (prepared) prepared.stopRequests();
-    prepared = null;
-  }
-  function prime(card) {
-    if (!card || film || document.hidden || limited() || prepared?.id === card.dataset.story) return;
-    discardWarm();
-    const level = initialLevel(card);
-    const ctx = prepared = makeStream(card);
-    if (ctx.enabled && level <= 270) {
-      ctx.prime();
-      if (level === 144) return;
-    }
-    if (level === 540 || level === 360) return;
-    warm = document.createElement('video');
-    warm.dataset.level = String(level);
-    warm.playsInline = true;
-    warm.preload = 'metadata';
-    warm.src = level === 144 ? card.dataset.low : card.dataset.saver;
-  }
-  function prepareStories() {
-    if (!quality || limited() || !('IntersectionObserver' in window)) return;
-    const nearby = new IntersectionObserver(entries => {
-      for (const {target, intersectionRatio} of entries) {
-        if (intersectionRatio > 0.15) cardsInView.set(target, intersectionRatio);
-        else cardsInView.delete(target);
-      }
-      clearTimeout(debounce);
-      if (film) return;
-      debounce = setTimeout(() => {
-        if (film) return;
-        const closest = [...cardsInView].sort((a,b) => b[1]-a[1])[0];
-        if (closest) prime(closest[0]);
-        else discardWarm();
-      }, 230);
-    }, {threshold:[0,0.15,0.5,0.8,1]});
-    gallery.querySelectorAll('[data-story]').forEach(card => {
-      nearby.observe(card);
-      card.addEventListener('pointerenter', () => prime(card));
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('readystatechange', prepareStories, {once:true});
-  else prepareStories();
 
   function cancelTimer() {
     clearTimeout(timer);
@@ -308,16 +243,9 @@
     const sources = adaptive ? {144:trigger.dataset.low, 270:trigger.dataset.saver, 360:trigger.dataset.standard,
       540:trigger.dataset.high, [original]:trigger.dataset.original} : {0:trigger.href};
     const first = adaptive ? initialLevel(trigger) : 0;
-    clearTimeout(debounce);
-    if (prepared && prepared.id !== id) discardWarm();
-    current = adaptive ? (prepared || makeStream(trigger)) : null;
-    prepared = null;
+    current = adaptive ? makeStream(trigger) : null;
     const ctx = current;
-    if (first > 270) ctx?.stopRequests();
-    const primed = adaptive && warm && !warm.error && first === Number(warm.dataset.level);
-    const video = primed ? warm : document.createElement('video');
-    if (warm && !primed) release(warm);
-    warm = null;
+    const video = document.createElement('video');
     if (quality) {
       quality.hidden = !adaptive;
       if (adaptive) {
@@ -352,14 +280,10 @@
     video.addEventListener('loadeddata', () => {
       video.dataset.ready = '';
     }, {once: true});
-    let level = 0, target = 0, previousWait = -Infinity;
+    let level = 0, target = 0;
     const active = () => film === video && dialog.open;
-    const canReduce = () => active() && adaptive && level > 144 && quality.value === 'auto';
-    const reduce = () => {
-      const measured = initialLevel(trigger);
-      const next = level === 540 && measured >= 360 ? 360 : level > 270 && measured >= 270 ? 270 : 144;
-      source(next, true);
-    };
+    const canReduce = () => active() && adaptive && level > 360 && quality.value === 'auto';
+    const reduce = () => source(level > 540 ? 540 : 360, true);
     function waitForData() {
       if (timer || !canReduce() || video.paused || video.ended) return;
       timer = setTimeout(() => {
@@ -367,27 +291,25 @@
         if (canReduce() && !video.paused && !video.ended && video.readyState < 3) {
           reduce();
         }
-      }, level === 270 ? (video.currentTime > 0 ? 4000 : (mse ? 4200 : 8500)) : (video.currentTime > 0 ? 2400 : 3200));
+      }, video.currentTime > 0 ? 5500 : 8000);
     }
     function updateLabel() {
       if (!adaptive) return;
       const auto = quality.value === 'auto';
       quality.options[0].textContent = autoLabel + (auto ? ' · ' + level + 'p' : '');
-      if (compactLabel) compactLabel.textContent = auto ? autoLabel : level + 'p';
+      if (compactLabel) compactLabel.textContent = level + 'p';
     }
     function source(next, play, nativeOnly = false) {
       cancelTimer();
       error.hidden = true;
-      const reuse = !level && primed;
       if (video.readyState) target = video.ended ? 0 : video.currentTime;
       if (stopStream) stopStream();
       if (next > 270 || nativeOnly) ctx?.stopRequests();
       level = next;
-      previousWait = -Infinity;
       updateLabel();
       if (ctx?.enabled && level === 144 && !nativeOnly) {
         ctx.stream(video, target, () => { if (active()) source(144, !video.paused || !!video.error, true); });
-      } else if (!reuse) {
+      } else {
         video.src = sources[level];
         if (target) video.currentTime = target;
       }
@@ -410,16 +332,7 @@
         if (active() && target && Math.abs(video.currentTime - target) > 0.4) video.currentTime = target;
         target = 0;
       });
-      video.addEventListener('waiting', () => {
-        if (!canReduce() || video.paused) return;
-        if (video.currentTime > 0 && !video.seeking) {
-          const now = performance.now();
-          if (now - previousWait < 12000) return reduce();
-          previousWait = now;
-        }
-        waitForData();
-      });
-      for (const name of ['stalled','play','seeking']) video.addEventListener(name, waitForData);
+      for (const name of ['waiting','stalled','play','seeking']) video.addEventListener(name, waitForData);
       for (const name of ['playing','pause','ended']) {
         video.addEventListener(name, () => { if (active() && (name !== 'pause' || video.paused)) cancelTimer(); });
       }
@@ -428,8 +341,12 @@
       if (!active() || video.paused || !adaptive) return;
       clearTimeout(hintTimer);
       hintTimer = setTimeout(() => {
-        if (active() && !video.paused && video.readyState < 3) loading.hidden = false;
-      }, 1200);
+        if (active() && !video.paused && video.readyState < 3) {
+          loading.textContent = level > 270 ? (isZh ? '正在缓冲，可手动选择 270p 省流模式' :
+            'Buffering… Try 270p on a slow connection.') : (isZh ? '正在缓冲…' : 'Buffering…');
+          loading.hidden = false;
+        }
+      }, 3500);
     });
     for (const name of ['playing','pause','ended','error']) {
       video.addEventListener(name, () => { if (active()) hideHint(); });
@@ -439,7 +356,7 @@
       if (stopStream) return source(144, true, true);
       if (canReduce()) return reduce();
       cancelTimer();
-      error.querySelector('a').href = adaptive && level === 270 ? trigger.dataset.low : trigger.href;
+      error.querySelector('a').href = trigger.href;
       error.hidden = false;
     });
     screen.append(video);

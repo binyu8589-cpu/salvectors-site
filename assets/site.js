@@ -46,25 +46,6 @@
   }
   function schedule(){if(!ticking){ticking=true;requestAnimationFrame(mark)}}
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);mark();
-  const gallery=$('.gallery'), frames=all('.slide',gallery);
-  let idx=0,drag=null;
-  const controls=$('.gallery-controls',gallery);controls.hidden=false;
-  function photo(which){
-    idx=(which+frames.length)%frames.length;
-    frames.forEach((frame,i)=>{frame.hidden=i!==idx});
-    $('.counter b',gallery).textContent=String(idx+1).padStart(2,'0');
-  }
-  photo(0);
-  $('.prev',gallery).addEventListener('click',()=>photo(idx-1));
-  $('.next',gallery).addEventListener('click',()=>photo(idx+1));
-  gallery.addEventListener('keydown',e=>{if(e.key==='ArrowRight')photo(idx+1);if(e.key==='ArrowLeft')photo(idx-1)});
-  gallery.addEventListener('touchstart',e=>{drag=e.touches.length===1?e.touches[0]:null},{passive:true});
-  gallery.addEventListener('touchend',e=>{
-    if(!drag||!e.changedTouches.length)return;
-    const delta=e.changedTouches[0].clientX-drag.clientX;
-    if(Math.abs(delta)>45&&Math.abs(e.changedTouches[0].clientY-drag.clientY)<60)photo(idx+(delta<0?1:-1));
-    drag=null;
-  },{passive:true});
   const trigger=$('.open-motion'), modal=$('.moa-player');
   // A new iframe per viewing keeps its history separate from the page.
   const blank=$('iframe',modal).cloneNode(false);
