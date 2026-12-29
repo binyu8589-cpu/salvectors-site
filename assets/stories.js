@@ -6,15 +6,42 @@
   if (!gallery || !dialog || typeof dialog.showModal !== 'function') return;
   const heading = dialog.querySelector('#story-now');
   const screen = dialog.querySelector('.story-screen');
-  const close = dialog.querySelector('button');
+  const close = dialog.querySelector('button[autofocus]');
   const error = dialog.querySelector('.story-error');
   const quality = dialog.querySelector('.story-quality');
   const compactLabel = dialog.querySelector('.story-level');
   const autoLabel = quality && quality.options[0].textContent;
   const loading = dialog.querySelector('.story-loading');
   let owner, film, timer, hintTimer, current;
-  const films = {"noopy":{"duration":80.100333,"original":720,"offsets":[1355,19168,33007,51029,71395,92570,114491,132967,146178,164838,188363,213162,232190,257866,280489,304646,326635,351826,374520,396591,416458,422069,427854],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864]},"kasper":{"duration":115.826333,"original":1080,"offsets":[1365,23273,43355,70674,92895,114638,132093,150575,170592,186644,207123,225103,247597,266372,285954,304031,328378,350775,373918,392187,407267,424465,440852,464992,488108,512090,535882,555735,582177,605797,617750,622709,625927],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278,107.4927315,111.1964198,114.9001235]},"feican":{"duration":107.569333,"original":720,"offsets":[1362,21028,43194,64202,88683,110480,132336,152008,170013,190984,212686,236864,261534,282911,299906,318707,339899,359354,377714,396569,417550,437952,455522,475763,494800,518963,541089,563348,579105,584121],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278]},"clinical":{"duration":105.08534,"original":1080,"offsets":[1363,17157,33219,52198,69494,86166,101074,118127,136419,152257,167268,178828,194323,205421,220962,237827,250460,266569,277666,292791,306241,321750,332476,346744,359161,377369,394521,412095,423664,429000],"times":[0.0,3.7890432,7.4927623,11.196466,14.9001852,18.6038889,22.307608,26.0112191,29.7149228,33.418642,37.1223457,40.8260648,44.5297685,48.2334877,51.9371914,55.6409105,59.3446142,63.0483333,66.752037,70.4557562,74.1594599,77.863071,81.5667901,85.2704938,88.974213,92.6779167,96.3816358,100.0853395,103.7890432]}};
+  const films = {"noopy":{"duration":80.100333,"original":720,"offsets":[1355,18669,32929,51133,71658,92862,117398,136277,149594,168256,193185,217883,236950,262671,285257,309579,331789,357003,379425,401768,419039,424650,430435],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864]},"kasper":{"duration":115.826333,"original":1080,"offsets":[1365,23273,43355,70674,92895,114638,132093,150575,170592,186644,207123,225103,247597,266372,285954,304031,328378,350775,373918,392187,407267,424465,440852,464992,488108,512090,535882,555735,582177,605797,617750,622709,625927],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278,107.4927315,111.1964198,114.9001235]},"feican":{"duration":107.569333,"original":720,"offsets":[1362,21028,43194,64202,88683,110480,132336,152008,170013,190984,212686,236864,261534,282911,299906,318707,339899,359354,377714,396569,417550,437952,455522,475763,494800,518963,541089,563348,579105,584121],"times":[0.0,3.7890278,7.4927315,11.1964198,14.9001235,18.6038889,22.3075926,26.0112809,29.7149846,33.4186728,37.1223611,40.8260648,44.5297531,48.2334568,51.9372222,55.6409259,59.3446142,63.0483179,66.7520062,70.4556944,74.1593981,77.8630864,81.5667901,85.2705556,88.9742593,92.6779475,96.3816512,100.0853395,103.7890278]},"clinical":{"duration":105.08534,"original":1080,"offsets":[1363,16237,32544,51652,68943,85705,100581,117453,135755,151605,166608,178146,193655,204780,220279,237115,249776,265505,277877,292790,306196,321657,332342,348348,360791,378977,396141,413743,425294,429820],"times":[0.0,3.7890432,7.4927623,11.196466,14.9001852,18.6038889,22.307608,26.0112191,29.7149228,33.418642,37.1223457,40.8260648,44.5297685,48.2334877,51.9371914,55.6409105,59.3446142,63.0483333,66.752037,70.4557562,74.1594599,77.863071,81.5667901,85.2704938,88.974213,92.6779167,96.3816358,100.0853395,103.7890432]}};
   const isZh = document.documentElement.lang.startsWith('zh');
+
+  // One tap per step. The active film owns its rate, including through adaptive
+  // reloads. A new film starts at its own 1× edit.
+  const speedButton = dialog.querySelector('.story-speed');
+  const readout = speedButton.querySelector('output');
+  const rates = [1, 1.25, 1.5, 2];
+  const nextRate = rate => rates.find(value => value > rate) || 1;
+  function showRate(rate) {
+    const next = nextRate(rate);
+    const label = isZh ? '播放速度，当前 ' + rate + ' 倍，点击切换至 ' + next + ' 倍' :
+      'Playback speed ' + rate + '×. Tap for ' + next + '×';
+    readout.textContent = rate + '×';
+    speedButton.toggleAttribute('data-changed', rate !== 1);
+    speedButton.setAttribute('aria-label', label);
+    speedButton.title = label;
+  }
+  function setRate(video, rate) {
+    if ('preservesPitch' in video) video.preservesPitch = true;
+    if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
+    if (video.defaultPlaybackRate !== rate) video.defaultPlaybackRate = rate;
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+    showRate(video.playbackRate);
+  }
+  speedButton.addEventListener('click', () => {
+    if (film && dialog.open) setRate(film, nextRate(film.playbackRate));
+  });
+
   let stopStream;
   function hideHint() {
     clearTimeout(hintTimer);
@@ -259,6 +286,12 @@
       quality.value = 'auto';
     }
     film = video;
+    setRate(video, 1);
+    video.addEventListener('ratechange', () => {
+      if (film === video && video.readyState && video.playbackRate > 0) {
+        setRate(video, video.playbackRate);
+      }
+    });
     video.controls = true;
     video.playsInline = true;
     video.preload = 'auto';
@@ -309,6 +342,8 @@
       if (video.readyState) target = video.ended ? 0 : video.currentTime;
       if (stopStream) stopStream();
       if (next > 270 || nativeOnly) ctx?.stopRequests();
+      // Loading a new URL resets playbackRate to defaultPlaybackRate.
+      if (video.playbackRate > 0) setRate(video, video.playbackRate);
       level = next;
       updateLabel();
       if (ctx?.enabled && level === 144 && !nativeOnly) {
@@ -317,6 +352,7 @@
         video.src = sources[level];
         if (target) video.currentTime = target;
       }
+      setRate(video, video.defaultPlaybackRate);
       if (play) {
         video.play().catch(() => { /* Native controls remain available. */ });
         waitForData();
@@ -333,6 +369,7 @@
         }
       };
       video.addEventListener('loadedmetadata', () => {
+        if (active()) setRate(video, video.defaultPlaybackRate);
         if (active() && target && Math.abs(video.currentTime - target) > 0.4) video.currentTime = target;
         target = 0;
       });
