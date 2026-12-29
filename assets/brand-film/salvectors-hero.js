@@ -12,7 +12,24 @@
   const close=modal.querySelector('button');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const savesData=!!(navigator.connection && navigator.connection.saveData);
-  let enabled=!reduce.matches && !savesData, inView=true;
+  let enabled=!reduce.matches && !savesData, inView=!('IntersectionObserver' in window);
+  let storyOpen=false, pendingAnchor=location.hash==='#stories' && document.readyState!=='complete';
+  // The initial observation may precede fragment scrolling on a cold page load.
+  if(pendingAnchor) window.addEventListener('load',()=>requestAnimationFrame(()=>{
+    pendingAnchor=false;
+    const bounds=stage.getBoundingClientRect();
+    inView=bounds.bottom>0 && bounds.top<innerHeight;
+    reconcile();
+  }),{once:true});
+  document.addEventListener('sv:story',event=>{
+    storyOpen=event.detail;
+    if (storyOpen && loop.hasAttribute('src') && loop.networkState===2) {
+      loop.pause();
+      loop.removeAttribute('src');
+      loop.load();
+    }
+    reconcile();
+  });
   let demonstrating=false;
   document.addEventListener('sv:mechanism',event=>{demonstrating=event.detail;reconcile()});
   loop.muted=true;
@@ -43,7 +60,7 @@
     toggle.hidden=!!loop.error;
   };
   function reconcile(){
-    if(demonstrating || !enabled || !inView || document.hidden || modal.open) {
+    if(pendingAnchor || storyOpen || demonstrating || !enabled || !inView || document.hidden || modal.open) {
       loop.pause();
       update();
       return;
