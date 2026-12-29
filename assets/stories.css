@@ -5,7 +5,7 @@
 .stories-language svg{width:22px;height:19px;color:var(--teal)}
 .stories-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(20px,1.8vw,30px)}
 .story-link{display:block;text-decoration:none}
-.story-still{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:4px;background:#dae8ef;color:white;isolation:isolate}
+.story-still{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:4px;background:#dae8ef;color:white;isolation:isolate;background-image:var(--still);background-size:cover;background-position:center}
 .story-still::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,18,40,.63),rgba(2,18,40,.1) 33%,transparent 54%);pointer-events:none;z-index:-1}
 .story-still img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .story-play,.story-time{position:absolute;bottom:13px}

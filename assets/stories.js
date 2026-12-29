@@ -46,7 +46,8 @@
     video.controls = true;
     video.playsInline = true;
     video.preload = 'none';
-    video.poster = trigger.querySelector('img').src;
+    const cover = trigger.querySelector('img');
+    video.poster = cover.currentSrc || cover.src;
     video.setAttribute('aria-labelledby', 'story-now');
     if (location.protocol !== 'file:') {
       const captions = document.createElement('track');
