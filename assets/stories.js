@@ -55,7 +55,7 @@
   }
 
   // On very slow links, the first four seconds are already in the page. Subsequent
-  // requests are small, bounded, independently retryable byte ranges on our own host.
+  // fragments are appended progressively as their bytes arrive from this same site.
   const mime = 'video/mp4; codecs="avc1.64001F, mp4a.40.2"';
   const Engine = window.MediaSource || window.ManagedMediaSource;
   const mse = !!(location.protocol !== 'file:' && Engine &&
@@ -68,32 +68,61 @@
     const enabled = !!(mse && intro);
     const chunks = new Map();
     const attempts = new Map();
-    const queue = new Map();
     const maxFragment = offsets.length - 2;
-    function fetchPiece(i) {
-      if (chunks.has(i) || queue.has(i) || (attempts.get(i) || 0) >= 3) return;
-      attempts.set(i, (attempts.get(i) || 0) + 1);
+    let receive, pending;
+    // Read consecutive fragments over a single connection. A failed transfer can
+    // resume from its first incomplete fragment, without replaying the intro.
+    async function fetchPiece(i, warmOnly = false) {
+      if (pending || chunks.has(i) || (attempts.get(i) || 0) >= 3) return;
       const req = new AbortController();
-      queue.set(i, req);
-      const clock = setTimeout(() => req.abort(), i === 1 ? 14000 : 20000);
-      fetch(card.dataset.stream, {
-        headers:{Range:'bytes=' + offsets[i] + '-' + (offsets[i+1]-1)},
-        signal:req.signal, priority:'high'
-      }).then(async r => {
-        if (!r.ok) return;
-        const data = await r.arrayBuffer();
-        if (r.status === 206 && r.headers.get('Content-Range') === 'bytes ' + offsets[i] + '-' + (offsets[i+1]-1) + '/' + offsets[offsets.length-1] && data.byteLength === offsets[i+1]-offsets[i]) chunks.set(i, data);
-        else if (r.status === 200 && data.byteLength === offsets[offsets.length-1]) {
-          for (let j=1;j<=maxFragment;j++) chunks.set(j, data.slice(offsets[j],offsets[j+1]));
-        }
-      }).catch(() => {}).finally(() => {
+      const progressive = typeof ReadableStream === 'function' && window.Response && 'body' in Response.prototype;
+      const end = warmOnly || !progressive ? i : maxFragment;
+      pending = {req, first:i, end};
+      let current = i, clock;
+      const arm = () => {
         clearTimeout(clock);
-        if (queue.get(i) === req) queue.delete(i);
-      });
+        clock = setTimeout(() => req.abort(), 13500);
+      };
+      arm();
+      try {
+        const r = await fetch(card.dataset.stream, {
+          headers:{Range:'bytes=' + offsets[i] + '-' + (offsets[end+1]-1)},
+          signal:req.signal, priority:'high'
+        });
+        if (r.status === 206 && r.headers.get('Content-Range') !==
+            'bytes ' + offsets[i] + '-' + (offsets[end+1]-1) + '/' + offsets[offsets.length-1]) return;
+        if (r.status !== 200 && r.status !== 206) return;
+        const base = r.status === 200 ? 0 : offsets[i];
+        const data = new Uint8Array((r.status === 200 ? offsets[offsets.length-1] : offsets[end+1]) - base);
+        let filled = 0;
+        const reader = r.body?.getReader?.();
+        while (pending?.req === req) {
+          const packet = reader ? await reader.read() : {value:new Uint8Array(await r.arrayBuffer())};
+          if (packet.done || pending?.req !== req) break;
+          arm();
+          data.set(packet.value, filled);
+          filled += packet.value.length;
+          while (current <= end && offsets[current+1] - base <= filled) {
+            chunks.set(current, data.slice(offsets[current]-base, offsets[current+1]-base).buffer);
+            attempts.delete(current++);
+            if (pending?.req === req) pending.first = current;
+          }
+          receive?.();
+          if (!reader || filled === data.length) break;
+        }
+      } catch { /* Resume only the missing bytes on the next pump. */ }
+      finally {
+        clearTimeout(clock);
+        if (pending?.req === req) {
+          pending = null;
+          if (current <= end) attempts.set(current, (attempts.get(current) || 0) + 1);
+          if (current > end) receive?.();
+        }
+      }
     }
     function stopRequests() {
-      for (const req of queue.values()) req.abort();
-      queue.clear();
+      pending?.req.abort();
+      pending = null;
       attempts.clear();
     }
     function stream(video, start, fallback) {
@@ -107,6 +136,7 @@
       const opening = setTimeout(() => { if (!buffer || !video.readyState) fail(); }, 7000);
       stopStream = () => {
         alive = false;
+        receive = null;
         clearTimeout(opening);
         clearInterval(tick);
         stopRequests();
@@ -128,7 +158,7 @@
         const order = [];
         for (let i=Math.max(1, at-1);i<=maxFragment;i++) if (!done.has(i)) order.push(i);
         for (let i=1;i<at-1;i++) if (!done.has(i)) order.push(i);
-        if (order.length && !queue.has(order[0]) && !chunks.has(order[0]) &&
+        if (order.length && !pending && !chunks.has(order[0]) &&
             attempts.get(order[0]) >= 3 && video.readyState < 3) return fail();
         if (!order.length || (at === maxFragment && done.has(at) && done.has(at-1))) {
           if (!buffer.updating) {
@@ -139,13 +169,10 @@
         }
         // Preload the next few seconds, even during the initial decoder setup.
         if ((!video.paused || video.readyState < 2 || video.seeking) && media.streaming !== false) {
-          // Avoid splitting the bandwidth of the next needed range across four requests.
-          const nearStart = at === 0 && !done.has(1) && !chunks.has(1);
-          const concurrency = nearStart ? 1 : limited() || (at < 2 && !done.has(2)) ? 2 : 4;
-          for (const i of order.slice(0,6)) {
-            if (queue.size >= concurrency) break;
-            fetchPiece(i);
-          }
+          const needed = order.find(i => !chunks.has(i));
+          if (needed && video.seeking && pending &&
+              (needed > pending.first + 1 || needed < pending.first)) stopRequests();
+          if (needed && !pending) fetchPiece(needed);
         }
         if (buffer.updating) return;
         const next = order.find(i => chunks.has(i));
@@ -154,6 +181,7 @@
           catch { fail(); }
         } else if (!video.paused && video.readyState < 3 && performance.now()-last > 30000) fail();
       }
+      receive = pump;
       media.addEventListener('sourceopen', () => {
         if (!alive || buffer) return;
         try {
@@ -172,7 +200,7 @@
       if (start) video.currentTime = start;
     }
 
-    return {id, enabled, stream, stopRequests, prime: () => fetchPiece(1)};
+    return {id, enabled, stream, stopRequests, prime: () => fetchPiece(1,true)};
   }
 
   function release(video) {
@@ -307,7 +335,7 @@
     const cover = trigger.querySelector('img');
     // Reuse the embedded preview instead of requesting a second, full-size JPEG.
     const inlinePoster = screen.style.backgroundImage.match(/data:image[^"')]+/);
-    video.poster = cover.currentSrc || (inlinePoster ? inlinePoster[0] : cover.src);
+    video.poster = cover.complete && cover.naturalWidth && cover.currentSrc ? cover.currentSrc : (inlinePoster ? inlinePoster[0] : cover.src);
     video.setAttribute('aria-labelledby', 'story-now');
     if (location.protocol !== 'file:' || document.getElementById(id + '-subtitles')) {
       const captions = document.createElement('track');
