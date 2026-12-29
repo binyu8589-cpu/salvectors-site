@@ -15,10 +15,114 @@
 <script>if(!location.hash||location.hash==="#top"){const cover=document.createElement("link");cover.rel="preload";cover.as="image";cover.href="../assets/brand-film/hero.jpg";document.head.append(cover)}</script>
 <link rel="stylesheet" href="../assets/brand-film/salvectors-hero.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261228-moa3">
-<link rel="stylesheet" href="../assets/stories.css?v=20261229-3">
-<script defer src="../assets/brand-film/salvectors-hero.js?v=20261229-3"></script>
+<style id="story-styles">
+/* Short films use the same header, section spacing, and gutters as the main site. */
+.stories{background:#f1f7fa}
+.stories-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 32px;flex-wrap:wrap;margin-bottom:clamp(30px,3.1vw,48px)}
+.stories-language{display:flex;gap:9px;align-items:center;color:#42647a;font-size:.9375rem;line-height:1.45;padding-bottom:3px}
+.stories-language svg{width:22px;height:19px;color:var(--teal)}
+.stories-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(20px,1.8vw,30px)}
+.story-link{display:block;text-decoration:none}
+.story-still{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:4px;background:#dae8ef;color:white;isolation:isolate;background-image:var(--still);background-size:cover;background-position:center}
+.story-still::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(2,18,40,.63),rgba(2,18,40,.1) 33%,transparent 54%);pointer-events:none;z-index:-1}
+.story-still img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.story-play,.story-time{position:absolute;bottom:13px}
+.story-play{left:14px;display:grid;place-items:center;border:1px solid #ffffffb5;background:#07203f70;border-radius:50%;width:38px;height:38px}
+.story-play svg{width:18px;height:18px}
+.story-time{right:15px;line-height:1.5;font-size:.875rem;font-variant-numeric:tabular-nums;letter-spacing:.04em;font-weight:500;text-shadow:0 1px 4px #0b1d32}
+.story-link h3{color:var(--ink);font-size:clamp(1.1875rem,1.5vw,1.5rem);margin-top:18px;font-weight:600;line-height:1.38;text-wrap:balance}
+.story-link:lang(en) h3{letter-spacing:-.025em}
+.story-link:is(:hover,:focus-visible) h3{color:var(--teal)}
+.story-link:is(:hover,:focus-visible) .story-play{color:#053f58;background:white}
+.stories-grid article p{font-size:1rem;line-height:1.65;margin-top:8px;text-wrap:pretty}
+.stories-note{margin-top:clamp(26px,3vw,44px);padding-top:20px;line-height:1.65;font-size:.875rem;color:#4d667c;border-top:1px solid #ccdee9;text-wrap:pretty}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .story-still img{transition:transform .45s ease}
+ .story-play{transition:background-color .2s,color .2s}
+ .story-link:hover img{transform:scale(1.035)}
+}
+@media (min-width:931px) and (max-width:1230px){
+ .mast nav{gap:clamp(12px,1.6vw,20px)}
+ .mast{gap:clamp(16px,2.1vw,25px)}
+}
+@media (max-width:1160px){
+ .stories-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3.6vw,40px)}
+ .story-link h3{font-size:clamp(1.25rem,2.2vw,1.5rem)}
+}
+@media (max-width:600px){
+ .stories-heading{display:block;margin-bottom:24px}
+ .stories-language{font-size:.875rem;margin-top:12px;padding:0}
+ .stories-grid{grid-template-columns:1fr;row-gap:34px}
+ .story-link h3{margin-top:14px}
+ .stories-grid article p{margin-top:6px}
+ .stories-note{padding-top:16px}
+}
+html:has(.story-player[open]){overflow:hidden}
+.story-player{--ratio:1.777778;position:fixed;inset:0;margin:auto;padding:0;max-width:none;max-height:none;border:none;color:white;background:transparent;overflow:visible;
+ width:min(94vw,calc((100vh - 106px) * var(--ratio)),1440px);
+ width:min(94vw,calc((100dvh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ratio)),1440px)}
+.story-player[hidden],.story-player:not([open]){display:none}
+.story-player[data-portrait]{--ratio:.5625}
+.story-player::backdrop{background:rgba(1,13,30,.96);overscroll-behavior:none}
+.story-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;margin-bottom:12px}
+.story-toolbar h3{margin:0;line-height:1.35;font-weight:500;font-size:clamp(1rem,1.55vw,1.3rem);text-wrap:balance}
+.story-toolbar button{width:44px;height:44px;flex:none;display:grid;place-items:center;border:1px solid #a3bbd17a;background:#0b294a;outline-offset:2px;border-radius:50%}
+.story-toolbar button:hover{background:#16466c}
+.story-player :focus-visible{outline-color:#82f1e0}
+.story-screen{position:relative;background:#05172a;aspect-ratio:var(--ratio);overflow:hidden}
+.story-screen video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.story-player[data-portrait] video:not([data-ready]){object-fit:cover}
+.story-screen video::cue{font-family:var(--font);color:#fff;background:rgba(0,15,34,.82)}
+.story-error{margin:0;position:absolute;inset:56px 0 0;background:#061c31ee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1rem;text-align:center}
+.story-error a{color:#9ff2e6}
+@media(max-height:540px) and (orientation:landscape){
+ .story-player{width:min(calc(100vw - 136px),calc((100vh - 22px) * var(--ratio)));width:min(calc(100vw - 136px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - 22px - env(safe-area-inset-bottom)) * var(--ratio)))}
+ .story-toolbar{position:absolute;top:0;left:calc(100% + 9px);margin:0}
+ .story-toolbar h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .story-error{top:0}
+}
+
+/* Keep the native quality menu beside the title without reducing the viewing area. */
+.story-toolbar h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.story-quality{margin-left:auto;min-height:40px;max-width:155px;flex:none;padding:0 9px;border-radius:6px;
+ color-scheme:dark;background:#102c42;border:1px solid #577287;color:white;font:500 14px/1.35 var(--font);cursor:pointer}
+.story-quality option{background:#102c42;color:white}
+.story-player[data-adaptive] .story-toolbar{gap:10px}
+@media(max-width:600px) and (orientation:portrait){
+ .story-player[data-adaptive] .story-toolbar{display:grid;grid-template-columns:1fr auto 44px;gap:7px}
+ .story-toolbar h3{white-space:normal;line-height:1.26;font-size:.96rem}
+ .story-quality{max-width:128px;padding:0 4px;font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .story-player[data-adaptive]{width:min(calc(100vw - 166px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - 22px - env(safe-area-inset-bottom)) * var(--ratio)))}
+}
+.story-screen{background-position:center;background-size:cover;background-repeat:no-repeat}
+
+/* On short screens keep the full labels in the native picker, with a compact visible value. */
+.story-level{display:none}
+@media(max-height:540px) and (orientation:landscape){
+ .story-player[data-adaptive] .story-toolbar{display:grid;grid-template-columns:68px;gap:10px;justify-items:center}
+ .story-player[data-adaptive] .story-toolbar button{grid-area:1/1}
+ .story-player[data-adaptive] .story-quality,.story-player[data-adaptive] .story-level{grid-area:2/1}
+ .story-player[data-adaptive] .story-quality{opacity:0;width:68px;height:44px}
+ .story-player[data-adaptive] .story-level{display:flex;align-items:center;justify-content:center;gap:4px;
+  width:68px;height:44px;pointer-events:none;font-size:13px;color:white;background:#102c42;border-radius:6px;border:1px solid #577287}
+ .story-level::after{content:"";border:4px solid transparent;border-bottom:0;border-top-color:currentColor}
+ .story-quality:focus-visible+.story-level{outline:2px solid #82f1e0}
+}
+
+.story-loading{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);padding:8px 14px;
+  background:rgba(3,24,41,.88);color:#fff;font-size:.875rem;line-height:1.35;border-radius:5px;
+  pointer-events:none;white-space:nowrap}
+.story-loading[hidden]{display:none}
+
+/* Mobile system fonts avoid competing with the film for three large webfont transfers. */
+@media(max-width:900px),(pointer:coarse){
+ :root{--font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+}
+</style>
+<script defer src="../assets/brand-film/salvectors-hero.js?v=20261229-4"></script>
 <script defer src="../assets/site.js?v=20261228-moa3"></script>
-<script defer src="../assets/stories.js?v=20261229-3"></script>
 <script defer src="../assets/stats.js?v=20261228-1"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="缮维特生物">
@@ -127,6 +231,385 @@
    <div class="sec-head"><div class="eyebrow" lang="en">Short films</div><h2 id="stories-title">肿瘤诊疗故事</h2></div>
    <p class="stories-language"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="2" width="21" height="16" rx="3"/><path d="M10 8.2a2.6 2.6 0 1 0 0 3.6m8-3.6a2.6 2.6 0 1 0 0 3.6"/></svg>英文配音 · 英文字幕</p>
   </div>
+  <dialog class="story-player" id="story-player" aria-labelledby="story-now" closedby="closerequest">
+ <div class="story-toolbar">
+  <h3 id="story-now"></h3>
+  <select class="story-quality" aria-label="画质" hidden>
+   <option value="auto">自动</option>
+   <option value="144">弱网 · 144p</option>
+   <option value="270">省流 · 270p</option>
+   <option value="360">标清 · 360p</option>
+   <option value="540">高清 · 540p</option>
+   <option value="1080">原画 · 1080p</option>
+  </select>
+  <span class="story-level" aria-hidden="true"></span>
+  <button type="button" autofocus aria-label="关闭短片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+ </div>
+ <div class="story-screen"></div>
+ <span class="story-loading" role="status" hidden>正在缓冲…</span>
+ <p class="story-error" role="status" hidden>短片暂时无法载入。 <a>直接打开视频</a></p>
+</dialog>
+<script type="text/vtt" id="clinical-subtitles">WEBVTT
+
+00:00:00.740 --> 00:00:03.390
+Two lesions. One patient.
+
+00:00:03.690 --> 00:00:06.390
+One was on the right side of his neck.
+
+00:00:06.640 --> 00:00:09.550
+The other one was
+deep in his abdomen.
+
+00:00:10.070 --> 00:00:13.900
+In March 2026, a 42-year-old man
+came to the hospital.
+
+00:00:14.040 --> 00:00:16.790
+Severe back pain
+made daily life difficult.
+
+00:00:16.980 --> 00:00:20.140
+Two years earlier,
+he'd noticed blood in his urine.
+
+00:00:20.360 --> 00:00:24.070
+After surgery, he was diagnosed with
+urachal adenocarcinoma.
+
+00:00:24.260 --> 00:00:26.230
+It had spread to his lymph nodes.
+
+00:00:26.390 --> 00:00:28.936
+His cancer progressed
+despite several treatments,
+
+00:00:28.936 --> 00:00:31.020
+including a toripalimab combination.
+
+00:00:31.210 --> 00:00:34.420
+His doctors reviewed
+the biopsy results and scans.
+
+00:00:34.650 --> 00:00:38.400
+The new plan brought together
+two forms of immunotherapy.
+
+00:00:38.750 --> 00:00:43.820
+One was delivered directly into a tumor.
+The other acted throughout the body.
+
+00:00:44.350 --> 00:00:49.180
+The doctors tracked two sites
+to see how the cancer would respond.
+
+00:00:49.650 --> 00:00:53.190
+A lymph node deep in his abdomen
+was also being monitored.
+
+00:00:53.980 --> 00:00:57.970
+Regular blood tests and CT scans
+helped the team track his progress.
+
+00:00:58.500 --> 00:01:02.020
+On follow-up scans,
+the neck lesion had shrunk
+
+00:01:02.020 --> 00:01:04.900
+from 34 millimeters to 14 millimeters.
+
+00:01:05.810 --> 00:01:09.980
+What about the lymph node
+behind the lining of his abdomen?
+
+00:01:11.880 --> 00:01:15.840
+It shrank from 44 millimeters
+to 16 millimeters.
+
+00:01:16.180 --> 00:01:18.412
+The hospital reported a decrease
+
+00:01:18.412 --> 00:01:21.370
+of more than 60 percent
+in overall tumor burden.
+
+00:01:21.710 --> 00:01:24.549
+Because he received
+both treatments together,
+
+00:01:24.549 --> 00:01:27.750
+this case can't tell us
+how much each contributed.
+
+00:01:28.430 --> 00:01:31.940
+After two cycles,
+doctors took another biopsy.
+
+00:01:32.160 --> 00:01:36.180
+They found no definite tumor cells
+in the tissue they sampled.
+
+00:01:36.570 --> 00:01:40.130
+For him, the difference
+was in the everyday things.
+
+00:01:40.430 --> 00:01:41.658
+His back pain eased.
+
+00:01:41.658 --> 00:01:43.940
+He gradually stopped
+taking pain medication.
+
+00:01:44.180 --> 00:01:47.650
+He regained his strength,
+and daily tasks became easier.
+
+00:01:48.120 --> 00:01:51.920
+At the time of the report,
+he was on maintenance immunotherapy.
+</script>
+<script id="story-controls">
+(() => {
+  'use strict';
+  const gallery = document.getElementById('stories');
+  const dialog = document.getElementById('story-player');
+  // Direct MP4 links still work without scripting or native modal support.
+  if (!gallery || !dialog || typeof dialog.showModal !== 'function') return;
+  const heading = dialog.querySelector('#story-now');
+  const screen = dialog.querySelector('.story-screen');
+  const close = dialog.querySelector('button');
+  const error = dialog.querySelector('.story-error');
+  const quality = dialog.querySelector('.story-quality');
+  const compactLabel = dialog.querySelector('.story-level');
+  const autoLabel = quality && quality.options[0].textContent;
+  const loading = dialog.querySelector('.story-loading');
+  let owner, film, timer, warm, hintTimer;
+  function hideHint() {
+    clearTimeout(hintTimer);
+    loading.hidden = true;
+  }
+
+  // Use only timings of this site's actual transfers. Cached responses say nothing about bandwidth.
+  function initialLevel() {
+    const network = navigator.connection;
+    if (network && (network.effectiveType === 'slow-2g' ||
+        (network.downlink > 0 && network.downlink < 0.1))) return 144;
+    if (network && (network.saveData || /2g/.test(network.effectiveType) ||
+        (network.downlink > 0 && network.downlink < 0.45))) return 270;
+    const samples = window.performance && performance.getEntriesByType ?
+      [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
+        .filter(e => e.name.startsWith(location.origin + '/') && e.transferSize > 7000 && e.duration > 0)
+        .slice(-12).map(e => e.transferSize / e.duration).sort((a,b) => a-b) : [];
+    const phone = matchMedia('(max-width:900px), (pointer:coarse)').matches;
+    if (!samples.length) return phone ? 270 : 360;
+    const rate = samples[Math.floor(samples.length / 3)]; // kB/s, including request latency
+    if (rate < 11 && samples.length >= 2) return 144;
+    return rate >= (phone ? 280 : 110) ? 540 : rate >= (phone ? 60 : 46) ? 360 : 270;
+  }
+
+  function release(video) {
+    video.pause();
+    video.remove();
+    video.removeAttribute('src');
+    video.load();
+  }
+
+  // On a slow link, reuse the same decoder and its buffered header when the visitor presses Play.
+  function prepareClinical() {
+    const clinical = gallery.querySelector('[data-saver]');
+    if (clinical && quality && 'IntersectionObserver' in window && !navigator.connection?.saveData) {
+      const nearby = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) {
+          if (warm) release(warm);
+          warm = null;
+        } else if (!warm && !film && !document.hidden) {
+          const level = initialLevel();
+          if (level > 270) return;
+          warm = document.createElement('video');
+          warm.dataset.level = String(level);
+          warm.playsInline = true;
+          warm.preload = level === 144 ? 'auto' : 'metadata';
+          warm.src = level === 144 ? clinical.dataset.low : clinical.dataset.saver;
+        }
+      }, {rootMargin: '500px 0px'});
+      nearby.observe(clinical);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('readystatechange', prepareClinical, {once:true});
+  else prepareClinical();
+
+  function cancelTimer() {
+    clearTimeout(timer);
+    timer = null;
+  }
+
+  function reset() {
+    if (dialog.open || !film) return;
+    const previous = film;
+    film = null;
+    cancelTimer();
+    hideHint();
+    if (quality) quality.onchange = null;
+    release(previous);
+    screen.style.backgroundImage = '';
+    document.dispatchEvent(new CustomEvent('sv:story', {detail:false}));
+    error.hidden = true;
+    error.querySelector('a').removeAttribute('href');
+    owner.focus({preventScroll: true});
+    owner = null;
+  }
+
+  function dismiss() {
+    if (dialog.open) dialog.close();
+    reset();
+  }
+
+  gallery.addEventListener('click', event => {
+    const trigger = event.target.closest('.story-link');
+    if (!trigger || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (dialog.open) return;
+    reset();
+    owner = trigger;
+    dialog.toggleAttribute('data-portrait', trigger.hasAttribute('data-portrait'));
+    heading.textContent = trigger.querySelector('h3').textContent;
+
+    document.dispatchEvent(new CustomEvent('sv:story', {detail:true}));
+    const adaptive = !!(quality && trigger.dataset.saver);
+    dialog.toggleAttribute('data-adaptive', adaptive);
+    const sources = adaptive ? {144:trigger.dataset.low, 270:trigger.dataset.saver, 360:trigger.dataset.standard,
+      540:trigger.dataset.high, 1080:trigger.dataset.original} : {0:trigger.href};
+    const first = adaptive ? initialLevel() : 0;
+    const primed = adaptive && warm && !warm.error && first === Number(warm.dataset.level);
+    const video = primed ? warm : document.createElement('video');
+    if (warm && !primed) release(warm);
+    warm = null;
+    if (quality) {
+      quality.hidden = !adaptive;
+      quality.value = 'auto';
+    }
+    screen.style.backgroundImage = trigger.querySelector('.story-still').style.getPropertyValue('--still');
+    film = video;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    const cover = trigger.querySelector('img');
+    // Reuse the embedded preview instead of requesting a second, full-size JPEG.
+    const inlinePoster = screen.style.backgroundImage.match(/data:image[^"')]+/);
+    video.poster = cover.currentSrc || (inlinePoster ? inlinePoster[0] : cover.src);
+    video.setAttribute('aria-labelledby', 'story-now');
+    if (location.protocol !== 'file:') {
+      const captions = document.createElement('track');
+      captions.kind = 'subtitles';
+      captions.label = 'English';
+      captions.srclang = 'en';
+      captions.default = true;
+      const local = adaptive && document.getElementById('clinical-subtitles');
+      captions.src = local ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(local.textContent.trim() + '\n\n') :
+        trigger.dataset.track;
+      if (local) captions.addEventListener('error', () => { captions.src = trigger.dataset.track; }, {once:true});
+      video.append(captions);
+    }
+    video.addEventListener('loadeddata', () => {
+      video.dataset.ready = '';
+    }, {once: true});
+    let level = 0, target = 0, previousWait = -Infinity;
+    const active = () => film === video && dialog.open;
+    const canReduce = () => active() && adaptive && level > 144 && quality.value === 'auto';
+    const reduce = () => source(level > 270 ? 270 : 144, true);
+    function waitForData() {
+      if (timer || !canReduce() || video.paused || video.ended) return;
+      timer = setTimeout(() => {
+        timer = null;
+        if (canReduce() && !video.paused && !video.ended && video.readyState < 3) {
+          reduce();
+        }
+      }, level === 270 ? (video.currentTime > 0 ? 4000 : 8500) : (video.currentTime > 0 ? 2400 : 3200));
+    }
+    function updateLabel() {
+      if (!adaptive) return;
+      const auto = quality.value === 'auto';
+      quality.options[0].textContent = autoLabel + (auto ? ' · ' + level + 'p' : '');
+      if (compactLabel) compactLabel.textContent = auto ? autoLabel : level + 'p';
+    }
+    function source(next, play) {
+      cancelTimer();
+      error.hidden = true;
+      const reuse = !level && primed;
+      if (video.readyState) target = video.ended ? 0 : video.currentTime;
+      level = next;
+      previousWait = -Infinity;
+      updateLabel();
+      if (!reuse) {
+        video.src = sources[level];
+        if (target) video.currentTime = target;
+      }
+      if (play) {
+        video.play().catch(() => { /* Native controls remain available. */ });
+        waitForData();
+      }
+    }
+    if (adaptive) {
+      quality.onchange = () => {
+        const next = quality.value === 'auto' ? initialLevel() : Number(quality.value);
+        if (next !== level || video.error) source(next, !video.paused || !!video.error);
+        else {
+          updateLabel();
+          if (canReduce()) waitForData();
+          else cancelTimer();
+        }
+      };
+      video.addEventListener('loadedmetadata', () => {
+        if (active() && target && Math.abs(video.currentTime - target) > 0.4) video.currentTime = target;
+        target = 0;
+      });
+      video.addEventListener('waiting', () => {
+        if (!canReduce() || video.paused) return;
+        if (video.currentTime > 0 && !video.seeking) {
+          const now = performance.now();
+          if (now - previousWait < 12000) return reduce();
+          previousWait = now;
+        }
+        waitForData();
+      });
+      for (const name of ['stalled','play','seeking']) video.addEventListener(name, waitForData);
+      for (const name of ['playing','pause','ended']) {
+        video.addEventListener(name, () => { if (active() && (name !== 'pause' || video.paused)) cancelTimer(); });
+      }
+    }
+    video.addEventListener('waiting', () => {
+      if (!active() || video.paused || !adaptive) return;
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => {
+        if (active() && !video.paused && video.readyState < 3) loading.hidden = false;
+      }, 1200);
+    });
+    for (const name of ['playing','pause','ended','error']) {
+      video.addEventListener(name, () => { if (active()) hideHint(); });
+    }
+    video.addEventListener('error', () => {
+      if (!active() || !video.error) return;
+      if (canReduce()) return reduce();
+      cancelTimer();
+      error.querySelector('a').href = adaptive && level === 270 ? trigger.dataset.low : trigger.href;
+      error.hidden = false;
+    });
+    screen.append(video);
+    dialog.showModal();
+    close.focus({preventScroll: true});
+    source(first, true);
+  });
+
+  // Ignore backdrop taps and seek gestures. Only the close control or Escape dismisses the film.
+  close.addEventListener('click', dismiss);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
+  dialog.addEventListener('close', reset);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && film && !document.pictureInPictureElement) film.pause();
+  });
+})();
+</script>
   <div class="stories-grid">
    <article>
     <a class="story-link" href="../assets/stories/noopy.mp4" data-track="../assets/stories/noopy.vtt" aria-label="播放 Noopy 回家了 · 01:26" aria-describedby="story-noopy" aria-haspopup="dialog" aria-controls="story-player">
@@ -162,7 +645,7 @@
     <p id="story-feican">罐头开了。平时爱和兔子抢坐垫的猫老大，这次却没有跑过来。</p>
    </article>
    <article>
-    <a class="story-link" href="../assets/stories/clinical-360.mp4" data-saver="../assets/stories/clinical-270.mp4" data-high="../assets/stories/clinical-540.mp4" data-original="../assets/stories/clinical.mp4" data-track="../assets/stories/clinical.vtt" aria-label="播放 两处病灶的随访记录 · 01:53" aria-describedby="story-clinical" aria-haspopup="dialog" aria-controls="story-player">
+    <a class="story-link" href="../assets/stories/clinical-270.mp4" data-standard="../assets/stories/clinical-360.mp4" data-low="../assets/stories/clinical-144.mp4" data-saver="../assets/stories/clinical-270.mp4" data-high="../assets/stories/clinical-540.mp4" data-original="../assets/stories/clinical.mp4" data-track="../assets/stories/clinical.vtt" aria-label="播放 两处病灶的随访记录 · 01:53" aria-describedby="story-clinical" aria-haspopup="dialog" aria-controls="story-player">
      <span class="story-still" style="--still:url('data:image/webp;base64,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')">
       <picture><source media="(max-width: 600px)" type="image/webp" srcset="../assets/stories/clinical-640.webp"><img src="../assets/stories/clinical.jpg" srcset="../assets/stories/clinical-640.webp 640w, ../assets/stories/clinical.jpg 1280w" sizes="(max-width: 600px) 88vw, (max-width: 1160px) 43vw, 300px" width="1280" height="720" loading="lazy" decoding="async" alt=""></picture>
       <span class="story-play" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 3.9a1 1 0 0 1 1.53-.85l9.8 6.1a1 1 0 0 1 0 1.7l-9.8 6.1A1 1 0 0 1 5 16.1Z" fill="currentColor"/></svg></span>
@@ -176,22 +659,6 @@
   <p class="stories-note">片中部分场景由 AI 重现。动物个案不能预测人体疗效。患者接受了联合治疗，无法根据这一个案判断单一药物的疗效。</p>
  </div>
 </section>
-<dialog class="story-player" id="story-player" aria-labelledby="story-now" closedby="closerequest">
- <div class="story-toolbar">
-  <h3 id="story-now"></h3>
-  <select class="story-quality" aria-label="画质" hidden>
-   <option value="auto">自动</option>
-   <option value="270">省流 · 270p</option>
-   <option value="360">标清 · 360p</option>
-   <option value="540">高清 · 540p</option>
-   <option value="1080">原画 · 1080p</option>
-  </select>
-  <span class="story-level" aria-hidden="true"></span>
-  <button type="button" autofocus aria-label="关闭短片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
- </div>
- <div class="story-screen"></div>
- <p class="story-error" role="status" hidden>短片暂时无法载入。 <a>直接打开视频</a></p>
-</dialog>
 <section class="section news" id="news"><div class="wrap"><div class="sec-head"><div class="eyebrow">News</div><h2>新闻动态</h2></div><div class="press"><article><time datetime="2026-11-02">2026-11-02</time><div class="report"><div><h3>国内 I 期临床试验完成首例受试者给药</h3><p>继 2026 年 10 月启动培训会之后，研究中心完成首例受试者的筛选与入组，并按方案完成首次给药。研究进入临床实施阶段，后续将按方案继续推进受试者入组。</p></div></div></article><article><time datetime="2026-10-28">2026-10-28</time><div class="report"><div><h3>YB1-X7 临床研究成果在 ESMO 2026 年会发布</h3><p>2026 年 10 月 23 日至 27 日，欧洲肿瘤内科学会年会（ESMO Congress 2026）在西班牙马德里举行。由中国医学科学院肿瘤医院开展、缮维特提供研究药物并资助的一项研究者发起的临床研究成果获大会收录，以电子壁报形式进行学术交流（编号 1131eP）。该研究与国内 I 期注册临床为两项独立研究。</p></div></div></article><article><time datetime="2026-10-14">2026-10-14</time><div class="report"><div><h3>YB1-X7 注射液 I 期临床试验启动会顺利召开</h3><p>启动培训会在国家癌症中心/中国医学科学院肿瘤医院药物临床试验研究中心召开，研究由李宁教授担任主要研究者，缮维特为申办方。研究面向晚期实体瘤患者，为多中心研究。</p></div><a class="press-image" href="../assets/kickoff.jpg" target="_blank" rel="noopener"><img src="../assets/kickoff.jpg" alt="YB1-X7 注射液 I 期临床试验启动会顺利召开" loading=lazy fetchpriority="low"></a></div></article></div></div></section>
 <section class="contact-zone" id="contact"><div class="wrap"><div class="sec-head"><div class="eyebrow">Contact</div><h2>联系我们</h2></div><div class=contact><div><b>公司地址</b>浙江省绍兴市柯桥区安昌街道柯海大道 1299 号<br>东盛慧谷 9 幢 5 楼 501 室<br>邮编：312080</div><div><b>商务合作 / 临床研究咨询</b><a href="mailto:cuidongmei@salvectors.com">cuidongmei@salvectors.com</a></div></div>
  <a href="#top" class="back-top" aria-label="回到顶部"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a>

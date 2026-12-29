@@ -13,7 +13,7 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const savesData=!!(navigator.connection && navigator.connection.saveData);
   let enabled=!reduce.matches && !savesData, inView=!('IntersectionObserver' in window);
-  let storyOpen=false, pendingAnchor=location.hash==='#stories' && document.readyState!=='complete';
+  let storyOpen=!!document.querySelector('#story-player[open]'), pendingAnchor=location.hash==='#stories' && document.readyState!=='complete';
   // The initial observation may precede fragment scrolling on a cold page load.
   if(pendingAnchor) window.addEventListener('load',()=>requestAnimationFrame(()=>{
     pendingAnchor=false;
