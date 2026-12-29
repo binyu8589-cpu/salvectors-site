@@ -55,7 +55,7 @@
     attempts.set(i, (attempts.get(i) || 0) + 1);
     const req = new AbortController();
     queue.set(i, req);
-    const clock = setTimeout(() => req.abort(), 14000);
+    const clock = setTimeout(() => req.abort(), i === 1 ? 9000 : 16000);
     fetch('../assets/stories/clinical-stream.mp4', {
       headers:{Range:'bytes=' + offsets[i] + '-' + (offsets[i+1]-1)},
       signal:req.signal, priority:'high'
@@ -119,8 +119,11 @@
       }
       // Preload the next few seconds, even during the initial decoder setup.
       if ((!video.paused || video.readyState < 2) && media.streaming !== false) {
+        // Avoid splitting the bandwidth of the next needed range across four requests.
+        const nearStart = at === 0 && !done.has(1) && !chunks.has(1);
+        const concurrency = nearStart ? 1 : limited() || (at < 2 && !done.has(2)) ? 2 : 4;
         for (const i of order.slice(0,6)) {
-          if (queue.size >= (limited() ? 2 : 4)) break;
+          if (queue.size >= concurrency) break;
           fetchPiece(i);
         }
       }
@@ -168,7 +171,7 @@
           const level = initialLevel();
           if (level > 270) return;
           if (mse && level <= 270) {
-            for (let i=1;i<=2;i++) fetchPiece(i);
+            fetchPiece(1);
             if (level === 144) return;
           }
           warm = document.createElement('video');
