@@ -32,8 +32,121 @@
     const phone = matchMedia('(max-width:900px), (pointer:coarse)').matches;
     if (!samples.length) return phone ? 270 : 360;
     const rate = samples[Math.floor(samples.length / 3)]; // kB/s, including request latency
-    if (rate < 11 && samples.length >= 2) return 144;
+    if (rate < 12 && (samples.length >= 2 || mse)) return 144;
     return rate >= (phone ? 280 : 110) ? 540 : rate >= (phone ? 60 : 46) ? 360 : 270;
+  }
+
+  // On very slow links, the first four seconds are already in the page. Subsequent
+  // requests are small, bounded, independently retryable byte ranges on our own host.
+  const intro = document.getElementById('clinical-intro');
+  const mime = 'video/mp4; codecs="avc1.64001F, mp4a.40.2"';
+  const Engine = window.MediaSource || window.ManagedMediaSource;
+  const mse = !!(intro && location.protocol !== 'file:' && Engine &&
+    Engine.isTypeSupported(mime) && window.fetch && window.AbortController);
+  const offsets = [1363, 16756, 33148, 50634, 68633, 85517, 100865, 118513, 137293, 153652, 169444, 181554, 197571, 209203, 225516, 242923, 256083, 271864, 285854, 300874, 314695, 330682, 342176, 356729, 369670, 388341, 406037, 424297, 436314, 441757];
+  const chunks = new Map();
+  const attempts = new Map();
+  const queue = new Map();
+  const maxFragment = offsets.length - 2;
+  let stopStream;
+  const limited = () => navigator.connection && navigator.connection.saveData;
+  function fetchPiece(i) {
+    if (chunks.has(i) || queue.has(i) || (attempts.get(i) || 0) >= 3) return;
+    attempts.set(i, (attempts.get(i) || 0) + 1);
+    const req = new AbortController();
+    queue.set(i, req);
+    const clock = setTimeout(() => req.abort(), 14000);
+    fetch('../assets/stories/clinical-stream.mp4', {
+      headers:{Range:'bytes=' + offsets[i] + '-' + (offsets[i+1]-1)},
+      signal:req.signal, priority:'high'
+    }).then(async r => {
+      if (!r.ok) return;
+      const data = await r.arrayBuffer();
+      if (r.status === 206 && data.byteLength === offsets[i+1]-offsets[i]) chunks.set(i, data);
+      else if (r.status === 200 && data.byteLength === offsets[offsets.length-1]) {
+        for (let j=1;j<=maxFragment;j++) chunks.set(j, data.slice(offsets[j],offsets[j+1]));
+      }
+    }).catch(() => {}).finally(() => {
+      clearTimeout(clock);
+      if (queue.get(i) === req) queue.delete(i);
+    });
+  }
+  function stopRequests() {
+    for (const req of queue.values()) req.abort();
+    queue.clear();
+    attempts.clear();
+  }
+  function stream(video, start, fallback) {
+    const media = new Engine();
+    // iPhone's managed source requires inline, local playback when no AirPlay alternative is supplied.
+    if (Engine === window.ManagedMediaSource) video.disableRemotePlayback = true;
+    const local = URL.createObjectURL(media);
+    const done = new Set();
+    let alive = true, buffer, tick, last = performance.now(), cursor = -1;
+    const fail = () => { if (alive) fallback(); };
+    const opening = setTimeout(() => { if (!buffer || !video.readyState) fail(); }, 7000);
+    stopStream = () => {
+      alive = false;
+      clearTimeout(opening);
+      clearInterval(tick);
+      stopRequests();
+      video.removeEventListener('seeking', pump);
+      URL.revokeObjectURL(local);
+      if (Engine === window.ManagedMediaSource) video.disableRemotePlayback = false;
+      stopStream = null;
+    };
+    function pump() {
+      if (!alive || !buffer) return;
+      if (media.readyState === 'ended' && done.size < maxFragment && video.seeking && video.currentTime < 112) {
+        // A seek back after a jump to the last fragment may need ranges not yet appended.
+        try { buffer.timestampOffset = 0; } catch { return fail(); }
+      }
+      if (media.readyState !== 'open') return;
+      const at = Math.max(0, Math.min(maxFragment, Math.floor((video.currentTime || start) / 4)));
+      if (video.currentTime > 0) start = 0;
+      if (cursor !== at) { cursor = at; last = performance.now(); }
+      const order = [];
+      for (let i=Math.max(1, at-1);i<=maxFragment;i++) if (!done.has(i)) order.push(i);
+      for (let i=1;i<at-1;i++) if (!done.has(i)) order.push(i);
+      if (order.length && !queue.has(order[0]) && !chunks.has(order[0]) &&
+          attempts.get(order[0]) >= 3 && video.readyState < 3) return fail();
+      if (!order.length || (at === maxFragment && done.has(at) && done.has(at-1))) {
+        if (!buffer.updating) {
+          if (!order.length) clearInterval(tick);
+          media.endOfStream();
+        }
+        return;
+      }
+      // Preload the next few seconds, even during the initial decoder setup.
+      if ((!video.paused || video.readyState < 2) && media.streaming !== false) {
+        for (const i of order.slice(0,6)) {
+          if (queue.size >= (limited() ? 2 : 4)) break;
+          fetchPiece(i);
+        }
+      }
+      if (buffer.updating) return;
+      const next = order.find(i => chunks.has(i));
+      if (next) {
+        try { buffer.appendBuffer(chunks.get(next)); done.add(next); last = performance.now(); }
+        catch { fail(); }
+      } else if (!video.paused && video.readyState < 3 && performance.now()-last > 30000) fail();
+    }
+    media.addEventListener('sourceopen', () => {
+      if (!alive || buffer) return;
+      try {
+        buffer = media.addSourceBuffer(mime);
+        media.duration = 113.4;
+        buffer.addEventListener('error', fail);
+        buffer.addEventListener('updateend', pump);
+        video.addEventListener('seeking', pump);
+        buffer.appendBuffer(Uint8Array.from(atob(intro.textContent.trim()), c => c.charCodeAt(0)));
+        tick = setInterval(pump, 250);
+        pump();
+      } catch { fail(); }
+    }, {once:true});
+    media.addEventListener('startstreaming', pump);
+    video.src = local;
+    if (start) video.currentTime = start;
   }
 
   function release(video) {
@@ -54,13 +167,17 @@
         } else if (!warm && !film && !document.hidden) {
           const level = initialLevel();
           if (level > 270) return;
+          if (mse && level <= 270) {
+            for (let i=1;i<=2;i++) fetchPiece(i);
+            if (level === 144) return;
+          }
           warm = document.createElement('video');
           warm.dataset.level = String(level);
           warm.playsInline = true;
           warm.preload = level === 144 ? 'auto' : 'metadata';
           warm.src = level === 144 ? clinical.dataset.low : clinical.dataset.saver;
         }
-      }, {rootMargin: '500px 0px'});
+      }, {rootMargin: '800px 0px'});
       nearby.observe(clinical);
     }
   }
@@ -79,6 +196,8 @@
     cancelTimer();
     hideHint();
     if (quality) quality.onchange = null;
+    if (stopStream) stopStream();
+    stopRequests();
     release(previous);
     screen.style.backgroundImage = '';
     document.dispatchEvent(new CustomEvent('sv:story', {detail:false}));
@@ -110,6 +229,7 @@
     const sources = adaptive ? {144:trigger.dataset.low, 270:trigger.dataset.saver, 360:trigger.dataset.standard,
       540:trigger.dataset.high, 1080:trigger.dataset.original} : {0:trigger.href};
     const first = adaptive ? initialLevel() : 0;
+    if (first !== 144 && first !== 270) stopRequests();
     const primed = adaptive && warm && !warm.error && first === Number(warm.dataset.level);
     const video = primed ? warm : document.createElement('video');
     if (warm && !primed) release(warm);
@@ -154,7 +274,7 @@
         if (canReduce() && !video.paused && !video.ended && video.readyState < 3) {
           reduce();
         }
-      }, level === 270 ? (video.currentTime > 0 ? 4000 : 8500) : (video.currentTime > 0 ? 2400 : 3200));
+      }, level === 270 ? (video.currentTime > 0 ? 4000 : (mse ? 4200 : 8500)) : (video.currentTime > 0 ? 2400 : 3200));
     }
     function updateLabel() {
       if (!adaptive) return;
@@ -162,15 +282,18 @@
       quality.options[0].textContent = autoLabel + (auto ? ' · ' + level + 'p' : '');
       if (compactLabel) compactLabel.textContent = auto ? autoLabel : level + 'p';
     }
-    function source(next, play) {
+    function source(next, play, nativeOnly = false) {
       cancelTimer();
       error.hidden = true;
       const reuse = !level && primed;
       if (video.readyState) target = video.ended ? 0 : video.currentTime;
+      if (stopStream) stopStream();
       level = next;
       previousWait = -Infinity;
       updateLabel();
-      if (!reuse) {
+      if (mse && level === 144 && !nativeOnly) {
+        stream(video, target, () => { if (active()) source(144, !video.paused || !!video.error, true); });
+      } else if (!reuse) {
         video.src = sources[level];
         if (target) video.currentTime = target;
       }
@@ -219,6 +342,7 @@
     }
     video.addEventListener('error', () => {
       if (!active() || !video.error) return;
+      if (stopStream) return source(144, true, true);
       if (canReduce()) return reduce();
       cancelTimer();
       error.querySelector('a').href = adaptive && level === 270 ? trigger.dataset.low : trigger.href;
