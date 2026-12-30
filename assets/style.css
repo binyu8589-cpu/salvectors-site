@@ -491,3 +491,8 @@ html:has(dialog[open]){scroll-behavior:auto!important;overscroll-behavior:none}
  .pipe-extra{margin-top:19px;font-size:14px}
 }
 @media(max-width:760px){.pipe-group th span{display:block;border:0;margin:2px 0 0;padding:0}}
+
+/* Use installed mobile fonts. Avoid fetching 3 desktop CJK webfonts. */
+@media(max-width:930px),(pointer:coarse){
+ :root{--font:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+}

@@ -1,6 +1,8 @@
 (() => {
   'use strict';
-  const page = /^\/(zh|en)\/(?:index\.html)?$/.exec(location.pathname);
+  const englishRoot = /^\/(?:index\.html)?$/.test(location.pathname) &&
+    document.documentElement?.hasAttribute('data-sv-english-home');
+  const page = englishRoot ? [location.pathname,'en'] : /^\/(zh|en)\/(?:index\.html)?$/.exec(location.pathname);
   if (location.origin !== 'https://salvectors.com' || !page || window.top !== window) return;
   const lang = page[1];
   const ua = navigator.userAgent || '';
@@ -70,7 +72,7 @@
   if (film && player) {
     let counted = false;
     player.addEventListener('close', () => { if (!player.open) counted = false; });
-    film.addEventListener('emptied', () => { counted = false; });
+    film.addEventListener('emptied', () => { if(!player.open) counted = false; });
     film.addEventListener('ended', () => { counted = false; });
     film.addEventListener('playing', () => {
       if (counted || !player.open || !visible() || film.paused || film.ended) return;

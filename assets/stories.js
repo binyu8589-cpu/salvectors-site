@@ -66,8 +66,8 @@
     return 540;
   }
 
-  // On very slow links, the first segment is already in the page. Subsequent
-  // fragments are appended progressively as their bytes arrive from this same site.
+  // Only load the initialization bytes and first fragment when 144p is selected.
+  // The other qualities use native MP4 playback and never touch this stream.
   const mime = 'video/mp4; codecs="avc1.64001F, mp4a.40.2"';
   const Engine = window.MediaSource || window.ManagedMediaSource;
   const mse = !!(location.protocol !== 'file:' && Engine &&
@@ -76,8 +76,7 @@
   function makeStream(card) {
     const id = card.dataset.story;
     const {duration, offsets, times} = films[id];
-    const intro = document.getElementById(id + '-intro');
-    const enabled = !!(mse && intro);
+    const enabled = !!(mse && card.dataset.stream);
     const chunks = new Map();
     const attempts = new Map();
     const maxFragment = offsets.length - 2;
@@ -88,7 +87,9 @@
       if (pending || chunks.has(i) || (attempts.get(i) || 0) >= 3) return;
       const req = new AbortController();
       const progressive = typeof ReadableStream === 'function' && window.Response && 'body' in Response.prototype;
-      const end = !progressive ? i : maxFragment;
+      // Fragment zero includes the MP4 initialization segment before offsets[0].
+      const begin = i === 0 ? 0 : offsets[i];
+      const end = i === 0 || !progressive ? i : maxFragment;
       pending = {req, first:i, end};
       let current = i, clock;
       const arm = () => {
@@ -98,13 +99,13 @@
       arm();
       try {
         const r = await fetch(card.dataset.stream, {
-          headers:{Range:'bytes=' + offsets[i] + '-' + (offsets[end+1]-1)},
+          headers:{Range:'bytes=' + begin + '-' + (offsets[end+1]-1)},
           signal:req.signal, priority:'high'
         });
         if (r.status === 206 && r.headers.get('Content-Range') !==
-            'bytes ' + offsets[i] + '-' + (offsets[end+1]-1) + '/' + offsets[offsets.length-1]) return;
+            'bytes ' + begin + '-' + (offsets[end+1]-1) + '/' + offsets[offsets.length-1]) return;
         if (r.status !== 200 && r.status !== 206) return;
-        const base = r.status === 200 ? 0 : offsets[i];
+        const base = r.status === 200 ? 0 : begin;
         const data = new Uint8Array((r.status === 200 ? offsets[offsets.length-1] : offsets[end+1]) - base);
         let filled = 0;
         const reader = r.body?.getReader?.();
@@ -115,7 +116,7 @@
           data.set(packet.value, filled);
           filled += packet.value.length;
           while (current <= end && offsets[current+1] - base <= filled) {
-            chunks.set(current, data.slice(offsets[current]-base, offsets[current+1]-base).buffer);
+            chunks.set(current, data.slice(current === 0 ? 0 : offsets[current]-base, offsets[current+1]-base).buffer);
             attempts.delete(current++);
             if (pending?.req === req) pending.first = current;
           }
@@ -139,6 +140,7 @@
     }
     function stream(video, start, fallback) {
       const media = new Engine();
+      let initialized = false;
       // iPhone's managed source requires inline, local playback when no AirPlay alternative is supplied.
       if (Engine === window.ManagedMediaSource) video.disableRemotePlayback = true;
       const local = URL.createObjectURL(media);
@@ -164,6 +166,17 @@
           try { buffer.timestampOffset = 0; } catch { return fail(); }
         }
         if (media.readyState !== 'open') return;
+        if (!initialized) {
+          if (!chunks.has(0)) {
+            if (!pending && attempts.get(0) >= 3) return fail();
+            if (!pending) fetchPiece(0);
+            return;
+          }
+          if (buffer.updating) return;
+          initialized = true;
+          try { buffer.appendBuffer(chunks.get(0)); }
+          catch { return fail(); }
+        }
         // Use the actual decode timestamps, including the initial audio delay.
         const playhead = video.currentTime || start;
         const following = times.findIndex(t => t > playhead);
@@ -197,6 +210,8 @@
         } else if (!video.paused && video.readyState < 3 && performance.now()-last > 30000) fail();
       }
       receive = pump;
+      // Begin the bounded first request in parallel with MediaSource opening.
+      fetchPiece(0);
       media.addEventListener('sourceopen', () => {
         if (!alive || buffer) return;
         try {
@@ -205,7 +220,6 @@
           buffer.addEventListener('error', fail);
           buffer.addEventListener('updateend', pump);
           video.addEventListener('seeking', pump);
-          buffer.appendBuffer(Uint8Array.from(atob(intro.textContent.trim()), c => c.charCodeAt(0)));
           tick = setInterval(pump, 250);
           pump();
         } catch { fail(); }
