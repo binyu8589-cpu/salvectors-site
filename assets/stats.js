@@ -39,8 +39,9 @@
     try {
       const visitor = event === 'pv' ? dailyCode() : '';
       fetch('https://salvectors-measure.ingeniousbamboo512.chatgpt.site/v1/hit', {
-        method:'POST', mode:'no-cors', credentials:'omit', redirect:'error',
-        referrerPolicy:'no-referrer', keepalive:true,
+        method:'POST', mode:'no-cors', credentials:'omit', redirect:'follow',
+        // Preserve the Origin required by the counter without sending page paths or queries.
+        referrerPolicy:'strict-origin', keepalive:true,
         headers:{'Content-Type':'text/plain'},
         body:JSON.stringify({lang, event, visitor, device})
       }).catch(() => {});
