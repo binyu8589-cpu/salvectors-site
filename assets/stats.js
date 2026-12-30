@@ -79,49 +79,18 @@
     });
   }
 
-  // The mechanism player gets a fresh same-origin iframe on every opening.
-  // Watch only until progress actually advances, then wait for the next replay.
+  // Only count a playing video in a visible dialog. Source changes for quality
+  // and recovery also fire "emptied" and "playing" and belong to the same view.
   const modal = document.querySelector('.moa-player');
-  if (!modal || !window.MutationObserver) return;
-  let progressWatch, stateWatch;
-  function release() {
-    if (progressWatch) progressWatch.disconnect();
-    if (stateWatch) stateWatch.disconnect();
-    progressWatch = stateWatch = null;
-  }
-  document.addEventListener('sv:mechanism', release);
-  modal.addEventListener('close', () => { if (!modal.open) release(); });
-  modal.addEventListener('load', e => {
-    const frame = e.target;
-    if (!modal.open || frame !== modal.querySelector('iframe')) return;
-    const doc = frame.contentDocument;
-    if (!doc || doc.location.pathname !== '/' + lang + '/mechanism.html') return;
-    const bar = doc.getElementById('moa-progress');
-    const play = doc.getElementById('moa-playback');
-    if (!bar || !play) return;
-    release();
-    let counted = false, finished = false;
-    function check() {
-      if (counted || !modal.open || !visible() || !(bar.value > 0)) return;
-      counted = true;
-      progressWatch.disconnect();
-      hit('moa');
-    }
-    progressWatch = new MutationObserver(check);
-    function arm() {
-      counted = false;
-      progressWatch.observe(bar, {attributes:true, attributeFilter:['value']});
-    }
-    stateWatch = new MutationObserver(() => {
-      if (play.dataset.state === 'ended') finished = true;
-      if (finished && play.dataset.state === 'playing') {
-        finished = false;
-        arm();
-        check();
-      }
-    });
-    stateWatch.observe(play, {attributes:true, attributeFilter:['data-state']});
-    arm();
-    check();
-  }, true);
+  const mechanism = document.querySelector('.moa-player video');
+  if (!modal || !mechanism) return;
+  let watched = false;
+  document.addEventListener('sv:mechanism', () => { watched = false; });
+  modal.addEventListener('close', () => { if (!modal.open) watched = false; });
+  mechanism.addEventListener('ended', () => { watched = false; });
+  mechanism.addEventListener('playing', () => {
+    if (watched || !modal.open || !visible() || mechanism.paused || mechanism.ended) return;
+    watched = true;
+    hit('moa');
+  });
 })();

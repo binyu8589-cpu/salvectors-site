@@ -46,38 +46,6 @@
   }
   function schedule(){if(!ticking){ticking=true;requestAnimationFrame(mark)}}
   addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);mark();
-  const trigger=$('.open-motion'), modal=$('.moa-player');
-  // A new iframe per viewing keeps its history separate from the page.
-  const blank=$('iframe',modal).cloneNode(false);
-  let active=false;
-  trigger.addEventListener('click',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||typeof modal.showModal!=='function')return;
-    e.preventDefault();
-    if(active || modal.open)return;
-    const player=blank.cloneNode(false);
-    player.src=trigger.href;
-    modal.showModal();
-    active=true;
-    document.dispatchEvent(new CustomEvent('sv:mechanism',{detail:true}));
-    $('iframe',modal).replaceWith(player);
-    modal.focus({preventScroll:true});
-  });
-  function clear(){
-    if(modal.open||!active)return;
-    active=false;
-    $('iframe',modal).replaceWith(blank.cloneNode(false));
-    document.dispatchEvent(new CustomEvent('sv:mechanism',{detail:false}));
-    trigger.focus({preventScroll:true});
-  }
-  function close(){
-    if(!modal.open)return;
-    modal.close();
-    clear();
-  }
-  // A tap or drag ending on the backdrop must not interrupt the animation.
-  $('button',modal).addEventListener('click',close);
-  modal.addEventListener('close',clear);
-  modal.addEventListener('cancel',e=>{e.preventDefault();close()});
 })();
 
 // Reveal only the final, published figures. The numbers remain readable without JS.

@@ -1,22 +1,34 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>YB1-X7 mechanism of action</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="stylesheet" href="../assets/mechanism.css?v=20261228-moa3"></head><body>
-<main><div class="motion-figure"><canvas id=moa-canvas role=img aria-label="Hypoxia selectivity"></canvas>
-  <div class="motion-controls">
-    <button id="moa-playback" type="button" hidden data-pause="Pause" data-play="Play" data-replay="Replay" aria-controls="moa-canvas">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M4.8 3h3.6v14H4.8zm7 0h3.6v14h-3.6z"/><path class="play" d="M5 3v14l11-7Z"/><path class="restart" d="M3.3 4.2v5h5M3.5 9a7 7 0 1 1 1 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span data-play-label>Pause</span>
-    </button>
-    <button type=button class=anim-snd id=moa-snd hidden aria-pressed=false
-          data-off="Sound on" data-on="Mute">
-    <svg viewBox="0 0 16 16" aria-hidden=true><path d="M1 6h2.6L7 3v10L3.6 10H1z"/><path class=wv d="M9.5 5.7a3.3 3.3 0 0 1 0 4.6"/><path class=wv d="M11.6 3.7a6 6 0 0 1 0 8.6"/></svg>
-    <span data-snd-label>Sound on</span>
-  </button>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#041323">
+<title>YB1-X7 mechanism of action | Salvectors</title>
+<link rel="icon" type="image/svg+xml" href="../assets/identity/mark-color.svg">
+<link rel="stylesheet" href="../assets/mechanism.css?v=20261230-m1">
+<script defer src="../assets/moa-anim.js?v=20261230-m1"></script>
+</head>
+<body class="moa-standalone">
+<main class="moa-player" id="moa-player" aria-labelledby="moa-title">
+ <div class="moa-toolbar">
+  <h1 id="moa-title">YB1-X7 mechanism of action</h1>
+  <div class="moa-tools" hidden>
+   <select class="moa-quality" aria-label="Picture quality">
+    <option value="auto" selected>Auto · 540p</option>
+    <option value="360">360p</option><option value="540">540p</option><option value="1080">1080p</option>
+   </select>
+   <button type="button" class="moa-speed" aria-label="Playback speed"><output aria-live="polite">1×</output></button>
+   <button type="button" class="moa-captions" aria-label="English subtitles" aria-pressed="false" title="English subtitles"><svg width="23" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3"/><path d="M5 8h5m4 0h5M5 12h2m4 0h8"/></svg></button>
   </div>
-  <progress id="moa-progress" max="26" value="0" aria-label="Animation progress"></progress>
-</div><div class="motion-copy"><div class=hero-foot>
-      <div class=anim-caps><p data-moa-cap class="on">YB1-X7 is built on a genetically engineered, attenuated <i>Salmonella</i> chassis.</p><p data-moa-cap>The strain can carry protein, antibody and nucleic-acid payloads.</p><p data-moa-cap>In the oxygenated environment of normal organs, it is rapidly lysed and cleared.</p><p data-moa-cap>In the low-oxygen regions inside a tumor, it proliferates and accumulates.</p></div>
-      <div class=anim-legend><span class=lg-rod>YB1-X7</span><span class=lg-cargo>Payload</span><span class=lg-o2>Oxygen</span><span class=lg-core>Hypoxic tumor region</span></div>
-      <p class=anim-fine>Schematic animation, not experimental imaging; proportions are illustrative.</p>
-    </div>
-  </div>
-</main><script src="../assets/moa-anim.js?v=20261228-moa3"></script></body></html>
+  <a class="moa-close" href="./#platform" aria-label="Back to platform"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+ </div>
+ <video id="moa-playback" aria-labelledby="moa-title" aria-describedby="moa-note" controls playsinline preload="none" src="../assets/mechanism/en-540.mp4?v=20261230-m1" poster="../assets/mechanism/en.webp?v=20261230-m1"
+   data-poster="../assets/mechanism/en.webp?v=20261230-m1" data-caption="English" data-lang="en" data-track="../assets/mechanism/en.vtt?v=20261230-m1"
+   data-360="../assets/mechanism/en-360.mp4?v=20261230-m1" data-540="../assets/mechanism/en-540.mp4?v=20261230-m1" data-1080="../assets/mechanism/en-1080.mp4?v=20261230-m1"><track kind="subtitles" label="English" srclang="en" src="../assets/mechanism/en.vtt?v=20261230-m1"></video>
+ <p class="moa-error" role="alert" hidden>Video unavailable. <a href="../assets/mechanism/en-360.mp4?v=20261230-m1" target="_blank" rel="noopener">Open the low-bandwidth version</a></p>
+ <p class="moa-note" id="moa-note">Proposed mechanism of action. Illustrative only. No clinical benefit is implied.</p>
+</main>
+</body>
+</html>

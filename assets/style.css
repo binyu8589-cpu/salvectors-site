@@ -90,13 +90,6 @@ svg{width:24px;height:24px;flex-shrink:0}
 .features h3,.report h3,.projects h3{color:var(--ink);font-size:clamp(19px,1.5vw,25px);font-weight:600;line-height:1.45}
 .features p,.projects p,.report p{font-size:16px;margin-top:9px;line-height:1.8;text-wrap:pretty}
 .note{font-size:13px;line-height:1.75;color:#506880}
-.moa-player{position:fixed;inset:0;width:min(94vw,calc((100dvh - 245px)*1.7778),1120px);min-width:min(94vw,480px);max-width:none;max-height:none;overflow:visible;margin:auto;padding:0;background:white;border:0;box-shadow:0 20px 90px #0006}
-.moa-player::backdrop{background:#001025ed}
-.moa-player iframe{display:block;width:100%;border:0;height:calc(min(94vw,calc((100dvh - 245px)*1.7778),1120px) * .5625 + 177px);max-height:calc(100dvh - 97px);background:white}
-.moa-player button{position:absolute;bottom:calc(100% + 8px);right:0;display:grid;place-items:center;color:white;border:1px solid #ffffff80;border-radius:50%;width:42px;height:42px}
-.moa-player button:hover{background:#15538c}
-.moa-player button svg{width:20px;height:20px}
-html:has(.moa-player[open]){overflow:hidden}
 .pipe-intro{display:grid;grid-template-columns:1fr 1.85fr;gap:var(--gap);align-items:center;margin-bottom:clamp(40px,4vw,72px)}
 .pipe-intro>p{max-width:45em;text-wrap:pretty}
 .pipe{width:100%;border-collapse:collapse;text-align:left;font-size:16px;line-height:1.6}
@@ -293,7 +286,6 @@ footer a:hover{text-decoration:underline}
  footer .wrap{padding-block:26px 18px;font-size:12px;gap:15px}
  .brand-inverse{height:36px}
  .disclaimer{font-size:11.5px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
- .moa-player iframe{height:calc(53vw + 240px)}
 }
 @media(max-width:385px){
  .mast .language{font-size:13px;gap:5px}
@@ -304,8 +296,6 @@ footer a:hover{text-decoration:underline}
  .sv-stage .sv-links .sv-watch{padding-inline:11px}
 }
 @media(max-height:555px) and (min-width:530px){
- .moa-player{width:90vw}.moa-player iframe{height:calc(100dvh - 80px)}
- .moa-player button{right:calc(100% + 4px);top:0;bottom:auto;width:32px;height:32px}
  .sv-stage{min-height:410px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -447,18 +437,6 @@ html[lang=en] .fact{flex-direction:column;gap:9px;align-items:center;justify-con
 
 /* Hold the page still while a player is open. Keep close controls inside short viewports. */
 html:has(dialog[open]){scroll-behavior:auto!important;overscroll-behavior:none}
-.moa-player:focus{outline:none}
-.moa-player::backdrop{background:#031328;overscroll-behavior:none}
-.moa-player iframe{overscroll-behavior:contain}
-.moa-player button{top:9px;bottom:auto;right:9px;background:#0a2340ed;z-index:1}
-@media(min-height:670px) and (min-width:601px){
- .moa-player{width:min(94vw,calc((100dvh - 284px)*1.7778),1120px)}
- .moa-player iframe{height:calc(min(94vw,calc((100dvh - 284px)*1.7778),1120px) * .5625 + 182px);max-height:calc(100dvh - 102px)}
- .moa-player button{top:auto;right:0;bottom:calc(100% + 8px)}
-}
-@media(max-width:600px){.moa-player iframe{height:calc(53vw + 208px);max-height:calc(100dvh - 22px)}.moa-player button{width:36px;height:36px}}
-@media(max-height:555px) and (min-width:530px){.moa-player{width:96vw}.moa-player iframe{height:calc(100dvh - 28px);max-height:none}.moa-player button{top:5px;right:5px}}
-
 /* Both expression platforms share one set of stage markers. */
 .pipe{table-layout:fixed}
 .pipe thead th{padding-block:14px;color:#f5fbff;vertical-align:middle;font-weight:500;letter-spacing:.01em}

@@ -14,7 +14,8 @@
 <meta name="theme-color" content="#041c38">
 <script>if(!location.hash||location.hash==="#top"){const cover=document.createElement("link");cover.rel="preload";cover.as="image";cover.href="../assets/brand-film/hero.jpg";document.head.append(cover)}</script>
 <link rel="stylesheet" href="../assets/brand-film/salvectors-hero.css">
-<link rel="stylesheet" href="../assets/style.css?v=20261229-campus">
+<link rel="stylesheet" href="../assets/style.css?v=20261230-m1">
+<link rel="stylesheet" href="../assets/mechanism.css?v=20261230-m1">
 <style id="story-styles">
 /* Short films use the same header, section spacing, and gutters as the main site. */
 .stories{background:#f1f7fa}
@@ -168,8 +169,9 @@ html:has(.story-player[open]){overflow:hidden}
 }
 </style>
 <script defer src="../assets/brand-film/salvectors-hero.js?v=20261229-4"></script>
-<script defer src="../assets/site.js?v=20261229-campus"></script>
-<script defer src="../assets/stats.js?v=20261229-2"></script>
+<script defer src="../assets/site.js?v=20261230-m1"></script>
+<script defer src="../assets/moa-anim.js?v=20261230-m1"></script>
+<script defer src="../assets/stats.js?v=20261230-m1"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Salvectors">
 <meta property="og:locale" content="en_US">
@@ -231,14 +233,29 @@ html:has(.story-player[open]){overflow:hidden}
  </figure>
 </div><div class=facts><div class=fact><b>2021</b><span>Founded</span></div><div class=fact><b>China · US</b><span>Clinical trial clearance</span></div><div class=fact><b>Phase I</b><span>Ongoing in China</span></div></div></div></section>
 <section id="platform" class="section technology"><div class="wrap">
- <div class="tech-heading"><div class="sec-head"><div class="eyebrow">Technology</div><h2>Living Therapeutic Platform</h2></div><a class="open-motion" href="mechanism.html?v=20261228-moa3" aria-haspopup="dialog" aria-controls="moa-player"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5v15L19 12Z" fill="currentColor"/></svg>Play mechanism animation</a></div>
+ <div class="tech-heading"><div class="sec-head"><div class="eyebrow">Technology</div><h2>Living Therapeutic Platform</h2></div><a class="open-motion" href="mechanism.html?v=20261230-m1" aria-haspopup="dialog" aria-controls="moa-player"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5v15L19 12Z" fill="currentColor"/></svg>Play mechanism animation</a></div>
  <div class="platform-overview"><p><strong>What makes a living medicine “intelligent”?</strong> The bacteria in <span class="sv-product">YB1-X7</span> are designed to multiply in low-oxygen regions of a tumor and then release therapeutic proteins locally. Where oxygen is plentiful, the bacteria break down. We call this ability to sense and respond to the local environment “intelligence.”</p><p>Our researchers use <a href="#ai">artificial intelligence (AI)</a> to analyze data and review findings.</p></div>
  <ul class="features" role="list"><li><svg class="" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="9" stroke-dasharray="43 15"/><path d="M20 0v7m0 26v7M0 20h7m26 0h7"/><circle cx="20" cy="20" r="2.8" fill="currentColor"/></svg><div><h3>Hypoxia-targeted growth</h3><p>An engineered hypoxia-regulated proliferation system, built on an attenuated strain, lets the bacteria grow in the low-oxygen regions inside tumors.</p></div></li><li><svg class="" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5a15.8 15.8 0 0 0 0 30M25 5a15.8 15.8 0 0 1 0 30M10 14h7m-5-4-4 4 4 4M30 26h-7m5-4 4 4-4 4"/><circle cx="23" cy="13" r="2"/><circle cx="17" cy="27" r="2"/></svg><div><h3>Clearance in normal tissue</h3><p>In the oxygenated environment of normal organs, the strain is rapidly lysed and cleared.</p></div></li><li><svg class="" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 35 12.5V28L20 36 5 28V12.5Zm0 16 15-7.5M20 20 5 12.5M20 20v16M12.5 8l15 8v7m0-15L13 16"/></svg><div><h3>Versatile payloads</h3><p>The strain can carry protein, antibody and nucleic-acid payloads, enabling a broader product pipeline.</p></div></li></ul>
  <p class="platform-status">Salvectors develops programmable living therapeutics. Our lead candidate, <span class="sv-product">YB1-X7</span>, has received clinical trial clearance in both China and the United States, and a Phase I study in China started in October 2026.</p>
 </div></section>
-<dialog class="moa-player" id="moa-player" closedby="closerequest" tabindex="-1" aria-label="YB1-X7 mechanism of action">
- <button type="button" aria-label="Close animation"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
- <iframe title="YB1-X7 mechanism of action" allow="autoplay" loading="eager"></iframe>
+<dialog class="moa-player" id="moa-player" closedby="closerequest" tabindex="-1" aria-labelledby="moa-title">
+ <div class="moa-toolbar">
+  <h2 id="moa-title">YB1-X7 mechanism of action</h2>
+  <div class="moa-tools" hidden>
+   <select class="moa-quality" aria-label="Picture quality">
+    <option value="auto" selected>Auto · 540p</option>
+    <option value="360">360p</option><option value="540">540p</option><option value="1080">1080p</option>
+   </select>
+   <button type="button" class="moa-speed" aria-label="Playback speed"><output aria-live="polite">1×</output></button>
+   <button type="button" class="moa-captions" aria-label="English subtitles" aria-pressed="false" title="English subtitles"><svg width="23" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3"/><path d="M5 8h5m4 0h5M5 12h2m4 0h8"/></svg></button>
+  </div>
+  <button type="button" class="moa-close" autofocus aria-label="Close animation"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+ </div>
+ <video id="moa-playback" aria-labelledby="moa-title" aria-describedby="moa-note" controls playsinline preload="none"
+   data-poster="../assets/mechanism/en.webp?v=20261230-m1" data-caption="English" data-lang="en" data-track="../assets/mechanism/en.vtt?v=20261230-m1"
+   data-360="../assets/mechanism/en-360.mp4?v=20261230-m1" data-540="../assets/mechanism/en-540.mp4?v=20261230-m1" data-1080="../assets/mechanism/en-1080.mp4?v=20261230-m1"></video>
+ <p class="moa-error" role="alert" hidden>Video unavailable. <a href="../assets/mechanism/en-360.mp4?v=20261230-m1" target="_blank" rel="noopener">Open the low-bandwidth version</a></p>
+ <p class="moa-note" id="moa-note">Proposed mechanism of action. Illustrative only. No clinical benefit is implied.</p>
 </dialog>
 <section id="pipeline" class="section pipeline"><div class="wrap">
  <div class="pipe-intro"><div class="sec-head"><h2>Pipeline</h2></div><p>Our four programs focus on solid tumors. <span class="nowrap">YB1-X7</span>, from our prokaryotic expression platform, is in clinical testing. Our eukaryotic expression platform supports one therapeutic protein program and two cytokine programs.</p></div>
